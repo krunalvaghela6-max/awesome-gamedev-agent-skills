@@ -4231,7 +4231,7 @@ function patrolUpdate(dt){
   let next=h.blocks.find(b=>b.s>c.s-6);
   if(next&&next.s-c.s<61&&!next.hit)aim=next.side*5.44;
   let target=ahead?9.84:press?-1.15:-10.9;
-  let limit=72.9+heat*3.2+d*4.3;
+  let limit=72.9+heat*3.2+d*4.3;if(endless()&&gap<-16)limit=max(limit,p.speed+7);
   let bound=min(limit,max(4,p.speed+clamp((target-gap)*1.4,-15,20+d*1.6)));
   if(p.speed<8&&gap>-8)bound=gap>6?max(-5,p.speed-5):p.speed;
   if(c.away>0)bound=min(bound,p.speed*.70);
@@ -4241,12 +4241,12 @@ function patrolUpdate(dt){
   c.yaw=atan2(c.dx,max(19,c.speed))*.83;
   c.s+=dt*c.speed/max(.86,1-curve(c.s)*c.x);c.roll+=dt*c.speed/.389;
   let dif=p.x-c.x;gap=c.s-p.s;
-  if(abs(gap)<4.832&&abs(dif)<2.106){
+  if(abs(gap)<(p.boost?5.3:4.832)&&abs(dif)<(p.boost?2.5:2.106)){
    if(p.boost&&p.speed>45&&c.away<1.2){
-    c.away=2.42;c.speed*=.69;c.dx=side*4.46;boom(.4);hurtCop(c,.58);if(c.wreck>0)continue
+    c.away=1.3;c.speed*=.88;c.dx=side*3.4;boom(.4);hurtCop(c,.85);if(c.wreck>0)continue
    }else if(abs(gap)>3.59&&abs(dif)<1.579){
     if(gap>0){
-     if(p.speed>c.speed+6.4){impact(p.speed-c.speed,false,-dif*.7,1,c);hurtCop(c,.4);if(c.wreck>0)continue}
+     if(p.speed>c.speed+6.4){impact(p.speed-c.speed,false,-dif*.7,1,c);hurtCop(c,.55);if(c.wreck>0)continue}
      c.s=p.s+4.86;c.speed=max(c.speed,p.speed-.8)
     }else{
      if(c.speed>p.speed+5.7)impact(c.speed-p.speed,false,-dif*.7,-1,c);
@@ -4258,7 +4258,7 @@ function patrolUpdate(dt){
     c.x=clamp(c.x-dir*shift*.76,-7.57,7.57);
     p.x=clamp(c.x+dir*2.12,-7.84,7.84);
     if(abs(p.dx-c.dx)>5.55&&h.lock<=0){
-     impact(abs(p.dx-c.dx),false,-dir,clamp(gap*.24,-.67,.67),c);c.away=1.42;hurtCop(c,.36);if(c.wreck>0)continue
+     impact(abs(p.dx-c.dx),false,-dir,clamp(gap*.24,-.67,.67),c);c.away=1.42;hurtCop(c,.5);if(c.wreck>0)continue
     }
     p.dx+=dir*dt*9;c.dx-=dir*6.7*dt
    }
@@ -6556,12 +6556,12 @@ function wreckCop(c){
  toss(c,dir,me.over>0?1:.55);c.speed=max(c.speed,me.speed*.82);
  fx.wrecks++;fx.slow=reduced?0:.75;fx.stop=reduced?0:.07;shake(.6);fx.punch=.7;ring(c.s,c.x,13,0xff9a3d);
  boom(1);buzz(220,.9,.5);debris(c.s,c.x,26,[.85,.88,.92]);
- me.nitro=min(100,me.nitro+25);if(pursuit){pursuit.caught=0;if(endless())pursuit.time+=2}
+ me.nitro=min(100,me.nitro+25);if(pursuit){pursuit.caught=0;if(endless())addTime(1)}
  style('TAKEDOWN',250,20);bump('wrecks',1);cfg.takedowns=(cfg.takedowns||0)+1
 }
 function hurtCop(c,n){
- c.hp=(c.hp??1)-n*[1.15,1,.85][cfg.difficulty];
- if(c.hp<=0)wreckCop(c);else{style('Shunt',60,7);shake(.22);c.away=max(c.away,1.6)}
+ c.hp=(c.hp??1)-n*[1.2,1,.85][cfg.difficulty];
+ if(c.hp<=0)wreckCop(c);else{style('Shunt',60,7);shake(.22);c.away=max(c.away,.9)}
 }
 function debris(s,x,n,col){
  if(soft||reduced||cfg.sparks===false)return;
@@ -6570,14 +6570,14 @@ function debris(s,x,n,col){
  for(let i=0;i<5;i++)puff(0,p.x+R(1),p.y+.5,p.z+R(1),p.s*v*.6+R(2),1.4,p.c*v*.6+R(2),.7,3,1.1,[.42,.4,.38],.5)
 }
 // --- hazards, pickups and the Outrun generator ---
-const loot={nos:['NITRO',0x3ff6e8],fix:['REPAIR',0x6dff8a],bolt:['THUNDER +35',0xffd23f],time:['+4 SECONDS',0xff8a3d]};
+const loot={nos:['NITRO',0x3ff6e8],fix:['REPAIR',0x6dff8a],bolt:['THUNDER +35',0xffd23f],time:['+3 SECONDS',0xff8a3d]};
 function setupPower(){
  const h=pursuit;if(!h)return;
  h.hazards=[];h.loot=[];h.heli=null;h.nextHazard=9;h.nextEMP=5;h.gate=0;h.gates=0;h.rand=rgen(4127+cfg.route*53+cfg.difficulty*11);
  for(const c of h.cops)c.hp=1;
  if(mission)return;
  if(endless()){
-  distanceGoal=1e9;h.time=[30,26,23][cfg.difficulty];h.gate=700;
+  distanceGoal=1e9;h.time=[23,20,18][cfg.difficulty];h.gate=700;
   h.blocks=[470,960,1480].map((s,i)=>({s,side:i%2?1:-1,hit:false,pass:false}));
   h.moving.length=0;for(let i=0;i<13;i++)h.moving.push(freshTraffic(90+i*88,i));
   for(let i=0;i<5;i++)h.loot.push(freshLoot(210+i*245))
@@ -6592,7 +6592,7 @@ function powerTick(dt){
   q.hit=true;const [label]=loot[q.kind];
   if(q.kind==='nos')p.nitro=min(100,p.nitro+45);
   if(q.kind==='bolt')charge(35);
-  if(q.kind==='time')h.time+=4;
+  if(q.kind==='time')addTime(3);
   if(q.kind==='fix'){h.damage=max(0,h.damage-.3);const d=p.chassis;d.loss=max(0,d.loss-.3);for(const k of ['radiator','axle','drag','pull'])d[k]*=.45;d.hits.splice(0,Math.ceil(d.hits.length/2));d.revision++}
   style(label,40,3);ring(q.s,q.x,6,loot[q.kind][1]);sfx('pad');shake(.12);buzz(90,.2,.4)
  }
@@ -6625,10 +6625,12 @@ function powerTick(dt){
  for(const b of h.blocks)if(b.s<p.s-60){last+=max(330,560-h.level*45)+h.rand()*170;Object.assign(b,{s:last,side:h.rand()<.5?-1:1,hit:false,pass:false})}
  let end=max(p.s+120,...h.loot.map(q=>q.s));while(h.loot.length<5){end+=190+h.rand()*110;h.loot.push(freshLoot(end))}
  if(p.s>=h.gate){
-  h.gates++;const bonus=max([9.2,8.2,7.4][cfg.difficulty],[14,12.5,11.5][cfg.difficulty]-h.gates*.3);h.time+=bonus;h.gate+=700;
-  style('CHECKPOINT',150,12);bump('gates',1);notify('CHECKPOINT   +'+bonus.toFixed(1)+' s',1.5);sfx('lap');fx.punch=.5
+  h.gates++;const bonus=max([7.8,7.1,6.6][cfg.difficulty],[12,10.8,9.8][cfg.difficulty]-h.gates*.35);const got=addTime(bonus);h.gate+=700;
+  style('CHECKPOINT',150,12);bump('gates',1);notify(got<.1?'CHECKPOINT   Clock full':'CHECKPOINT   +'+got.toFixed(1)+' s',1.5);sfx('lap');fx.punch=.5
  }
 }
+// The clock never banks more than this many seconds, so a strong run stays tense.
+function addTime(n){const t=pursuit.time;pursuit.time=max(t,min(t+n,elapsed+[30,26,22][cfg.difficulty]));return pursuit.time-t}
 function outrunScore(){return round(me.s+fx.style)}
 function endOutrun(){
  ttl=0;const v=outrunScore();best=cfg.highs[key()]||0;won=false;personal=v>best;if(personal)cfg.highs[key()]=v;
