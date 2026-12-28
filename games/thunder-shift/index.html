@@ -1148,7 +1148,7 @@ function makeTrack(id){
    strip(q*9.336,.44,q*9.336,.524,i%5===1?orange:0x303d4b,7);
    strip(q*9.49,-3.61,q*9.92,.05,0x4e4c54);
    if(route===1||route===2||q>0)strip(q*9.67,-.179,q*62,-2.366,route===1?0x955b3e:0x283849,9);
-   if(route===2||route===0&&i%14<3)strip(q*9.35,.582,q*9.35,.654,i%30<15?bright:0xff4254,14);
+   if(route===2||route===0&&i%6<3)strip(q*9.35,.572,q*9.35,.664,route===0?(i%12<3?0xffb15a:0x51f1ed):i%30<15?bright:0xff4254,14);
    if(i%2===0){
     stand(u,q*9.53,.69);box(0,.206,0,.141,.73,.13,0x495258,3);
     frame();let v2=path[(i+2)%N];tube(line(u,q*9.53,1.22),line(v2,q*9.53,1.22),.07,0x344654,3,5,.07,false)
@@ -1175,6 +1175,12 @@ function makeTrack(id){
    }
    if(route===1&&i%4===1){
     stand(u,q*(20+r()*17),-1);roadsideCliff(r,clearance())
+   }
+   if(q>0&&!soft&&route!==1&&i%23===16){
+    const hue=i%46===16?0x35e8ff:route===2?0xff3f8f:0xffa24a;stand(u);
+    for(const e of [-1,1]){box(e*10.05,3.5,0,.5,8.2,.62,0x18222e,3);box(e*9.76,3.55,-.33,.1,7.5,.06,hue,14)}
+    box(0,7.62,0,20.6,.5,.62,0x18222e,3);box(0,7.34,-.33,19.4,.1,.06,hue,14);
+    for(const e of [-1,1])quad([e*9.8,6.1,-.3],[e*9.8,6.4,-.3],[e*8.4,7.4,-.3],[e*8.1,7.4,-.3],hue,14)
    }
    if(i%17===1&&abs(curve(s+8))>.004&&q===-sign(curve(s+8))){
     for(let j=0;j<3;j++){
@@ -1641,6 +1647,7 @@ uniform sampler2D ringTex;
 uniform vec4 act;
 uniform vec3 cars[6];
 uniform vec4 player;
+uniform vec3 jet,neon;
 uniform vec3 hemi;uniform vec2 ageing;
 `+mathGL+spaceGL+moodGL+climateGL+splitGL+leafGL+`
 float readShadow(vec2 uv,float z){
@@ -1878,7 +1885,7 @@ void main(){
    float gloss=(1.-colorShift)*.393+.089;
    vec3 e=env(normalize(r+vec3(.013*(tint-.28),.007*hash(floor(uv*.42)),.0)));
    col=bldg+e*(gloss+.25*f)*(.404+.69*light);
-   col+=albedo*albedo*(.396+1.206*night)*smoothstep(.313,.77,light);
+   col+=albedo*albedo*(.66-.3*day+.95*night)*smoothstep(.313,.77,light);
    if(C.z>1.5)col+=albedo*vec3(.213,.184,.141);
   }
  }else if(M>.5&&M<4.5){
@@ -1914,7 +1921,7 @@ void main(){
    if(showroom<.5)fillLight+=vec3(.13,.084,.061)*(1.-night*.413);
    vec3 paint=shadeFinish(lacquer,.229,.277+.020*g+.34*cover+.17*bare,n,v,keyLight,fillLight,e,radiance,1.-.86*max(cover,bare*.8));
    // Keep the hue of the base coat: sky light tints the lacquer, it must not wash it out.
-   float ey=luma(e);vec3 coat=mix(vec3(ey),e,.55);coat*=coat*(.082+.050*roll+.235*f)*(1.-.8*cover);
+   float ey=luma(e);vec3 coat=mix(vec3(ey),e,.55);coat*=coat*(.15+.075*roll+.46*f)*(1.-.8*cover);
    col=paint+coat+sheen+softbox*(showroom>.5?.45:.784);
    if(showroom<.5){float lum=luma(col);vec3 hue=lacquer/max(.05,luma(lacquer));col=mix(col,min(hue,vec3(2.6))*lum,.36*(1.-f)*(1.-smoothstep(.72,1.15,lum)));}
    if(harbor>.5)col+=vec3(.027,.052,.092)*pow(1.-nv,3.);
@@ -1966,7 +1973,7 @@ void main(){
   float seam=tar?smoothstep(.972,1.,abs(fract(uv.x/5.732+.5)-.5)*2.):0.;
   patches+=scour*.309;
   float puddle=smoothstep(.403,.676,patches+blemish*.33+speck*.11);
-  float wet=mix(.097+.096*puddle-.073*day,.438+.498*puddle,night)*(1.-.204*track);
+  float wet=mix((.27-.21*day)+(.44-.28*day)*puddle,.5+.45*puddle,night)*(1.-.204*track);
   if(harbor>.5){
    wet=mix(.326+.563*puddle,.546+.421*puddle,night)*(1.-.321*track);
    wet*=1.-.512*day;
@@ -2051,12 +2058,18 @@ void main(){
     float shade=.197+.803*smoothstep(.0,1.16,boxD);
     col*=shade;
     float streak=exp(-abs(abs(b.x+.139*fine.x)-.651)*5.73-abs(b.y+2.565)*mix(2.8,.79,wet));
-    col+=vec3(.732,.015,.001)*streak*(.12+night*.65)*clamp(.93+speck+grain*.24,0.,1.32);
+    col+=vec3(.732,.015,.001)*streak*(.30+night*.55)*clamp(.93+speck+grain*.24,0.,1.32);
    }
   }
   vec2 d=P.xz-player.xy;float m=dot(d,player.zw);
   float u=abs(dot(d,vec2(player.w,-player.z)));
-  col+=vec3(.407,.51,.663)*night*smoothstep(1.72,4.22,m)*(1.-smoothstep(7.,21.,m))*(1.-smoothstep(.81,1.8+.22*m,u))*max(.021,fleck);
+  col+=vec3(.407,.51,.663)*(night+.22*(1.-day)*(1.-night))*smoothstep(1.72,4.22,m)*(1.-smoothstep(7.,21.,m))*(1.-smoothstep(.81,1.8+.22*m,u))*max(.021,fleck);
+  if(m<9.&&m>-16.&&u<9.){
+   float under=length(max(vec2(u,abs(m))-vec2(.86,2.),vec2(0.)));
+   col+=neon*1.75*exp(-under*1.55)*smoothstep(.0,.15,under)*(.55+.45*wet)*clamp(.8+fleck*.3,.4,1.4);
+   float aft=-m-2.7;
+   col+=jet*exp(-abs(aft-1.1)*mix(.85,.4,step(1.1,aft)))*exp(-u*u*.34)*(.35+.75*wet)*clamp(.7+fleck*.4,.3,1.5);
+  }
  }else if(M>7.5&&M<8.5){
   vec2 uv=vec2(P.x+P.z,P.y)*vec2(.581,.307);
   vec2 b=fract(uv);float light=hash(floor(uv));
@@ -2070,7 +2083,21 @@ void main(){
   lamp=mix(lamp,vec3(.997,.894,.726),step(.811,lit));
   float strip=(.339+.47*shade+.191*step(.773,b.y))*step(.658,.63*lit+.37*light);
   col=mix(C*diffuse*.58+.073*refl,glass,window)+.078*floorLine;
-  col+=window*lamp*strip*(.14+night*.95)*(.576+.574*light);
+  float room=.62;
+  if(quality>.5&&z<170.&&!mirrored){
+   // Interior mapping: trace the view ray into a box behind each pane.
+   vec2 go=vec2(-v.x-v.z,-v.y)*vec2(.581,.307)/max(.1,abs(dot(v,n)));
+   go+=vec2(go.x<0.?-1e-4:1e-4,go.y<0.?-1e-4:1e-4);
+   vec2 wallT=(step(vec2(0.),go)-b)/go;
+   float depthT=2.4+2.*light,hitT=min(depthT,min(wallT.x,wallT.y));
+   vec2 at2=b+go*hitT;
+   float back=step(depthT-.001,hitT),topHit=(1.-back)*step(wallT.y,wallT.x)*step(0.,go.y);
+   float desk=back*step(at2.y,.2+.3*hash(floor(uv)*3.1+floor(at2.x*4.)));
+   room=mix(.5,.78,back)*(1.-.62*desk)+topHit*(.45+.9*step(.35,at2.x)*step(at2.x,.65));
+   room*=1.1-.09*hitT;
+   room=mix(room,.62,smoothstep(90.,170.,z));
+  }
+  col+=window*lamp*strip*room*(.62-.46*day+night*.85)*(.576+.574*light);
  }else if(M>8.5&&M<9.5){
   vec2 wall=vec2(abs(n.x)>abs(n.z)?P.z:P.x,-P.y);
   vec2 uv=abs(n.y)>.749?P.xz:wall;
@@ -2101,7 +2128,7 @@ void main(){
   vec3 wave=normalize(r+vec3(.048*t,(t-.27)*.116,.0));
   col=mix(vec3(.014,.095,.166),atmosphere(wave),.199+.329*t)+warm*pow(max(dot(wave,sun),0.),158.)*t;
  }else if(M>10.5&&M<11.5){col=C*(.531+.161*hash(P.xz));}
- else if(M>11.5&&M<12.5){col=vec3(1.8,.029,.017)+vec3(.1,.246,.09)*act.x;}
+ else if(M>11.5&&M<12.5){col=vec3(2.7,.15,.07)+vec3(.1,.246,.09)*act.x;}
  else if(M>12.5&&M<13.5){col=vec3(1.336,1.613,1.767);}
  else if(M>13.5&&M<14.5){col=C*mix(.708,1.51,night);}
  else if(M>14.5&&M<15.5){col=C;}
@@ -2212,16 +2239,16 @@ vec2 screenVelocity(vec2 coord,float depth,vec4 object){
  return delta*min(1.,motion.y/max(.00001,amount));
 }
 vec3 filmPrint(vec3 v){
- // S-curve for midtones, soft shoulder and split-toned shadows/highlights.
- vec3 q=max(vec3(.0),v);
- vec3 mid=(q-.303)*1.088+.304;
+ // Exposure, soft shoulder, S-curve, vibrance, then teal shadows against warm highlights.
+ vec3 q=max(vec3(.0),v)*mix(1.13,1.05,step(.5,sun.y)*(1.-night));
+ vec3 over1=max(q-.78,vec3(0.));
+ q=min(q,vec3(.78))+.22*(1.-exp(-over1/.22));
+ q=mix(q,q*q*(3.-2.*q),.36);
  float y=dot(q,vec3(.2126,.7152,.0722));
- float low=1.-smoothstep(.012,.388,y),high=smoothstep(.465,1.09,y);
- mid+=vec3(.006,.019,.029)*low;
- mid+=high*vec3(.019,.002,-.021);
- mid=mix(vec3(dot(mid,vec3(.251,.664,.085))),mid,1.073-.07*high);
- vec3 peak=max(mid-.739,vec3(0.));
- return min(mid,vec3(.739))+.273*peak/(.228+peak);
+ float sat=max(q.r,max(q.g,q.b))-min(q.r,min(q.g,q.b));
+ q=mix(vec3(y),q,1.19-.17*sat-.1*smoothstep(.55,.95,y));
+ q+=vec3(-.006,.006,.018)*(1.-smoothstep(.0,.42,y))+vec3(.024,.007,-.018)*smoothstep(.45,1.,y);
+ return clamp(q,0.,1.);
 }
 float n3(vec3 p){
  vec3 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -2319,6 +2346,7 @@ void main(){
   vec3 weights=vec3(.22,.69,.09);
   vec4 c=vec4(dot(nw,weights),dot(ne,weights),dot(sw,weights),dot(se,weights));
   float low=min(min(c.x,c.y),min(c.z,c.w)),high=max(max(c.x,c.y),max(c.z,c.w));
+  col+=clamp(raw.rgb-.25*(ne+nw+se+sw),-.07,.07)*.6*(1.-smoothstep(.16,.4,high-low));
   if(high-low>.065){
    vec2 dir=vec2((c.z+c.w)-(c.x+c.y),(c.x+c.z)-(c.y+c.w));
    dir=stepUV*clamp(dir/(min(abs(dir.x),abs(dir.y))+.045),vec2(-4.),vec2(4.));
@@ -2396,10 +2424,18 @@ void main(){
   }
   col+=vec3(.58,.72,1.)*lum*st*(.0085+.021*air.x);
  }
- vec3 bloom=glowAmt>.0?texture2D(bloomTex,uv).rgb*glowAmt*mix(.21,.44,night):vec3(0.);
+ vec3 bloom=glowAmt>.0?texture2D(bloomTex,uv).rgb*glowAmt*mix(.26,.5,night):vec3(0.);
  // Screen blend holds highlight colour while the halo spreads.
  bloom=bloom/(1.+.55*bloom)*(vec3(1.)-.45*min(col,vec3(1.)));
  col+=bloom;
+ if(glowAmt>.0&&settings.y>.5){
+  vec3 ana=vec3(0.);float jit=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.55)-.5;
+  for(int i=0;i<12;i++){
+   float t=float(i)-5.5+jit;
+   ana+=max(texture2D(bloomTex,uv+vec2(t*.0165,0.)).rgb-.34,vec3(0.))*exp(-abs(t)*.42);
+  }
+  col+=ana*mix(vec3(.15,.17,.22),vec3(.22,.26,.34),night)*glowAmt*(vec3(1.)-.6*min(col,vec3(1.)));
+ }
  if(solar.z>.5&&settings.y>.5&&abs(solar.x)<1.25&&abs(solar.y)<1.25){
   vec2 sp=solar.xy*.5+.5;
   float open=.34*step(.955,texture2D(baseTex,sp).a)+.33*step(.955,texture2D(baseTex,sp+vec2(.008,.006)).a)+.33*step(.955,texture2D(baseTex,sp-vec2(.008,-.004)).a);
@@ -2463,7 +2499,18 @@ void main(){
   col+=gr*.026*(1.-.7*smoothstep(.2,.9,dot(col,vec3(.3,.6,.1))));
  }
  col*=1.-.154*smoothstep(.34,1.58,length(q));
- col+=motion.w*(1.-.8*over)*vec3(.018,.24,.421)*pow(max(abs(q.x),abs(q.y)),5.);
+ {
+  float rush=max(motion.w,over);
+  if(rush>.01){
+   col+=rush*(1.-.8*over)*vec3(.006,.05,.10)*pow(max(abs(q.x),abs(q.y)),6.);
+   if(air.w>.5){
+    vec2 sv=q-vec2(0.,.14);float rad=length(sv*vec2(1.,.8)),an=(atan(sv.y,sv.x)+3.1416)*23.;
+    float hs=fract(sin(floor(an)*91.7)*43758.5),seg=fract(rad*.5-clock*(2.1+hs*1.7)+hs*7.);
+    float ln=smoothstep(.5,.12,abs(fract(an)-.5)/(.16+.5*hs))*step(.5,hs)*smoothstep(0.,.5,seg)*smoothstep(1.,.86,seg);
+    col+=rush*ln*smoothstep(.66,1.3,rad)*mix(vec3(.42,.66,.86),vec3(.72,.5,1.),over)*.26;
+   }
+  }
+ }
  col+=settings.z*vec3(.55,.047,.023)*length(q);
  if(over>.0)col+=over*vec3(.15,.05,.20)*pow(max(abs(q.x),abs(q.y)),5.)*(.8+.2*sin(clock*31.));
  if(wetPane>.5&&uv.y>.254){
@@ -3472,6 +3519,7 @@ function lens(p){
 
   gl.uniform3f(u('hemi'),...ambient[s]);gl.uniform3fv(u('cars[0]'),shadowPack);
   gl.uniform4f(u('player'),anchor[0],anchor[2],sin(heroPose.a),cos(heroPose.a));
+  const cine=cineLight(s);gl.uniform3f(u('jet'),...cine[0]);gl.uniform3f(u('neon'),...cine[1]);
   gl.uniform1f(u('density'),1/depthRes);
   sample(p,'environment',1,route===3||outlaw()?texBank.harbor:ibls[s]);sample(p,'depthMap',0,shadowRT.tex)
  }else if(p===postProg){
@@ -4382,10 +4430,10 @@ function camera(dt){
   cam={x:p.x+dx,z:p.z+dz,y:p.y+(front?1.17:1.754)+p.h*(dx*p.s+dz*p.c),a,b:(front?.078:.153)+(front?1:-1)*p.h*.8,f:min(front?2.623:2.164,A*(front?1.872:1.52)),shift:0,dy:.119};
   return
  }
- let a=p.a+drift,first=cfg.cam!==0&&state!=='result',l=first?1.69:-6.619-quick*.498;
+ let a=p.a+drift,first=cfg.cam!==0&&state!=='result',l=first?1.69:-6.2-quick*.55;
  let c=road(me.s+l,me.x),small=A<1,wide=small?A**.635:1;
  let prev=cam.a;
- cam={x:first?p.x+sin(a)*l:c.x-.917*sin(drift)*p.c,y:first?p.y+1.324+l*p.h:c.y+2.618+quick*.498,z:first?p.z+cos(a)*l:c.z+.917*sin(drift)*p.s,a:a+(first?.030:.019)*clamp(p.k*68,-1,1),b:(first?.079:.178)-atan2(p.h,1),f:(first?1.47:1.762-quick*.171-.169*(fx.ease||0))*wide,shift:0,dy:first?-.02:small?.077:.161};
+ cam={x:first?p.x+sin(a)*l:c.x-.917*sin(drift)*p.c,y:first?p.y+1.324+l*p.h:c.y+2.22+quick*.34,z:first?p.z+cos(a)*l:c.z+.917*sin(drift)*p.s,a:a+(first?.030:.019)*clamp(p.k*68,-1,1),b:(first?.079:.147)-atan2(p.h,1),f:(first?1.47:1.762-quick*.171-.169*(fx.ease||0))*wide,shift:0,dy:first?-.02:small?.077:.161};
  if(!reduced&&state==='race'){
   let force=min(1,quick**1.47)*.012;
   cam.y+=sin(me.s*.411)*force+sin(time*18.51)*flash*.103;
@@ -5774,6 +5822,7 @@ void main(){
   float w=1.-abs(f.x);float h=f.y*.5+.5;
   float b=w*w*h*tint.a;
   vec3 c=mix(vec3(1.,.27,.03),vec3(1.,.93,.72),clamp(tint.a*h*1.25-.2,0.,1.));
+  if(tint.b>tint.r)c=mix(tint.rgb,vec3(1.),h*.5);
   gl_FragColor=vec4(c*b*2.1,0.);
  }else if(k<2.5){
   float e=max(abs(f.x)*1.3+f.y*.36,abs(f.y)*.96-f.x*.28);
@@ -5888,12 +5937,20 @@ function sparkBurst(n,side,end,force,scrape=false){
   puff(0,X,Y,Z,s*v*.5,1,c*v*.5,.5,2.6,.9,[.52,.5,.48],.5)
  }
 }
+function cineLight(s){
+ const race=!menuScene()&&me,flick=reduced?1:.86+.14*sin(time*61),b=race&&state==='race'?(me.over>0?2:me.boost?1:0):0;
+ const jet=b===2?[.62,.30,1.05]:b?[.10,.48,1.0]:[0,0,0],n=menuScene()||cfg.neon===false?0:[.30,0,.62][s];
+ return [jet.map(v=>v*flick),me?.over>0?[.55*n*1.6,.22*n*1.6,1.6*n]:[.05*n,.82*n,1*n]]
+}
 function flameAt(o,n,blue){
- const p=road(o.s,o.x),a=p.a+o.yaw,c=cos(a),s=sin(a);
+ // Nitro is a tapered jet: white-hot at the nozzle, saturated toward the tip.
+ const p=road(o.s,o.x),a=p.a+o.yaw,c=cos(a),s=sin(a),over=o.over>0;
  for(let i=0;i<n;i++){
-  const q=(i%2?1:-1)*(.577+(i>>1)%2*.189),j=blue?Math.random()*.42:0,z=-2.46-j;
-  puff(5,p.x+c*q+s*z,p.y+.39,p.z-s*q+c*z,s*(o.speed-6)+R(.4),.2,c*(o.speed-6)+R(.4),(blue?.21:.15)*(1-j*1.4)+.04*Math.random(),blue?-.5:1.2,blue?.085:.17,blue?[.12,.5,1]:[1,.46,.1],.92,0)
+  const j=blue?Math.random()**1.7*(over?1.35:.95):0,q=(i%2?1:-1)*(.577+(i>>1)%2*.189),z=-2.46-j,f=1-j/(over?1.5:1.06);
+  const col=!blue?[1,.46,.1]:over?[.62*f+.3,.28*f+.12,1]:[.55*f**3+.02,.5*f*f+.22,1];
+  puff(5,p.x+c*q+s*z,p.y+.39,p.z-s*q+c*z,s*(o.speed-6)+R(.1),.04,c*(o.speed-6)+R(.1),blue?(.05+.1*f)*(over?1.2:1):.15+.04*Math.random(),blue?-.6:1.2,blue?.07:.17,col,blue?.3+.5*f:.92,0)
  }
+ if(blue&&Math.random()<.35)puff(1,p.x+s*-2.6+R(.6),p.y+.4,p.z+c*-2.6+R(.6),s*o.speed*.55+R(2),.6+Math.random(),c*o.speed*.55+R(2),.01,0,.22,over?[.7,.4,1]:[.3,.7,1],.8,.5,-4)
 }
 function emitUpgrade(dt){
  if(soft)return;
@@ -5921,7 +5978,7 @@ function emitUpgrade(dt){
    puff(4,e.x+C*q-S*1.95,e.y+.2,e.z-S*q-C*1.95,S*f+C*q*1.2+R(.8),1.1+Math.random()*1.5,C*f-S*q*1.2+R(.8),.22,1.7,.42+.3*Math.random(),rainy?[.6,.72,.9]:[.95,.84,.72],(rainy?.42:.25)*clamp(o.speed/50),1,-2)
   }
  }
- if(p.boost){flameAt(p,4,true);if(!lastBoost)flameAt(p,8,false)}
+ if(p.boost||p.over>0){flameAt(p,10,true);if(!lastBoost)flameAt(p,8,false)}
  lastBoost=p.boost;
  const G=gear();if(G!==lastG){if(v>22)flameAt(p,6,false);lastG=G}
  if(route!==2&&cfg.sparks!==false&&!rainy){
