@@ -233,7 +233,47 @@ function makeCar(id,opt,hi){
   },tint,m)
  }
  const trim=opt.stripe===2?0xf3eee4:tour?0x12425e:0x11151b;
+ // Forged wheel: rounded tyre, deep barrel, drilled disc, caliper and concave spokes.
+ function forged(s,z){
+  const x=s*(X-.118),r=R,h=r+.006,face=opt.rims===0?0x474d57:rim;
+  const lathe=(prof,n,k,col,m)=>smoothGrid(n,k,(u,v)=>{
+   const q=v*(prof.length-1),i=min(prof.length-2,floor(q)),t=q-i,a=mix(prof[i][0],prof[i+1][0],t),b=mix(prof[i][1],prof[i+1][1],t)*r;
+   return [x+s*a,h+cos(T*u)*b,z+sin(T*u)*b]
+  },col,m);
+  const at=(a,b,d)=>[x+s*d,h+cos(a)*b*r,z+sin(a)*b*r];
+  lathe([[-.150,.79],[-.160,.88],[-.152,.95],[-.128,.99],[-.08,1.002],[0,1.003],[.08,1.002],[.124,.99],[.147,.95],[.154,.90],[.149,.84],[.138,.805]],56,22,0x1b1c20,4);
+  for(const u of [-.085,-.03,.025,.08])tube([x+s*u,h,z],[x+s*(u+.013),h,z],r*1.0065,0x050608,0,56,r*1.0065,false);
+  for(const t of [.855,.915])lathe([[.1535,t],[.1545,t+.007]],56,1,0x3b3c42,4);
+  slot=20;
+  lathe([[.136,.812],[.150,.806],[.152,.79],[.146,.775]],56,4,0xc9ced6,3);
+  lathe([[.146,.775],[.122,.752],[.06,.735],[-.05,.72],[-.14,.72]],48,6,0x23262d,3);
+  // drilled disc and hat
+  lathe([[.030,.62],[.034,.615],[.034,.30]],48,3,0x8d939b,3);
+  lathe([[.034,.30],[.060,.27],[.062,.05]],30,3,0x30343b,3);
+  for(let j=0;j<15;j++)for(let i=0;i<3;i++)tube(at(j*T/15+.055*i,.38+.085*i,.0342),at(j*T/15+.055*i,.38+.085*i,.0352),.0072,0x0b0d11,4,5);
+  // spokes: [count, twin spread, half width, sweep]
+  const [n,spread,wide,sweep]=muscle?[5,.21,.030,0]:tour?[10,.0,.021,.10]:hyper?[9,.0,.027,.42]:gt?[6,.17,.024,.08]:classic?[6,.24,.026,0]:[5,.25,.028,.12];
+  for(let j=0;j<n;j++)for(const b of spread?[-1,1]:[0]){
+   const mid=t=>j*T/n+b*(.075+spread*t)+sweep*t*t,rad=t=>mix(.15,.775,t),deep=t=>.052+.088*t**1.9,half=t=>wide*(1.25-.55*sin(PI*t*.85))/r;
+   const front=(u,v)=>at(mid(u)+(v*2-1)*half(u)/rad(u),rad(u),deep(u)+.007*(1-(v*2-1)**2));
+   smoothGrid(9,4,front,face,3);
+   for(const e of [0,1]){
+    smoothGrid(9,1,(u,v)=>{const p=front(u,e),q=at(mid(u)+(e*2-1)*half(u)*1.3/rad(u),rad(u),deep(u)-.034);return [mix(p[0],q[0],v),mix(p[1],q[1],v),mix(p[2],q[2],v)]},0x1d2026,3);
+    spline(7,u=>front(.04+.95*u,e),.0022,0xd5dae2,3,4)
+   }
+  }
+  lathe([[.040,.21],[.062,.205],[.070,.17],[.072,.10]],26,3,face,3);
+  lathe([[.072,.10],[.086,.092],[.092,.05],[.093,.0]],22,4,0x14171c,4);
+  for(let i=0;i<5;i++)tube(at(i*T/5+.3,.148,.064),at(i*T/5+.3,.148,.082),.0098,0xb9bec7,3,6);
+  slot=0;
+  // caliper stays put while the wheel turns
+  const cal=(u,v)=>{const a=-PI/2+(u-.5)*1.02,k=sin(PI*v);return at(a,.43+.255*v,.040+.052*k**.5)};
+  smoothGrid(12,8,cal,police?0x202833:muscle?0xf2b705:0xd8161c,1);
+  for(const u of [0,1])smoothGrid(4,4,(a,v)=>{const p=cal(u,v);p[0]=mix(p[0],x+s*.02,a);return p},0x74100f,1);
+  spline(8,u=>{const p=cal(.2+.6*u,.5);p[0]+=s*.002;return p},.0042,0xf4f6f8,15,4)
+ }
  function wheel(s,z){
+  if(details){forged(s,z);return}
   let x=s*(X-.118),r=R,h=r+.006,segments=hi?52:soft?15:19;
   const cyl=(a,b,ra,rb,col,m=4,cap=false)=>tube([x+s*a,h,z],[x+s*b,h,z],ra,col,m,segments,rb,cap);
   cyl(-.152,-.134,r*.93,r,0x191d23);cyl(-.134,.102,r,r,0x1d2026);cyl(.102,.137,r,r*.94,0x23252c);
@@ -303,9 +343,11 @@ function makeCar(id,opt,hi){
    let w=tour?.956+.076*sin(v*PI)-.009*v*v+.016*r:.956+.065*sin(v*PI)-.036*v*v+.035*r;
    w-=(tour?.008:.048)*exp(-12*(z+.36)**2)*sin(PI*v);
    w-=.028*exp(-((v-.696)**2)*36)*clamp(1.1-abs(z),0,1);
+   w+=.026*exp(-(((z+1.38)/.52)**2))*sin(PI*min(1,v*1.25));
+   w-=.020*exp(-((v-.5-.10*z)**2)*95)*clamp((1.0-abs(z+.1))*2.2,0,1);
    return [side*width(z)*w,y,z]
   };
-  smoothGrid(hi?197:soft?87:65,hi?15:soft?8:4,flank,paint,1);
+  smoothGrid(hi?197:soft?87:65,hi?22:soft?8:4,flank,paint,1);
   const sideBody=(z,t,out=.004)=>{
    let b=flank((z/Z+1)*.5,t);b[0]+=side*out;return b
   };
@@ -371,6 +413,26 @@ function makeCar(id,opt,hi){
     for(let j=0;j<2;j++)smoothGrid(21,2,(u,v)=>sideBody(-.978+1.936*u,.662+.077*j+.052*v,.033),j?0x134891:0x111622,4);
     panel(side*.997,.614,0,-side*PI/2,1.52,.306,0,1936,1024,110,3)
   }
+  if(details){
+   // Wide arch lips for the cars that lacked them.
+   if(!muscle)for(const az of [-1,1])smoothGrid(37,5,(u,v)=>{
+    const a=mix(.03,PI-.03,u),q=R+.050+.058*v,z=axle*az+cos(a)*q;
+    return [side*(width(z)*(.972+.030*sin(a))+(tour?.020:.030)*sin(v*PI*.62)),.392+sin(a)*q,z]
+   },paint,1);
+   // Carbon sill blade with a kicked-up trailing fin.
+   const blade=(u,v)=>{const z=mix(-.93,.96,u),k=exp(-((u/.12)**2));return [side*(X*.945+(.105+.012*sin(PI*u))*v),.118+.012*v+.10*k*v*v,z]};
+   smoothGrid(26,4,blade,0x15181d,3.25);
+   smoothGrid(26,1,(u,v)=>{const p=blade(u,1);p[1]-=.022*v;return p},0x15181d,3.25);
+   spline(26,u=>{const p=blade(u,1);p[1]+=.003;return p},.0045,paint,1,5);
+   // Dive planes on the front corners.
+   for(const [y,l] of [[.335,.31],[.455,.23]])smoothGrid(9,3,(u,v)=>{
+    const z=Z-.02-l*u,b=width(z)*.985;return [side*(b+(.012+.075*(1-u*.35))*v),y+.055*u*u+.075*u+.012*v,z]
+   },0x15181d,3.25);
+   // Shoulder line catches a continuous highlight; filler cap and side badge.
+   spline(44,u=>sideBody(-.93+1.80*u,.205-.05*sin(PI*u),.0015),.0034,paint,1,5);
+   if(side<0){const c=deck((-1.62/Z+1)*.5,.72);tube([c[0],c[1]-.004,c[2]],[c[0],c[1]+.006,c[2]],.062,0x252a31,3,24);tube([c[0],c[1]+.006,c[2]],[c[0],c[1]+.009,c[2]],.05,0x8b929b,3,24)}
+   spline(3,u=>sideBody(.40+.055*u,.40,.012),.011,0xdfe4ea,3,5);
+  }
   for(let z of [-axle,axle]){
    wheel(side,z);
    let u=hi?36:14;
@@ -420,7 +482,7 @@ function makeCar(id,opt,hi){
     spline(19,v=>wind(.934,v),.015,carbon)
    }
    let p=glass(i,0);
-   for(let k=1;k<=6;k++){let b=glass(i,k/6);tube(p,b,i?.046:.083,paint,1,7);p=b}
+   for(let k=1;k<=6;k++){let b=glass(i,k/6);tube(p,b,details?mix(i?.044:.060,i?.034:.036,k/6):i?.046:.083,paint,1,details?16:7,details?mix(i?.044:.060,i?.034:.036,k/6):i?.046:.083,!details);p=b}
   }
   let roof=(u,v)=>{let a=glass(u,1);return [v*a[0],a[1]+.008+.071*(1-v*v),a[2]+.106*(1-v*v)*(2*u-1)]};
   smoothGrid(hi?19:6,hi?9:3,roof,hyper?carbon:paint,1);
@@ -579,7 +641,7 @@ function makeCar(id,opt,hi){
    for(let v of [.017,.962])spline(19,u=>tail(u,v),.009,0x686571,3);
    for(let j=0;j<3;j++){
     const bar=(u,v)=>p(.404+.167*j+.079*v+.094*u,.562+.015*j+.187*v,-Z-.148+.016*j);
-    smoothGrid(6,4,bar,0x601019,4);
+    smoothGrid(6,4,bar,hi?0x9c0d18:0x601019,hi?5:4);
     for(let k of [0,1]){
      spline(4,v=>bar(k,v),.014,ruby,12,6);
      spline(4,u=>bar(u,k),.012,ruby,12,6)
@@ -613,7 +675,34 @@ function makeCar(id,opt,hi){
    tube(pt(x,.341,-Z-.139),pt(x,.341,-Z-.147),.073,blk,0,hi?30:8);
    if(hi)tube(pt(x,.341,-Z-.148),pt(x,.341,-Z-.15),.087,0xe2e7ee,3,30,.075,false)
   }
-  for(let j=0;j<4;j++){
+  if(details){
+   const lip=(u,v)=>pt(u*(X+.012),.094+.014*v*(1-v)*4,mix(Z-.16,Z+.315-.235*u**2.6,v));
+   smoothGrid(24,5,lip,0x15181d,3.25);
+   spline(24,u=>lip(u,1),.0125,0x101318,3.25,7);
+   spline(24,u=>{const p=lip(u,1);p[1]+=.011;p[2]-=.004;return p},.0038,paint,1,5);
+   quad(pt(X+.012,.09,Z+.08),pt(X+.012,.20,Z+.02),pt(X+.012,.185,Z-.16),pt(X+.012,.09,Z-.18),0x15181d,3.25);
+   tube(pt(.36,.10,Z+.262),pt(.34,.335,Z+.165),.0075,0xaeb5be,3,7);
+   // Venturi tunnel rising to the tail, split by tall strakes.
+   smoothGrid(12,8,(u,v)=>pt(u*.90,.118+.215*v**1.7,mix(-Z+.62,-Z-.115+.03*u*u,v)),0x15181d,3.25);
+   for(let j=0;j<4;j++){const x=.10+j*.215;
+    smoothGrid(8,2,(u,v)=>pt(x+.012*u,mix(.088,.112+.205*u**1.7,v),mix(-Z+.44,-Z-.185,u)),0x15181d,3.25);
+    spline(5,v=>pt(x+.012,mix(.09,.315,v),-Z-.186),.0055,0x15181d,3.25,5)}
+   // Rear bumper: outboard air exits, a stepped crease and a tucked ducktail lip.
+   const rear=(x,y,o)=>{const p=back(x/tail/.985,clamp((y-.148)/(bonnet(-Z)-.158)));return pt(p[0]*side,p[1],p[2]-o)};
+   smoothGrid(5,8,(u,v)=>rear(mix(.80,.955,u)*tail*(1-.03*v),mix(.27,.52,v),.004),0x090c11,17);
+   for(const u of [0,1])spline(8,v=>rear(mix(.80,.955,u)*tail*(1-.03*v),mix(.27,.52,v),.010),.0085,0x15181d,3.25,5);
+   for(const v of [0,1])spline(5,u=>rear(mix(.80,.955,u)*tail*(1-.03*v),mix(.27,.52,v),.010),.0085,0x15181d,3.25,5);
+   for(let j=1;j<4;j++)spline(5,u=>rear(mix(.80,.955,u)*tail*(1-.03*j/4),mix(.27,.52,j/4),.012),.0055,0x2a3038,3,4);
+   smoothGrid(18,4,(u,v)=>pt(u*tail*.965,.532+.036*v,-Z-.050*(1-u*u)-.012-.032*sin(PI*v)),paint,1);
+   const duck=(u,v)=>{const y=bonnet(-Z);return pt(u*tail*(.955-.02*v),y+.020-.012*u*u+(.045+.012*(1-u*u))*v**1.6,-Z+.16-.225*v-.045*(1-u*u)*v)};
+   if(!opt.wing||opt.wing===2){smoothGrid(20,6,duck,paint,1);smoothGrid(20,1,(u,v)=>{const p=duck(u,1);p[1]-=.030*v;p[2]+=.02*v;return p},0x15181d,3.25)}
+   for(const x of [.577,.766]){
+    smoothGrid(30,3,(u,v)=>pt(x+cos(T*u)*(.092-.012*v),.341+sin(T*u)*(.092-.012*v),-Z-.150-.028*sin(PI*v*.5)),0xb7a58f,3);
+    smoothGrid(26,3,(u,v)=>pt(x+cos(T*u)*(.080-.024*v),.341+sin(T*u)*(.080-.024*v),-Z-.176+.13*v),0x4a4552,3);
+    smoothGrid(18,1,(u,v)=>pt(x+cos(T*u)*.056*v,.341+sin(T*u)*.056*v,-Z-.05),0x050608,4)
+   }
+  }
+  for(let j=0;j<(details?0:4);j++){
    let x=.134+j*.214;
    box(side*x,.165,-Z+.035,.024,.111,.384,carbon,4);
    if(hi)tube(pt(x,.125,-Z-.148),pt(x,.185,-Z-.148),.006,0x686971,3,4)
@@ -624,6 +713,15 @@ function makeCar(id,opt,hi){
   box(side*.63,.205,-Z-.075,.443,.024,.027,ruby,12);
   if(opt.wing){
    let tall=opt.wing===2,h=fy+(tall?(tour?.364:.325):.088),v=-Z+.18;
+   if(details){
+    const chord=tall?.34:.25,foil=(u,t)=>{const a=T*t,c=(1-cos(a))*.5,th=(tall?.026:.020)*sin(a)*(1-.55*c);
+     return pt(u*(tall?1.06:X*.93),h+.012+.030*u*u+.055*(1-c)**2+th,v+.13-chord*(1-c)-.05*u*u)};
+    smoothGrid(16,18,foil,tall?0x15181d:paint,tall?3.25:1);
+    spline(16,u=>{const p=foil(u,.0);p[1]+=.012;return p},.007,tall?0xd8161c:0x15181d,tall?1:3.25,5);
+    for(const x of tall?[.50]:[.42,.78])smoothGrid(8,2,(u,t)=>pt(x,mix(fy-.02,h+(tall?.030:.012),u),v+.10-.05*t-(tall?.10*sin(PI*u):.03*u)),0x1a1e24,tall?3:3.25);
+    if(tall)smoothGrid(8,4,(u,t)=>pt(1.066,h-.085+.21*t,v+.17-.44*u*(.86+.14*t)),0x15181d,3.25);
+    continue
+   }
    tube(pt(.582,fy-.01,v+.075),pt(.546,h,v-.009),tall?.032:.045,carbon,3,6);
    quad(pt(0,h,v-.161),pt(1.08,h+.069,v-.214),pt(.998,h+.016,v+.112),pt(0,h-.018,v+.148),tall?carbon:paint,1);
    tube(pt(0,h,v-.161),pt(1.08,h+.069,v-.214),.028,tall?carbon:paint,1);
@@ -656,6 +754,10 @@ function makeCar(id,opt,hi){
    box(q*.392,.451,Z+.245,.079,.531,.074,0x1f2023,3);
    tube([q*.413,.416,Z+.283],[0,.416,Z+.283],.044,0x202835,3,6);
   }
+ }
+ if(details){
+  smoothGrid(12,5,(u,v)=>{const w=1-u;return [(v*2-1)*.022*w**.6,top+.026+.066*u**.8*(1-(v*2-1)**2*.15),-.46-.085*u-.13*w*(1-abs(v*2-1))]},0x101318,4);
+  tube([-.42,.27,Z+.17],[-.42,.27,Z+.262],.011,0xd8161c,1,6);
  }
  box(0,.13,0,1.43,.09,4.386,blk,4);
  for(let i of [-1,1])tube([0,bonnet(Z)+.002,Z+.064],[i*.072,bonnet(Z)+.042,Z-.083],.011,alloy,3,5);
@@ -1937,6 +2039,12 @@ void main(){
    col=(vec3(.013,.033,.041)+e*e*(.416+.416*f+.092*band)+e*.075+softbox*.839+sheen*.717)*vec3(.825,.947,1.091);
    if(L.z<-.545&&L.y>.855&&L.y<1.214)
     col+=vec3(.054,.036,.023)*(1.-smoothstep(.0,.098,abs(fract(L.y*22.)-.5)));
+  }else if(M>3.1&&M<3.4){
+   vec2 w=(abs(n.y)>.6?L.xz:abs(n.x)>.6?L.zy:L.xy)*88.;
+   float tw=step(2.,mod(floor(w.x)+floor(w.y),4.)),fib=.5+.5*sin((tw>.5?fract(w.x):fract(w.y))*3.1416);
+   float lie=tw>.5?abs(r.x):abs(r.z),vis=1.-smoothstep(.0016,.0075,foot);
+   col=vec3(.040,.044,.052)*mix(1.05,.45+1.9*lie*fib,vis)*(diffuse*1.5+.1);
+   col+=e*e*(.09+.5*f)+e*.03+sheen*.7+softbox*.45;
   }else if(M<3.5){
    float wear=smoothstep(.746,.975,ridge(L.xy*29.+L.z*8.));
    col=shadeFinish(C,.857,.253+.196*wear,n,v,keyLight,diffuse,e,radiance,.0);
