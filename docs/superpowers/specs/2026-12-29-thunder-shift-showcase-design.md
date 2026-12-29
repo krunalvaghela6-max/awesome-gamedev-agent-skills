@@ -48,3 +48,16 @@ the sound setting.
   rendered once when the showcase opens.
 - A slow drag orbits and a fast flick changes layer, so the two gestures do not collide.
 - Controls fade during playback so recordings stay clean. The close button stays faintly visible.
+
+## The same car on the road
+
+The showcase car is now the car that is driven, in menus, races and story scenes.
+
+- **One source of materials.** `carToolGL` and `carSkinGL` hold every car material. Both the showcase shader and the road shader (`roadCarFS`) include that text, so they cannot drift apart.
+- **Light comes from the place.** On the road the skin is lit by the level's sun, shadow, sky, captured street, street lamps and police lights instead of studio panels. Damage, dirt, rain and hot brakes still apply.
+- **Baked openness.** `bakeShade` renders depth from fifteen directions once per body and stores one number per vertex. Half of each body is mirrored with inward normals, so both sides of a surface are tested.
+- **Other cars.** Police, traffic and rivals use the same shader above the lowest quality setting. The player's car always uses it.
+- **Fallback.** If a device cannot compile the road shader, the earlier car shader draws and the game continues. Mirrors and the depth pass keep the earlier shader for speed.
+- **Limits.** Reflections are approximations, not traced rays. Frame rate has only been compared with software rendering.
+
+Tests: `tests/web/thunder-shift-road-car.test.mjs`.

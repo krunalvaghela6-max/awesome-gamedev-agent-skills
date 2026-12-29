@@ -1,50 +1,8 @@
 // Drive the Thunder Shift showcase in the real page, including the ways a film gets interrupted.
-import test, { before, after } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { garage, press, until } from './thunder-shift-page.mjs';
 
-const file = new URL('../../games/thunder-shift/index.html', import.meta.url);
-const marker = '/*RUN*/';
-const source = readFileSync(file, 'utf8');
-assert.equal(source.split(marker).length, 2, 'the page needs one start marker');
-// Expose the page's private scope to the test, in the served copy only.
-const body = source.replace(marker, 'window.probe=code=>eval(code);\n' + marker);
-
-let browser;
-before(async () => {
-  browser = await chromium.launch({
-    channel: process.env.PLAYTEST_CHANNEL,
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
-});
-after(() => browser?.close());
-
-async function garage(t, { width = 640, height = 360, init } = {}) {
-  const context = await browser.newContext({ viewport: { width, height } });
-  t.after(() => context.close());
-  const page = await context.newPage();
-  page.setDefaultTimeout(60000);
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => {
-    if (m.type() === 'error' || (m.type() === 'warning' && !/ReadPixels/.test(m.text()))) errors.push(m.text());
-  });
-  if (init) await page.addInitScript(init);
-  await page.route('http://game.test/', route => route.fulfill({ contentType: 'text/html', body }));
-  await page.goto('http://game.test/');
-  await page.waitForFunction(() => document.getElementById('loading').hidden);
-  const run = code => page.evaluate(c => window.probe(c), code);
-  await run("(cfg.quality=0,renderSizes(),menu('garage'))");
-  await page.waitForFunction(() => window.probe("hits.length>0&&state==='garage'"));
-  return { page, run, errors };
-}
-const until = (page, code) => page.waitForFunction(c => window.probe(c), code);
-async function press(page, run, id) {
-  const spot = await run(`hits.find(h=>h.id===${JSON.stringify(id)})`);
-  assert.ok(spot, id + ' is on screen');
-  await page.mouse.click(spot.x, spot.y);
-}
 // Hold the frame loop so each test chooses the moment that is drawn.
 const freeze = 'tick=()=>{}';
 const draw = at => `(()=>{show.t=${at};camera(0);paintWorld();drawHUD();const p=new Uint8Array(renderW*renderH*4);

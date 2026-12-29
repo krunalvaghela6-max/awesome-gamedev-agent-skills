@@ -1739,7 +1739,8 @@ void main(){
  water+=vec3(.074,.134,.139)*facets.y*near;
  gl_FragColor=vec4(water,min(.998,sqrt(dist/450.)));
 }`;
-const bodyFS=`precision highp float;
+// Lighting, shadows and reflections shared by the world and the cars.
+const worldLightGL=`precision highp float;
 varying vec3 P,N,C,L;varying float M;
 uniform sampler2D depthMap,environment,cityPhoto,paving,micro,sandstone,roadMirror;
 uniform float quality,glazed,coatScene;
@@ -1940,6 +1941,8 @@ vec3 metalFlakes(vec3 local,vec3 n,vec3 v,vec3 l,vec3 base,vec3 direct,vec3 refl
  vec3 travel=(base.gbr-base)*pow(1.-nv,2.2)*.13;
  return alloy*sparkle*max(weight,.35*step(.86,bp))+fine+travel+alloy*(pick-.5)*(.021+.072*weight)*keep;
 }
+`;
+const bodyFS=worldLightGL+`
 void main(){
  vec3 axis=normalize(mirror.xyz);
  bool mirrored=mirror.w>.5;
@@ -3194,12 +3197,12 @@ function initRenderer(){
   surfaceRT=bounceRT=null;probeTexture=texture(3,6,null,true,false);
   velocityProg=compile(velocityVS,velocityFS);motionMap=null;priorView=null;oldPoses.clear();
   coatMap=null;coatStamp=-100;coatKey='';coatProg=compile(carVS,probeFS);
-  shoreRT=null;seaProg=compile(seaVS,seaFS);generateSea();
+  shoreRT=null;seaProg=compile(seaVS,seaFS);generateSea();carProg=null;
   airTarget=null;airKey='';airMoment=-10;airProg=compile(fullVS,weatherFS);
   derivs=gl.getExtension('OES_standard_derivatives');
   surfaceGrid=typeof gl.MAX_TEXTURE_IMAGE_UNITS!=='number'||gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)>8;
   ringMap=texture(128,128,null,true,true,false);ringTime=-1;ringKey='';
-  prog=compile(carVS,(derivs?'#extension GL_OES_standard_derivatives : enable\n#define EDGE 1\n':'')+(surfaceGrid?'#define WAVEGRID 1\n':'')+bodyFS);sky=compile(fullVS,skyFS);lightProg=compile(shadowVS,shadowFS);postProg=compile(fullVS,postFS);fxProg=compile(particleVS,particleFS);
+  prog=compile(carVS,(derivs?'#extension GL_OES_standard_derivatives : enable\n#define EDGE 1\n':'')+(surfaceGrid?'#define WAVEGRID 1\n':'')+bodyFS);roadCarProgram();sky=compile(fullVS,skyFS);lightProg=compile(shadowVS,shadowFS);postProg=compile(fullVS,postFS);fxProg=compile(particleVS,particleFS);
   initUpgrade();screenBuf=buffer(new Float32Array([-1,-1,3,-1,-1,3]));dynBuf=gl.createBuffer();
   if(!washAt)washAt=erode();
   ambient=[];
@@ -3228,7 +3231,7 @@ function initRenderer(){
   particleBuf=buffer(new Float32Array(pts));resize()
  }catch(e){console.warn(e);view.hidden=true;gl=null;soft=true;resize()}
 }
-function dispose(arr){if(!soft&&gl)for(let obj of arr)if(obj?.buf&&gl.deleteBuffer){gl.deleteBuffer(obj.buf);if(obj.panes)gl.deleteBuffer(obj.panes.buf)}}
+function dispose(arr){if(!soft&&gl)for(let obj of arr)if(obj?.buf&&gl.deleteBuffer){gl.deleteBuffer(obj.buf);if(obj.shade)gl.deleteBuffer(obj.shade);if(obj.panes){gl.deleteBuffer(obj.panes.buf);if(obj.panes.shade)gl.deleteBuffer(obj.panes.shade)}}}
 function upload(b){return {buf:soft?null:buffer(b),b}}
 function chooseVehicle(){
  dispose([homeCar]);
@@ -3608,14 +3611,15 @@ function lens(p){
   sample(p,'shore',0,canMirror?shoreRT.tex:texBank.asphalt);
   sample(p,'ringTex',3,ringMap);sample(p,'grain',1,texBank.aggregate)
  }
- if(p===prog||p===sky||p===seaProg){
+ if(p===prog||p===carProg||p===sky||p===seaProg){
   gl.uniform1f(u('showroom'),setID());
   if(p===sky){sample(p,'depthMap',0,shadowRT.tex);sample(p,'paving',4,texBank.asphalt)}
   gl.uniform4f(u('mirror'),upRoad[0],upRoad[1],upRoad[2],reflecting?1:0);
   gl.uniform1f(u('windStep'),reduced?0:time-airMoment);
   sample(p,'skyPhoto',2,setID()?texBank[setID()===1?'paddock':'garage']:airTarget.tex);
  }
- if(p===prog){
+ if(p===prog||p===carProg){
+  if(p===carProg)carUniforms(p);
   if(surfaceGrid)sample(p,'ringTex',8,ringMap);
   gl.uniform2f(u('ageing'),menuScene()?.12:.2+.8*clamp((me.chassis?.loss||0)*1.6),menuScene()?0:grime);
   gl.uniform1f(u('coatScene'),0);gl.uniform1f(u('quality'),inMirror?0:cfg.quality);gl.uniform1f(u('glazed'),0);
@@ -3676,12 +3680,14 @@ function pass(p,depth){
  for(let s of visible)if((!inMirror||s.gap<125)&&(!depth||s.gap<activeSplit[4]||s.s===null&&activeSplit[0]>42)&&(!reflecting||s.gap<143||s.s===null))mesh(s,depth);
  function coatMesh(o,glass){
   if(inMirror&&(o.o===homeCar||o.u===unit))return;
-  const local=o.o===homeCar&&hasProbe&&!depth&&!reflecting;
+  const local=(o.o===homeCar||p===carProg)&&hasProbe&&!depth&&!reflecting;
   if(local){sample(p,'cityPhoto',3,coatMap.tex);gl.uniform1f(loc(p,'coatScene'),1)}
-  pose(p,o.u);mesh(glass?o.o.panes:o.o,depth);
+  pose(p,o.u);if(p===carProg)carMesh(p,o,glass);else mesh(glass?o.o.panes:o.o,depth);
   if(local){sample(p,'cityPhoto',3,litSky()===2?texBank.midnight:texBank.cityscape);gl.uniform1f(loc(p,'coatScene'),0)}
  }
- for(let o of units)coatMesh(o,false);
+ const polished=!depth&&!inMirror&&carProg;
+ for(let o of units)if(!polished||!polishes(o))coatMesh(o,false);
+ if(polished){resetSlots();p=carProg;lens(p);for(let o of units)if(polishes(o))coatMesh(o,false)}
  if(!inMirror)for(let o of units)if(o.o.panes){
   if(!depth){gl.uniform1f(loc(p,'glazed'),1);gl.enable(gl.BLEND);gl.blendFunc(770,771);gl.colorMask(true,true,true,false)}
   coatMesh(o,true);
@@ -3817,7 +3823,7 @@ function wetGlass(){
 function paintWorld(){
  if(state==='showcase'&&show&&!soft){try{paintShow()}catch(e){showFail(e)}return}
  prepare();wetGlass();if(soft){seeBack=false;cpuDraw();return}
- updateRings();updateClouds();capturePaint();
+ bakeShades();updateRings();updateClouds();capturePaint();
  gl.enable(gl.DEPTH_TEST);sunlight();
  if(canMirror&&coastal)paintShore();
  if(canMirror&&!setID()){
@@ -7030,7 +7036,7 @@ float seen(vec4 X,vec3 Y,vec4 Z,vec3 p,vec2 jit){
 float window(vec3 p,float blur){
  float t=(-HALL.x-p.x)/sz.x;vec3 h=p+sz.xyz*t;float e=.02+.010*t+blur;
  vec2 q=abs(h.yz-vec2(3.85,.35))-vec2(1.25,3.1);
- float m=smoothstep(e,-e,q.x)*smoothstep(e,-e,q.y);
+ float m=(1.-smoothstep(-e,e,q.x))*(1.-smoothstep(-e,e,q.y));
  float bar=min(abs(h.z-1.4),abs(h.z+.7));
  return m*mix(1.,smoothstep(.04,.04+e*2.,bar),1./(1.+blur*9.));
 }
@@ -7053,7 +7059,7 @@ vec2 daylight(vec3 p,vec3 n,vec2 jit){
  return vec2(sum,open)/float(TAPS);
 }
 float slab(vec2 q,vec2 half_,float e){
- vec2 k=smoothstep(half_+e,half_-e,abs(q));
+ vec2 k=1.-smoothstep(half_-e,half_+e,abs(q));
  return k.x*k.y*(half_.x/(half_.x+e*.6))*(half_.y/(half_.y+e*.6));
 }
 // The garage as reflections see it, intersected from the shaded point so it slides over the panels.
@@ -7086,11 +7092,9 @@ vec3 studio(vec3 p,vec3 r,float rough,float gi){
 float luma3(vec3 c){return dot(c,vec3(.21,.72,.07));}
 vec3 film(vec3 v){v=v*(2.51*v+.03)/(v*(2.43*v+.59)+.14);return pow(clamp(v,0.,1.),vec3(.4545));}
 `;
-const showFS=`precision highp float;
-varying vec3 P,N,C,L,B;varying float M;
-uniform vec4 hub;uniform float clock,wet,pane,flip,lamp,heat,prop,spun;
-`+mathGL+spaceGL+showLightGL+`
-vec3 bead(vec2 uv,float s,float keep){
+// Every car material lives here once. The showcase and the driving game both compile this text,
+// so the car on the road is the car in the film.
+const carToolGL=`vec3 bead(vec2 uv,float s,float keep){
  vec2 g=uv*s,id=floor(g),f=fract(g)-.5;
  float h=hash(id+3.7);if(hash(id+31.3)>keep)return vec3(0.);
  vec2 c=(vec2(hash(id+7.1),hash(id+19.9))-.5)*.42;
@@ -7115,29 +7119,8 @@ vec3 run(vec2 uv){
  float tail=(1.-smoothstep(.5,1.,abs(x)/(w*.62)))*smoothstep(.05,.08,y)*(1.-smoothstep(.10,.42,y))*.45;
  return vec3(x/w*(k+tail),(y-.05)*6.*k,max(k,tail));
 }
-void main(){
- float seam,st=pickLook(L.z+(wipe<.5?.02*(noise(L.xy*14.)-.5):0.),1.-prop,seam);
- if(st<-.5)discard;
- vec3 v=eye-vec3(P.x,P.y*flip,P.z);float z=length(v);v/=z;v.y*=flip;
- vec3 n=normalize(N);if(dot(n,v)<0.)n=-n;vec3 n0=n;
- float far=min(1.,sqrt(z/40.));
-#ifdef EDGE
- float foot=max(.0004,length(fwidth(L)));
- vec3 bw=fwidth(B);
- vec3 ed=smoothstep(vec3(0.),bw*1.25,B);
- float dense=clamp(max(bw.x,max(bw.y,bw.z))*1.7,0.,1.);
-#else
- float foot=.0012*z;vec3 ed=smoothstep(vec3(0.),vec3(.06),B);float dense=.3;
-#endif
- if(st<.5){
-  float wire=mix(1.-min(ed.x,min(ed.y,ed.z)),.15,dense);
-  float rimW=pow(1.-max(0.,dot(n,v)),2.);
-  vec3 ink=M>.5&&M<1.5?vec3(.24,.66,.86):M>1.5&&M<2.5?vec3(.30,.52,.80):vec3(.14,.42,.58);
-  vec3 c=vec3(.004,.012,.024)+ink*wire*(.34+1.0*rimW)+vec3(.8)*seam;
-  if(pane>.5)c*=.8;
-  gl_FragColor=vec4(film(c),pane>.5?.35+.4*wire:far);return;
- }
- vec3 alb=C*C,emit=vec3(0.);float metal=0.,rough=.55,coat=0.,spark=0.;
+`;
+const carSkinGL=` vec3 alb=C*C,emit=vec3(0.);float metal=0.,rough=.55,coat=0.,spark=0.;
  bool paint=M>.5&&M<1.5,wheel=M>2.5&&abs(abs(L.z)-1.43)<hub.x*1.02&&abs(L.x)>hub.y-.20;
  vec3 an=abs(n);
  vec2 uv=an.y>.62?L.xz:an.x>.55?L.zy:L.xy;
@@ -7222,7 +7205,12 @@ void main(){
   emit=studio(P,reflect(bent,vec3(0.,0.,1.)),.10,1.)*(.25+.55*ribs*ring);
   emit+=vec3(.90,.95,1.)*(1.0+1.5*ribs*ring)*lamp;}
  else if(M<14.5&&M>13.5){alb=C*C*.5;emit=C*C*.8*lamp;}
- else if(M>16.5&&M<17.5){alb=vec3(.004);rough=.7;}
+ else if(M>16.5&&M<17.5){
+  // Honeycomb grille. The wires fade to an average tone before they get thinner than a pixel.
+  vec2 g=vec2(uv.x,uv.y*1.1547)*38.,a=abs(fract(vec2(g.x+.5*mod(floor(g.y),2.),g.y))-.5);
+  float px=foot*38.,wire=mix(smoothstep(.36-px,.36+px,max(a.x+a.y*.35,a.y)),.3,smoothstep(.25,.7,px));
+  alb=mix(vec3(.004),vec3(.030,.032,.037),wire);metal=.3*wire;rough=mix(.7,.34,wire);
+ }
  if(wheel&&heat>.001){
   vec2 q=vec2(L.y-hub.x,abs(L.z)-1.43);float rad=length(q)/hub.x,d=abs(L.x)-hub.y;
   if(d<.045&&d>-.02&&rad>.34&&rad<.70){
@@ -7239,7 +7227,252 @@ void main(){
    rough=.24+.10*noise(vec2(rad*900.,3.));alb=max(alb,vec3(.34,.34,.35));
   }
  }
- if(st>11.5&&st<12.5){alb=vec3(.36,.335,.31);metal=0.;rough=.78;coat=0.;spark=0.;turned=0.;emit=vec3(0.);n=nc=n0;}
+`;
+// ===== The same car on the road: showcase materials under the light of the race =====
+const roadCarVS=carVS.replace('void main(){','attribute float shade;varying float open;\nvoid main(){open=shade;');
+const roadCarFS=worldLightGL+`
+varying float open;
+uniform vec3 loc;uniform vec4 rot,hub,passing;uniform float wet,lamp,heat;
+#define prop 0.
+mat3 turn;
+// Sky above, captured street around, road below. Built without the wide city photo, whose ends
+// meet directly behind the car and would draw a seam down its tail.
+vec3 street(vec3 r){
+ if(showroom>.5)return env(r);
+ vec3 road=mix(mix(vec3(.17,.155,.15),vec3(.26,.27,.28),day),vec3(.07,.08,.11),night);
+ vec3 sky=mix(road,atmosphere(normalize(vec3(r.x,max(r.y,.02),r.z))),smoothstep(-.12,.03,r.y));
+ if(coatScene<.5)return sky*mix(.55,1.,smoothstep(.02,.30,abs(r.y)));
+ vec3 V=P-loc-vec3(0.,.93,0.),d=r*max(3.1,10.5-dot(r,V))+V;
+ float den=max(.00001,max(abs(d.z),abs(d.x))),face,u;
+ if(abs(d.x)>abs(d.z)){face=d.x>0.?1.:3.;u=-d.z*sign(d.x);}else{face=d.z>0.?0.:2.;u=d.x*sign(d.z);}
+ vec2 at=vec2(u,d.y)/den;
+ vec4 near=texture2D(cityPhoto,(clamp(at,-.975,.975)*.5+.5+vec2(face,0.))*vec2(.25,1.));
+ return mix(sky,near.rgb/max(.1,near.a),(1.-smoothstep(.788,.995,abs(at.y)))*near.a*.92);
+}
+// The skin asks for a studio. On the road, the answer is the street and sky around the car.
+vec3 studio(vec3 p,vec3 r,float rough,float gi){
+ vec3 w=turn*r,e=street(w);e*=e;
+ e*=1.35+2.4*smoothstep(.35,.9,luma(e));
+ vec3 sky=horizon();sky*=sky*mix(.62,.5,night);
+ e=mix(e,mix(sky*.16,sky,smoothstep(-.45,.55,w.y)),smoothstep(.10,.62,rough));
+ // Street lamps slide along the panels as the car passes beneath them.
+ if(r.y>.03&&passing.y>.0){
+  vec3 h=p+r*(6.4-p.y)/r.y;float soft=.10+rough*2.4;
+  float q=abs(fract((h.z+passing.x)*.0625)-.5)*16.;
+  e+=vec3(1.,.80,.55)*passing.y*(1.-smoothstep(.62-soft*.5,.62+soft,q))*(1.-smoothstep(1.5-soft,1.5+soft,abs(abs(h.x)-3.6)))/(1.+rough*5.);
+ }
+ return e;
+}
+`+carToolGL+`
+void main(){
+ vec3 axis=normalize(mirror.xyz);bool mirrored=mirror.w>.5;
+ if(mirrored&&dot(P-center,axis)<-.016)discard;
+ vec3 wp=P,wv=eye-P;if(mirrored)wv-=2.*dot(eye-center,axis)*axis;
+ float z=max(.001,length(wv));wv/=z;
+ turn=mat3(rot.x,0.,-rot.y,-rot.w*rot.y,rot.z,-rot.w*rot.x,rot.z*rot.y,rot.w,rot.z*rot.x);
+ vec3 lin;float alpha=min(1.,sqrt(z/450.));
+ {
+ // From here on P, n and v are in the car's own space, as they are in the showcase.
+ vec3 P=(wp-loc)*turn,v=wv*turn,n=normalize(N)*turn;if(dot(n,v)<0.)n=-n;
+ float curv=0.;
+#ifdef EDGE
+ float foot=max(.0004,length(fwidth(L)));curv=length(fwidth(n))/max(.0011,length(fwidth(P)));
+#else
+ float foot=.0012*z;
+#endif
+ float st=wet>.01?7.:6.;
+`+carSkinGL+`
+ bool decal=M>14.5&&M<15.5,print=M>18.1&&M<18.57,siren=M>18.57;
+ if(decal){rough=.42;coat=.7;}
+ if(print){vec3 t=texture2D(environment,C.xy).rgb;alb=t*t;rough=.42;coat=.7;}
+ if(M>11.5&&M<12.5)emit=vec3(1.05,.016,.008)*(.62+2.4*act.x);
+ if(siren){float on=C.r>.5?blink:1.-blink;emit=C*C*(.2+3.2*on)+vec3(.35)*on*on;alb=C*C*.4;coat=1.;rough=.2;}
+ if(paint&&showroom<.5&&z<26.&&!mirrored){
+  // Road film climbs from the sills, chips gather on the nose, scuffs follow contact.
+  float brk=.55*noise(L.xz*31.+L.y*17.)+.45*noise(L.zy*83.+L.x*29.);
+  float rim=smoothstep(5.5,19.,curv)*smoothstep(.62-.34*ageing.x,.83-.27*ageing.x,brk)*ageing.x;
+  vec3 cc=floor(L*96.);float chip=step(.985-.05*ageing.x,hash(cc.xy+cc.z*3.17))*smoothstep(1.35,2.3,L.z)*(1.-smoothstep(.62,.88,L.y))*smoothstep(.15,.4,ageing.x);
+  float streak=noise(vec2(L.z*2.6+L.y*1.1,L.y*46.))*noise(L.zy*vec2(1.7,5.));
+  float scuff=smoothstep(.62-.5*ageing.x,.80-.4*ageing.x,streak)*ageing.x*smoothstep(.55,.95,abs(L.x));
+  float bare=clamp((rim*.85+chip*.8+scuff*.7)*(1.-smoothstep(13.,26.,z)),0.,1.);
+  float film=clamp((1.-smoothstep(.20,.62,L.y+.12*brk))*.9*ageing.y*(.36+.9*brk)+.10*ageing.y*brk,0.,.8);
+  alb=mix(mix(alb,vec3(.22,.23,.25),bare),mix(vec3(.055,.044,.034),vec3(.022,.025,.03),night),film);
+  float worn=max(film,bare*.8);coat*=1.-.9*worn;spark*=1.-worn;rough=mix(rough,.8,film);
+ }
+ vec3 nw=turn*n,S=normalize(sun+vec3(0.,.48,0.));
+ float sh=mirrored?1.:lighting(wp,nw),occ=mix(.10,1.,smoothstep(.0,.85,open));
+ vec3 warm=mix(mix(vec3(1.,.632,.318),vec3(1.,.934,.834),day),vec3(.378,.58,1.),night);
+ vec3 fill=mix(mix(vec3(.399,.456,.555),vec3(.537,.591,.653),day),vec3(.174,.235,.365),night);
+ if(harbor>.5){warm=mix(vec3(1.,.736,.456),vec3(.453,.672,1.),night);fill=mix(vec3(.419,.522,.628),vec3(.2,.29,.437),night);}
+ if(showroom>.5){warm=showroom<1.5?vec3(1.,.909,.819):vec3(.74,.855,1.);fill=vec3(.581,.62,.697);}
+ fill+=hemi*.1;
+ vec3 key=warm*warm*sh*mix(3.3,.7,night)*(showroom>.5?.5:1.);
+ vec3 fall=key*max(0.,dot(nw,S))*.7+fill*fill*(1.0+1.35*max(0.,nw.y))*mix(1.,2.3,night)*occ;
+ // Sunlit road throws warm light back up at the sills and doors.
+ fall+=warm*warm*mix(.24,.04,night)*(.5-.5*nw.y)*sqrt(occ);
+ fall+=vec3(1.,.74,.46)*passing.y*.16*max(0.,nw.y+.25)*occ*(.45+.55*(1.-smoothstep(0.,5.,abs(fract((P.z+passing.x)*.0625)-.5)*16.)));
+ // A soft overhead light presents the car in menus, as in the showcase.
+ fall+=vec3(1.,.94,.86)*passing.z*(.35+.65*max(0.,nw.y+.2))*occ;
+ vec3 r=reflect(-v,n),f0=mix(vec3(.04),alb,metal);
+ vec4 br=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);
+ float a4=min(br.x*br.x,exp2(-9.28*nv))*br.x+br.y;vec2 ab=vec2(-1.04,1.04)*a4+br.zw;
+ vec3 col=alb*(1.-metal)*fall+alb*metal*smoothstep(.12,.40,rough)*fall*.9;
+ vec3 seenBy=studio(P,r,rough,1.);
+ col+=seenBy*(f0*ab.x+ab.y)*occ;
+ vec3 l=sun*turn,h=normalize(l+v);
+ col+=ggx(n,v,l,f0,max(rough,.12))*key*.5;
+ if(turned>.5){
+  float s=0.;
+  for(int i=0;i<3;i++){
+   vec3 d=normalize(i==0?vec3(.15,1.,.25):i==1?vec3(.75*sign(P.x),.45,-.5):l),q=normalize(d+v);float th=dot(along,q);
+   s+=pow(max(0.,1.-th*th),90.)*pow(max(0.,dot(n,q)),5.)*(i==2?sh*2.:.5);
+  }
+  col+=alb*fall*s*3.2*occ;
+ }
+ if(spark>.0&&!mirrored){
+  float sc=exp2(floor(log2(clamp(.62/foot,60.,1500.))));
+  vec3 cell=floor(L*sc);float pick=hash(cell.xy+cell.z*vec2(13.3,17.7));
+  vec2 tilt=vec2(hash(cell.yz+pick*91.),hash(cell.zx+pick*57.))-.5;
+  vec3 nf=normalize(n+(T*tilt.x+U*tilt.y)*.62);
+  float glint=pow(max(0.,dot(nf,h)),70.);
+  col+=mix(alb,vec3(1.),.35)*(key*glint*1.5+seenBy*.16)*smoothstep(.45,1.,pick)*spark*occ*(.35+.65*nv);
+ }
+ if(coat>.0){
+  float cv=max(.0,dot(nc,v)),Fc=(.042+.958*pow(1.-cv,5.))*coat;
+  col=col*(1.-Fc)+studio(P,reflect(-v,nc),.02,1.)*Fc*mix(.35,1.,occ)*1.9;
+  col+=coat*ggx(nc,v,l,vec3(.042),.085)*key*.7;
+ }
+ if(beacon[0].w>.5&&z<62.)for(int i=0;i<3;i++){
+  vec4 q=beacon[i];if(q.w<.5)break;
+  vec3 D=(q.xyz-wp)*turn;float len=max(.6,length(D));if(len>18.)continue;
+  vec3 d=D/len,lampC=mix(vec3(.006,.10,1.5),vec3(1.4,.008,.03),i==1?1.-blink:blink);
+  vec3 q2=normalize(d+v);float wrap=max(0.,dot(d,n)*.8+.2);
+  col+=lampC*(1.1/(1.+.16*len*len))*occ*(alb*wrap*1.9+(f0+coat*.05)*pow(max(0.,dot(nc,q2)),60.)*8.);
+ }
+ col+=emit;
+ if(glazed>.5){float F=.05+.95*pow(1.-nv,5.);alpha=clamp(.42+.58*F+.35*luma(seenBy*F),0.,1.);}
+ lin=col;
+ }
+ vec3 c=sqrt(max(vec3(0.),lin));
+ if(showroom<.5)c=aerialPerspective(c,-wv,z);
+ gl_FragColor=vec4(sheenCurve(c),alpha);
+}`;
+let carProg=null,shadeProg=null,brakeGlow=0,brakeAt=0;
+const shadeStore=new Map();
+// A device that cannot compile the full car keeps the plain one rather than losing WebGL.
+function roadCarProgram(){
+ carProg=shadeProg=null;
+ try{carProg=compile(roadCarVS,(derivs?'#extension GL_OES_standard_derivatives : enable\n#define EDGE 1\n':'')+roadCarFS);shadeProg=compile(showDepthVS,showDepthFS)}
+ catch(e){console.warn(e);carProg=null}
+}
+const polishes=o=>o.o===homeCar||cfg.quality>0&&(o.o===patrolBody||lowCars.includes(o.o)||trafficBody.includes(o.o));
+// Wheel radius and outer face, measured from the mesh so every car gets fitted tyre detail.
+function wheelSize(o,r){
+ if(o===homeCar)return showBody();
+ if(!o.hub){
+  let x=0;const b=o.b;
+  for(let i=0;i<b.length;i+=10)if(b[i+9]>=19)x=max(x,abs(b[i]));
+  o.hub=[2.4,x-.02,r]
+ }
+ return o.hub
+}
+function carUniforms(p){
+ const u=n=>loc(p,n),drive=!menuScene()&&state!=='scene',sky=setID()?1:litSky(),dt=clamp(time-brakeAt,0,.2);
+ brakeAt=time;
+ brakeGlow=clamp(brakeGlow+(drive&&me.brake?dt*.9*clamp(me.speed/40):-dt*.35));
+ gl.uniform1f(u('heat'),drive?brakeGlow:0);gl.uniform1f(u('lamp'),sky===2?1.5:.9);
+ gl.uniform1f(u('wet'),sky===2&&state!=='garage'&&!setID()?.9:0);
+ gl.uniform4f(u('passing'),menuScene()?3:mod(me.s,4096),setID()?0:sky===2?1.7:menuScene()?1.1:sky===0?.35:0,menuScene()&&!setID()?.75:0,0)
+}
+function carMesh(p,o,glass){
+ const part=glass?o.o.panes:o.o,[,X,R]=wheelSize(o.o,o.u[10]),s=gl.getAttribLocation(p,'shade');
+ gl.uniform4f(loc(p,'hub'),R,X,0,0);
+ if(s>=0){
+  if(part.shade){gl.bindBuffer(gl.ARRAY_BUFFER,part.shade);gl.enableVertexAttribArray(s);gl.vertexAttribPointer(s,1,gl.FLOAT,false,4,0)}
+  else{gl.disableVertexAttribArray(s);gl.vertexAttrib1f(s,.9)}
+ }
+ mesh(part,false,p);
+ if(s>0)gl.disableVertexAttribArray(s)
+}
+// Ask the GPU for depth from fifteen directions, then store how open each vertex is to the sky.
+// Baked once per body, so arches, sills and grilles are properly dark at no cost per frame.
+function bakeShade(o,hero){
+ const key=[o.b.length,o.b[1000],o.b[5001],o.b[o.b.length-9],o.b[(o.b.length/20|0)*10+2]].join();
+ let kept=shadeStore.get(key);
+ if(!kept){
+  const size=hero?1024:512,cell=size/4,dirs=showLights(15),rt=targetImage(null,size,size,false),px=new Uint8Array(size*size*4);
+  resetSlots();gl.bindFramebuffer(gl.FRAMEBUFFER,rt.fbo);gl.viewport(0,0,size,size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(shadeProg);
+  gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);
+  dirs.forEach((l,i)=>{
+   gl.viewport(i%4*cell,(i>>2)*cell,cell,cell);
+   gl.uniform3f(loc(shadeProg,'ax'),...l.x);gl.uniform3f(loc(shadeProg,'ay'),...l.y);gl.uniform3f(loc(shadeProg,'az'),...l.z);
+   gl.drawArrays(gl.TRIANGLES,0,o.b.length/10)
+  });
+  gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteTexture(rt.tex);gl.deleteRenderbuffer(rt.depth);gl.deleteFramebuffer(rt.fbo);
+  const measure=b=>{
+   const out=new Float32Array(b.length/10),rings=new Map();
+   for(let i=0,k=0;i<b.length;i+=10,k++){
+    // Half the body is mirrored with inward normals, so test both sides and keep the open one.
+    let best=0;
+    for(const side of [1,-1]){
+    const nx=b[i+3]*side,ny=b[i+4]*side,nz=b[i+5]*side,x=b[i]+nx*.03,y=b[i+1]+ny*.03-.7,z=b[i+2]+nz*.03;let sum=0,all=.12;
+    for(let j=0;j<15;j++){
+     const l=dirs[j],f=nx*l.z[0]+ny*l.z[1]+nz*l.z[2];if(f<=.02)continue;all+=f;
+     const u=(l.x[0]*x+l.x[1]*y+l.x[2]*z)/3.2,v=(l.y[0]*x+l.y[1]*y+l.y[2]*z)/3.2,d=-(l.z[0]*x+l.z[1]*y+l.z[2]*z)/3.4;
+     const q=4*(((j>>2)*cell+clamp(floor((v*.5+.5)*cell),0,cell-1))*size+j%4*cell+clamp(floor((u*.5+.5)*cell),0,cell-1));
+     if(px[q]/255+px[q+1]/65025>=d*.5+.496)sum+=f
+    }
+    best=max(best,sum/all)
+    }
+    out[k]=best;
+    if(b[i+9]>=19){
+     // A wheel turns, so share the light evenly around each ring.
+     const g=[sign(b[i]),sign(b[i+2]),round(hypot(b[i+1]-.399,abs(b[i+2])-1.43)*50),round(abs(b[i])*40),round(b[i+3]*2)].join();
+     let e=rings.get(g);if(!e)rings.set(g,e=[0,[]]);e[0]+=out[k];e[1].push(k)
+    }
+   }
+   for(const [t,list] of rings.values())for(const k of list)out[k]=t/list.length;
+   return out
+  };
+  kept=[measure(o.b),o.panes&&measure(o.panes.b)];
+  shadeStore.set(key,kept);if(shadeStore.size>24)shadeStore.delete(shadeStore.keys().next().value)
+ }
+ o.open=kept[0];o.shade=buffer(kept[0]);if(o.panes)o.panes.shade=buffer(kept[1])
+}
+function bakeShades(){
+ if(!carProg)return;
+ // The player's car first. Other bodies follow one per frame so nothing stutters.
+ for(const o of units)if(!o.o.shade&&polishes(o)&&!o.o.clean){bakeShade(o.o,o.o===homeCar);if(o.o!==homeCar)break}
+}
+const showFS=`precision highp float;
+varying vec3 P,N,C,L,B;varying float M;
+uniform vec4 hub;uniform float clock,wet,pane,flip,lamp,heat,prop,spun;
+`+mathGL+spaceGL+showLightGL+`
+`+carToolGL+`void main(){
+ float seam,st=pickLook(L.z+(wipe<.5?.02*(noise(L.xy*14.)-.5):0.),1.-prop,seam);
+ if(st<-.5)discard;
+ vec3 v=eye-vec3(P.x,P.y*flip,P.z);float z=length(v);v/=z;v.y*=flip;
+ vec3 n=normalize(N);if(dot(n,v)<0.)n=-n;vec3 n0=n;
+ float far=min(1.,sqrt(z/40.));
+#ifdef EDGE
+ float foot=max(.0004,length(fwidth(L)));
+ vec3 bw=fwidth(B);
+ vec3 ed=smoothstep(vec3(0.),bw*1.25,B);
+ float dense=clamp(max(bw.x,max(bw.y,bw.z))*1.7,0.,1.);
+#else
+ float foot=.0012*z;vec3 ed=smoothstep(vec3(0.),vec3(.06),B);float dense=.3;
+#endif
+ if(st<.5){
+  float wire=mix(1.-min(ed.x,min(ed.y,ed.z)),.15,dense);
+  float rimW=pow(1.-max(0.,dot(n,v)),2.);
+  vec3 ink=M>.5&&M<1.5?vec3(.24,.66,.86):M>1.5&&M<2.5?vec3(.30,.52,.80):vec3(.14,.42,.58);
+  vec3 c=vec3(.004,.012,.024)+ink*wire*(.34+1.0*rimW)+vec3(.8)*seam;
+  if(pane>.5)c*=.8;
+  gl_FragColor=vec4(film(c),pane>.5?.35+.4*wire:far);return;
+ }
+`+carSkinGL+` if(st>11.5&&st<12.5){alb=vec3(.36,.335,.31);metal=0.;rough=.78;coat=0.;spark=0.;turned=0.;emit=vec3(0.);n=nc=n0;}
  bool raw=(st>7.5&&st<10.5)||st>12.5;
  if(raw){
   vec3 c;
