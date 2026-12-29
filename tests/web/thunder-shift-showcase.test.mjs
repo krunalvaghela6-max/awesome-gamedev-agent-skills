@@ -30,10 +30,11 @@ test('every look in every chapter draws its own picture without errors', async t
   assert.deepEqual(errors, []);
 });
 
-test('all six cars open, and the polygon count is the real one', async t => {
+for (const half of [0, 1]) test('all cars open with the real polygon count, part ' + (half + 1), async t => {
   const { run, errors } = await garage(t);
   await run(freeze);
-  for (let car = 0; car < 6; car++) {
+  assert.equal(await run('cars.length'), 12);
+  for (let car = half * 6; car < half * 6 + 6; car++) {
     await run(`(cfg.car=${car},chooseVehicle(),openShow())`);
     assert.equal(await run('show.tris'), await run('makeCar(cfg.car,cfg.spec[cfg.car],true).length/30'));
     assert.equal((await run(draw(20))).err, 0);

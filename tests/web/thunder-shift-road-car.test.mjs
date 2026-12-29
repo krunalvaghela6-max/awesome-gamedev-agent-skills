@@ -31,10 +31,11 @@ test('home, garage, race, story and result all draw the showcase car', async t =
   assert.deepEqual(errors, []);
 });
 
-test('every car model is lit evenly on both sides', async t => {
+for (const half of [0, 1]) test('every car model is lit evenly on both sides, part ' + (half + 1), async t => {
   const { run } = await garage(t);
   await run(setup);
-  for (let car = 0; car < 6; car++) {
+  assert.equal(await run('cars.length'), 12);
+  for (let car = half * 6; car < half * 6 + 6; car++) {
     await run(`(cfg.car=${car},chooseVehicle())`);
     assert.equal((await run(frame)).err, 0);
     // Half of each body has inward normals. Left and right must still bake to the same openness.

@@ -61,3 +61,12 @@ The showcase car is now the car that is driven, in menus, races and story scenes
 - **Limits.** Reflections are approximations, not traced rays. Frame rate has only been compared with software rendering.
 
 Tests: `tests/web/thunder-shift-road-car.test.mjs`.
+
+## Rounder bodies, six more cars and easier driving
+
+- **Round corners.** `finishBody` bends the square ends of every body: corners sweep back, nose and tail lips roll over. It then averages the normals of neighbouring faces. Grilles, intakes and lamps lie on the curved surface instead of on flat plates.
+- **Six original cars.** Marut GT, Vajra V12, Garud S, Naag E, Agni RX and Dhruva LM are described by numbers in `bodies`. They cover the usual arcade classes (street coupe, wedge supercar, wide coupe, electric, rally hatch, endurance). Names, shapes and light signatures are our own; no real car or other game's car is copied. Old saves keep their cars and gain these.
+- **Auto driving.** `cfg.helper` is Off, Easy (default) or Full. Easy handles gas, braking, lane holding and hazards. Full also spends nitro. Anything the player presses wins.
+- **Story captions.** Radio messages are a narrow caption in the left margin under the race figures, clear of the road and the buttons.
+
+Tests: `tests/web/thunder-shift-driving.test.mjs`.

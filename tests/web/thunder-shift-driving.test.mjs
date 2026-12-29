@@ -1,0 +1,93 @@
+// Car bodies, driving help and the story captions, checked in the real page.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { garage } from './thunder-shift-page.mjs';
+
+const still = '(tick=()=>{},0)';
+const start = `(()=>{if(pending){pending.fn();pending=null}launch();if(pending){pending.fn();pending=null}state='race';countTime=0})()`;
+const drive = n => `(()=>{let worst=0,hits=0;for(let i=0;i<${n}&&state==='race';i++){time+=1/30;update(1/30);worst=Math.max(worst,Math.abs(me.x))}return {worst,boosted:me.boost,s:me.s,state,won}})()`;
+
+test('every body is closed, finite and round at the corners', async t => {
+  const { run } = await garage(t);
+  await run(still);
+  const all = await run(`cars.map((c,id)=>{const b=makeCar(id,cfg.spec[id],true),[Z,X]=carSize(id);let bad=0,unit=0,corner=0,nose=0;
+    for(let i=0;i<b.length;i+=10){for(let k=0;k<10;k++)if(!Number.isFinite(b[i+k]))bad++;
+     const l=Math.hypot(b[i+3],b[i+4],b[i+5]);if(Math.abs(l-1)>.02)unit++;
+     if(b[i+9]===1&&b[i+1]>.3&&b[i+1]<.6){if(Math.abs(b[i])>X*.86)corner=Math.max(corner,b[i+2]);if(Math.abs(b[i])<.1)nose=Math.max(nose,b[i+2])}}
+    return {name:c.name,bad,unit:unit/(b.length/10),sweep:nose-corner}})`);
+  assert.equal(new Set(all.map(c => c.name)).size, 12);
+  for (const c of all) {
+    assert.equal(c.bad, 0, c.name);
+    assert.ok(c.unit < 0.002, `${c.name}: ${c.unit} of normals are not unit length`);
+    assert.ok(c.sweep > 0.15, `${c.name}: the corner sits only ${c.sweep} m behind the nose`);
+  }
+});
+
+test('a save from the six-car version keeps its cars and gains the new ones', async t => {
+  const init = `if(!localStorage.getItem('apextide.offline.4'))localStorage.setItem('apextide.offline.4',JSON.stringify({car:2,funds:1234,ironHarbor:1,hdBuild:2,
+    spec:Array.from({length:6},()=>({paint:7,rims:2,stripe:0,wing:1,parts:[2,1,0]}))}))`;
+  const { run, errors } = await garage(t, { init });
+  assert.deepEqual(await run('[cfg.car,cfg.funds,cfg.spec.length,cfg.spec[5].paint,cfg.spec[11].parts.length]'), [2, 1234, 12, 7, 3]);
+  await run(still);
+  await run('(cfg.car=11,chooseVehicle(),camera(.03),paintWorld())');
+  assert.deepEqual(errors, []);
+});
+
+test('easy driving holds the road by itself but leaves nitro to the player', async t => {
+  const { run } = await garage(t);
+  await run(still);
+  assert.equal(await run('cfg.helper'), 1);
+  await run('(cfg.mode=1,cfg.route=0,cfg.laps=1,cfg.sky=1,0)');
+  await run('launch()');
+  await run(start);
+  const result = await run(drive(900));
+  assert.ok(result.worst < 7, 'stays off the barriers: ' + result.worst);
+  assert.ok(result.s > 1000);
+  assert.equal(result.boosted, false);
+  assert.equal(await run('me.chassis.loss'), 0);
+});
+
+test('the player always overrides the help, and it can be turned off', async t => {
+  const { run } = await garage(t);
+  await run(still);
+  await run('(cfg.mode=1,cfg.route=0,cfg.laps=1,0)');
+  await run('launch()');
+  await run(start);
+  const hold = "{axis:0,gas:false,brake:false,drift:false,boost:false}";
+  assert.equal(await run(`(me.speed=40,autoDrive({...${hold},axis:1},1/30).axis)`), 1);
+  assert.equal(await run(`autoDrive({...${hold},brake:true},1/30).brake`), true);
+  assert.equal(await run(`autoDrive({...${hold},boost:true},1/30).boost`), true);
+  assert.deepEqual(await run("[1,2,3].map(()=>(menu('helper'),cfg.helper))"), [2, 0, 1]);
+});
+
+test('help hangs back while tailing and finishes the chapter', async t => {
+  const { run } = await garage(t);
+  await run(still);
+  await run('playChapter(4)');
+  await run(start);
+  assert.equal(await run('mission.type'), 'tail');
+  const result = await run(drive(1500));
+  assert.equal(result.won, true);
+  assert.ok(await run('mission.maxSpot<.5'));
+});
+
+for (const [name, width, height] of [['landscape', 844, 390], ['portrait', 390, 844]]) {
+  test('story captions stay small and off the road, ' + name, async t => {
+    const { run } = await garage(t, { width, height });
+    await run(still);
+    await run('playChapter(0)');
+    await run(start);
+    await run(drive(30));
+    // Measure the longest message in the campaign.
+    const box = await run(`(()=>{const all=Array.from({length:12},(_,i)=>chapter(i).radio).flat().sort((a,b)=>b[2].length-a[2].length)[0];
+      comms={who:all[1],text:all[2],t:3,age:1};camera(.03);const f=drawComms,old=rect,seen=[];rect=(...a)=>{seen.push(a);return old(...a)};
+      let inside=[];drawComms=(...a)=>{seen.length=0;f(...a);inside=seen[0]};drawHUD();rect=old;drawComms=f;return inside.slice(0,4)})()`);
+    const [x, y, w, h] = box;
+    assert.ok(w <= width * 0.57 && h <= 100, box.join());
+    // Clear of the car, which sits in the middle, and of the steering buttons below.
+    if (name === 'landscape') assert.ok(x + w < width * 0.36, box.join());
+    else assert.ok(y + h < height * 0.38, box.join());
+    const button = await run("(()=>{const h=hits.find(h=>h.id==='left');return h.y-h.h/2})()");
+    assert.ok(y + h < button, box.join());
+  });
+}
