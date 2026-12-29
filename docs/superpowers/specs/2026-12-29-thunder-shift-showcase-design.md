@@ -1,0 +1,50 @@
+# Thunder Shift showcase design
+
+## Intent
+
+A roughly 49 second film, opened from the Garage, that takes the player's own car apart
+layer by layer. It gives players a reason to admire their car and something worth recording.
+
+## What the player sees
+
+Eleven chapters in a sunlit concrete garage, matching the reference the owner supplied:
+
+1. **Layered car paint:** bare metal, primer, colour, flake, pearl, clear coat, water.
+2. **Mesh and normals:** wireframe with the real polygon count, then surface directions.
+3. **Albedo and roughness**
+4. **Global illumination:** direct light only, then with bounce light.
+5. **Render passes:** wire, clay, normal, albedo, roughness, direct and final in slanted strips.
+6. **Full render**
+7. **Refraction and reflection:** the headlight.
+8. **Metal flakes and clear coat:** paint in close-up.
+9. **Normal and bump maps:** tyre ribs and lettering.
+10. **Anisotropic reflection:** wheel and brake disc.
+11. **Final:** the car's name.
+
+A panel shows the shader code that is drawing the picture, taken from the running source. It can
+be switched off, and it is left out on screens too small to read it.
+
+Tap pauses, drag orbits, a quick flick or the arrow keys change look, and Escape or the
+close button returns to the Garage. Sound is made in code, is timed to each layer and follows
+the sound setting.
+
+## Constraints and non-goals
+
+- Works in portrait and landscape, with fewer light samples and lower resolution on slow devices.
+- Racing, story, saves and prices do not change.
+- It runs live in WebGL. Reflection, refraction and bounce light are
+  approximated, not path traced, so the sixth chapter is called Full render, not Path tracing.
+- Without WebGL, the Garage shows a message instead of opening the showcase.
+
+## Approaches
+
+- **Garage showcase with its own renderer (chosen):** closest to the reference and cannot slow a race.
+- **Upgrade the in-race car shader:** always visible, but costs frame time in every race.
+- **Pre-rendered video:** best image quality, but cannot show the player's own car and paint.
+
+## Builder's calls
+
+- Soft shadows come from 15 (or 8) depth views plus one for the sun,
+  rendered once when the showcase opens.
+- A slow drag orbits and a fast flick changes layer, so the two gestures do not collide.
+- Controls fade during playback so recordings stay clean. The close button stays faintly visible.
