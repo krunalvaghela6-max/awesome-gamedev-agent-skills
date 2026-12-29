@@ -58,14 +58,22 @@ First release: 12 cars, 4 tracks, 12 story chapters and 6 race modes.
 - **Progress save:** Yes, through the SDK data module.
 - **Rebuild:** `python3 games/thunder-shift/crazygames/build.py output.zip`
 
-## Google Play declarations (for this version, which has no ads)
+## Google Play declarations (version 1.1.0, with AdMob)
 Read each question yourself before you submit. You are the one declaring the answers.
-- **Ads:** No. Change to Yes when ads are added.
+- **Ads:** Yes, the app contains ads.
+- **Advertising ID:** Yes, used for advertising. The AdMob SDK adds the AD_ID permission.
 - **App access:** All functionality is available without special access.
-- **Data safety:** No user data collected or shared. Progress stays on the device. Update this when ads are added.
-- **Target audience:** 13 and over is the simplest choice. Including children brings the Families policy.
-- **Content rating questionnaire:** Racing game. Car crashes and police chases, no blood, no injured people, no weapons, no gambling, no chat, no user content, no real-money purchases.
+- **Data safety:** The game itself collects nothing, but the AdMob SDK does. Declare these as collected and shared, for advertising, analytics and fraud prevention: approximate location (estimated from the IP address), app interactions, diagnostics, and device or other IDs. Check them against Google's current page: https://developers.google.com/admob/android/privacy/play-data-disclosure
+- **Target audience:** 13 and over. Do not include children: that brings the Families policy, and this build is not set up for it. Ads are limited to a T (teen) rating.
+- **Content rating questionnaire:** Racing game. Car crashes and police chases, no blood, no injured people, no weapons, no gambling, no chat, no user content, no real-money purchases. Contains ads.
 - **Government, finance, health, news:** No.
+
+## AdMob setup
+1. In AdMob, add an Android app and create two ad units: one **Interstitial** and one **Rewarded**.
+2. Put the app ID and both ad unit IDs in `android/ads.properties`, then rebuild. The current IDs are Google's test IDs and earn nothing.
+3. In AdMob, open **Privacy & messaging** and publish a European regulations message. The app shows it where it is needed.
+4. Put an `app-ads.txt` file, with the line AdMob gives you, on the developer website listed in Google Play.
+5. Never tap your own live ads. Google can close the account for it.
 
 ## Graphics
 | File | Used for |

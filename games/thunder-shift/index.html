@@ -5256,7 +5256,7 @@ function settings(){
   }else type(tip,cx,top+h*.684,14,aqua,'center','Panel',false,w)
  }else{
   let items=[['control','Controls',cfg.control===0&&!tilt.ok?'Tilt (tap backup)':controls[cfg.control]],['auto','Auto gas',autoGas()],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['sound','Sound',cfg.sound],['vib','Vibration',cfg.vib],['details','Graphics',['Mobile','Balanced','Full HD'][cfg.quality]],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur],['music','Music',cfg.music!==false]];
-  items.push(...portal?[]:[['full','Fullscreen',isFullScreen()]],['effectsPage','Visual effects','Tune  ›']);
+  items.push(...portal?[]:[['full','Fullscreen',isFullScreen()]],['effectsPage','Visual effects','Tune  ›'],...portal?.privacy?.()?[['privacy','Ad privacy','Change  ›']]:[]);
   if(fxPage)items=advancedFX.map(([id,label])=>[id,label,cfg[id]]);
   let columns=tall?1:2,count=Math.ceil(items.length/columns),u=spare/(count+.739);
   items.forEach(([id,k,v],i)=>{
@@ -5267,6 +5267,7 @@ function settings(){
  }
 }
 function menuPanel(){
+ if(recess){rect(0,0,W,H,'#030d1cbd');raceText('RESULTS',W/2,H/2,min(W*.12,H*.16),milk,'center');return}
  if(state==='result'&&mission){missionResult();return}
  if(state==='jobs'){jobsPanel();return}
  if(state==='result'&&endless()&&pursuit){outrunResult();return}
@@ -5884,7 +5885,7 @@ function buttonAt(x,y){
 }
 function down(ev){
  if(ev.pointerType==='touch')usingKeys=false;
- ev.preventDefault();if(portal?.busy||ev.pointerType==='mouse'&&ev.button>0)return;
+ ev.preventDefault();if(portal?.busy||recess||ev.pointerType==='mouse'&&ev.button>0)return;
  try{pad.setPointerCapture(ev.pointerId)}catch{}
  let x=ev.clientX,y=ev.clientY,id=buttonAt(x,y);
  kbd=-1;dirty=true;
@@ -5921,7 +5922,7 @@ function up(e){
  touches.delete(e.pointerId);dirty=true
 }
 function keyDown(e){
- if(portal?.busy)return;
+ if(portal?.busy||recess)return;
  if(shotURL){if(e.code==='Escape')releaseShot();return}
  if(e.altKey&&e.code==='Enter'){e.preventDefault?.();if(!e.repeat)toggleScreen();return}
  if(e.altKey||e.metaKey||e.ctrlKey)return;
@@ -7147,19 +7148,24 @@ function pollPad(){
  tap(14,()=>{if(!live)send('ArrowLeft')});tap(15,()=>{if(!live)send('ArrowRight')})
 }
 // --- web portal: ads, gameplay events and mute (see crazygames/portal.js) ---
-let portalUp=false,portalState='',adSeen=false,doubled=false;
+let portalUp=false,portalState='',adSeen=false,doubled=false,recess=false;
 function hushed(){return !!portal&&(portal.held||portal.muted)}
 function portalTick(){
  if(state===portalState)return;portalState=state;
  portal.playing(state==='race'||state==='count');
- if(state==='result'&&(personal||won&&mission))portal.happy()
+ if(state==='result'&&(personal||won&&mission))portal.happy();
+ // In the app the ad comes between the finish line and the results.
+ if(state==='result'&&portal.early&&portal.due()){
+  recess=adSeen=true;setTimeout(()=>portal.ad('midgame',()=>{recess=false;dirty=true}),1300)
+ }
 }
 if(portal)portal.onchange=()=>{
  last=0;dirty=true;try{hushed()?ac?.suspend():ac?.resume()}catch{}
  if(!portal.held)pad.focus()
 };
 function portalMenu(id){
- if(portal.busy)return true;
+ if(portal.busy||recess)return true;
+ if(id==='privacy'){portal.openPrivacy();return true}
  if(state!=='result')return false;
  if(id==='double'){
   if(!doubled)portal.ad('rewarded',ok=>{
@@ -7168,7 +7174,7 @@ function portalMenu(id){
   });
   return true
  }
- if(!adSeen&&(id==='launch'||id==='nextRun'||id==='storyNext')){adSeen=true;portal.ad('midgame',()=>menu(id));return true}
+ if(!portal.early&&!adSeen&&(id==='launch'||id==='nextRun'||id==='storyNext')){adSeen=true;portal.ad('midgame',()=>menu(id));return true}
  return false
 }
 function payRow(x,y,size,w){

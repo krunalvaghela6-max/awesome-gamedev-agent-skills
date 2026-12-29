@@ -37,6 +37,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private Sensor gravity;
     private volatile float tiltDegrees;
     private long lastCrash;
+    private Ads ads;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -48,6 +49,9 @@ public class MainActivity extends Activity implements SensorEventListener {
         sensors = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         gravity = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY);
         if (gravity == null) gravity = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        ads = new Ads(this, event -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.thunderAd&&thunderAd('" + event + "')", null);
+        }));
         openGame();
     }
 
@@ -122,6 +126,26 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface
         public boolean hasTilt() {
             return gravity != null;
+        }
+
+        @JavascriptInterface
+        public boolean adReady(String type) {
+            return ads.ready(type);
+        }
+
+        @JavascriptInterface
+        public void showAd(String type) {
+            ads.show(type);
+        }
+
+        @JavascriptInterface
+        public boolean privacyNeeded() {
+            return ads.privacyNeeded();
+        }
+
+        @JavascriptInterface
+        public void openPrivacy() {
+            ads.openPrivacy();
         }
 
         /** Degrees the screen is rolled like a steering wheel. Positive is right. */
