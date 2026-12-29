@@ -51,6 +51,13 @@ First release: 12 cars, 4 tracks, 12 story chapters and 6 race modes.
 - **Mobile controls:** Tilt or tap left/right to steer, Brake and Nitro buttons.
 - **itch.io:** Kind of project "HTML", tick "This file will be played in the browser", viewport 1280 x 720, tick "Mobile friendly" and "Fullscreen button".
 
+## CrazyGames
+- **File:** Thunder-Shift-CrazyGames.zip. Use this only on CrazyGames; use Thunder-Shift-web.zip elsewhere.
+- **SDK:** Yes, HTML5 SDK v3. It includes midgame ads between races, a rewarded ad that doubles race credits, gameplay events, cloud saves and the site's mute setting.
+- **Ads during Basic Launch:** None are shown. The game continues normally.
+- **Progress save:** Yes, through the SDK data module.
+- **Rebuild:** `python3 games/thunder-shift/crazygames/build.py output.zip`
+
 ## Google Play declarations (for this version, which has no ads)
 Read each question yourself before you submit. You are the one declaring the answers.
 - **Ads:** No. Change to Yes when ads are added.

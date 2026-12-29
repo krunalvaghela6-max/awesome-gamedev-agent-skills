@@ -82,11 +82,11 @@ const cars=[
 ];
 const colors=[0xff5011,0x26c8f4,0xff143e,0xf5f6ec,0x303345,0xffbf05,0x89fa3a,0x8559ff],paints=['Tangerine','Lagoon','Crimson','Porcelain','Obsidian','Saffron','Lime','Iris'],rimColor=[0x262b38,0xcdcfd2,0xd7a254];
 const courses=['Sunset Bay','Copper Pass','Neon Port','Iron Harbor'],weather=['Golden hour','Clear day','Night rain'],modes=['Circuit','Time trial','Drift attack','Knockout','Pursuit','Outrun'],difficulties=['Rookie','Pro','Expert'],views=['Chase','Hood','Cockpit','Rear ¾','Front ¾'],looks=['Film','Cool','Chrome','Natural','Pacific'];
-const app=window.ThunderApp||null,inApp=!!app;
+const app=window.ThunderApp||null,inApp=!!app,portal=window.ThunderPortal||null;
 const saveName='apextide.offline.4';
 const controls=['Tilt','Tap to steer','Steering wheel','Buttons'];
 let cfg={rt:true,gi:true,ao:true,ssr:true,glassDrops:true,wipers:true,route:3,sky:0,mode:4,difficulty:1,laps:1,cam:0,quality:2,grade:0,auto:true,control:0,assist:true,blur:!reduced,sound:true,vib:false,music:true,bloom:true,decals:true,sparks:true,smoke:true,car:5,funds:850,races:0,wins:0,highs:{},ghosts:{},spec:cars.map((c,i)=>({paint:[0,1,3,6,3,0,1,3,4,2,5,4][i],rims:i%3,stripe:[4,5,10].includes(i)?1:0,wing:[1,4,7,9].includes(i)?2:[6,8].includes(i)?0:1,parts:[0,0,0]}))};
-try{let read=JSON.parse(localStorage.getItem(saveName));if(read&&read.spec?.length>=4&&read.spec.length<=cars.length){
+try{let read=JSON.parse(portal?portal.load(saveName):localStorage.getItem(saveName));if(read&&read.spec?.length>=4&&read.spec.length<=cars.length){
   read.spec.push(...cfg.spec.slice(read.spec.length));cfg={...cfg,...read}
  }}catch{storageOK=false}
 if(!cfg.hdBuild){if(cfg.quality)cfg.quality=2;cfg.hdBuild=2}
@@ -98,7 +98,7 @@ if(!cfg.ironHarbor){
 }
 if(!cfg.arcade){cfg.arcade=1;cfg.control=0;cfg.auto=true;cfg.cam=0}
 function save(){
- try{localStorage.setItem(saveName,JSON.stringify(cfg));storageOK=true}catch{storageOK=false}
+ try{const v=JSON.stringify(cfg);portal?portal.save(saveName,v):localStorage.setItem(saveName,v);storageOK=true}catch{storageOK=false}
 }
 function notify(s,t=1.9){toast=s;ttl=t}
 function setupCar(i=cfg.car){
@@ -4703,6 +4703,7 @@ function buttons(){
 }
 function clearInput(){touches.clear();keys.clear();wheelTouch.axis=0}
 function resetGrid(){
+ doubled=adSeen=false;
  resetFx();me=newCar(-1);me.chassis=freshChassis();rivals=cfg.mode===0||cfg.mode===3?Array.from({length:5},(_,i)=>newCar(i)):[];
  stats=setupCar();field=rivals.length+1;place=field;
  elapsed=lapTime=crashHold=flash=cutLap=markTime=puffTime=peakSpeed=driftClock=driftWait=score=driftScore=ttl=0;oldMark=null;chain=1;
@@ -4934,7 +4935,7 @@ function update(dt,b=buttons()){
 let alertGain,wail;
 let ac=null,motor=null,air=null,engineGain=null,rub=null,wind=null,booster=null,lastGear=0,thump=0;
 function unlock(){
- if(!cfg.sound)return;
+ if(!cfg.sound||hushed())return;
  try{
   if(!ac){
    const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -4971,7 +4972,7 @@ function engine(){
  music();rub.gain.setTargetAtTime(on&&me.drift?.337:0,s,.042);booster.gain.setTargetAtTime(on&&(me.boost||me.pad>0)?.226:0,s,.047)
 }
 function sfx(name){
- if(!ac||!cfg.sound)return;
+ if(!ac||!cfg.sound||hushed())return;
  try{
   let spec={tick:[473,455,.106],go:[920,860,.237],win:[323,1280,.59],finish:[282,91,.33],hit:[152,28,.178],pad:[180,645,.207],select:[547,381,.05],lap:[435,1000,.25],radio:[1180,1420,.07]}[name];
   let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
@@ -5134,8 +5135,8 @@ function home(){
  if(smallV)h=clamp(h,35,W*.108);let top=max(h*.85,H*.066),right=W-margin,r=h*.483;
  small('options',right-r,top,r);small('sound',right-3.46*r,top,r,cfg.sound?'sound':'mute');
  small('help',right-5.92*r,top,r);small('photo',right-8.38*r,top,r,'cam');
- fullIcon(right-10.84*r,top,r);small('jobs',right-13.3*r,top,r,'star');
- if(right-14.92*r-h*2.71>margin+1.29*h)credits(right-14.92*r,top,h);
+ const gap=portal?2.46*r:0;fullIcon(right-10.84*r,top,r);small('jobs',right-13.3*r+gap,top,r,'star');
+ if(right-14.92*r+gap-h*2.71>margin+1.29*h)credits(right-14.92*r+gap,top,h);
  badge(margin+5,top-h*.286,h*.754);
  thunderTitle(smallV,margin,top,r);
  let bw=smallV?W*.892:min(W*.355,H*.623),bh=smallV?clamp(H*.081,46,66):clamp(H*.108,43,87),cx=smallV?W/2:margin+bw*.5;
@@ -5255,7 +5256,7 @@ function settings(){
   }else type(tip,cx,top+h*.684,14,aqua,'center','Panel',false,w)
  }else{
   let items=[['control','Controls',cfg.control===0&&!tilt.ok?'Tilt (tap backup)':controls[cfg.control]],['auto','Auto gas',autoGas()],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['sound','Sound',cfg.sound],['vib','Vibration',cfg.vib],['details','Graphics',['Mobile','Balanced','Full HD'][cfg.quality]],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur],['music','Music',cfg.music!==false]];
-  items.push(['full','Fullscreen',isFullScreen()],['effectsPage','Visual effects','Tune  ›']);
+  items.push(...portal?[]:[['full','Fullscreen',isFullScreen()]],['effectsPage','Visual effects','Tune  ›']);
   if(fxPage)items=advancedFX.map(([id,label])=>[id,label,cfg[id]]);
   let columns=tall?1:2,count=Math.ceil(items.length/columns),u=spare/(count+.739);
   items.forEach(([id,k,v],i)=>{
@@ -5292,7 +5293,7 @@ function menuPanel(){
   let sy=y+u*2.041;
   for(let [j,text,v] of outlaw()&&pursuit?[[0,'Time',fmt(elapsed)],[1,'Takedowns',fx.wrecks],[2,'Near misses',pursuit.near]]:[[0,'Time',fmt(elapsed)],[1,'Top speed',round(peakSpeed)+' km/h'],[2,'Drift points',score]])stat(x+(j-1)*w*.35,sy,text,v,w*.35);
   type(outlaw()&&pursuit&&!won?(pursuit.reason==='TIME UP'?'Use nitro on the straights.':pursuit.reason==='BOXED IN'?'Keep moving to break free.':'Follow the lane alerts to avoid barriers.'):personal?'Personal best':bestNow?'Best  '+(cfg.mode===2?bestNow:fmt(bestNow)):'Race complete',x,y+u*3.08,clamp(.301*u,14,19),milk,'center','Panel',false,W*.88);
-  raceText('+ '+pay+' CR',x,y+u*4.017,.726*u,gold,'center');
+  payRow(x,y+u*4.017,.726*u,w);
   if(outlaw()&&won){
    let next=courses[(cfg.route+1)%courses.length].toUpperCase();
    button('nextRun','NEXT   /   '+next,x,y+u*5.183,w,u*.989,1,'flag');
@@ -5740,12 +5741,13 @@ function driverView(){
 }
 
 function isFullScreen(){return inApp||!!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen)}
-function fullIcon(x,y,r){small('full',x,y,r,isFullScreen()?'shrink':'full')}
+function fullIcon(x,y,r){if(!portal)small('full',x,y,r,isFullScreen()?'shrink':'full')}
 function fitScreen(){
  clearInput();dirty=true;last=0;
  if(!error&&homeCar){resize();camera(0)}
 }
 function toggleScreen(){
+ if(portal)return;
  if(inApp){notify('Already fullscreen',1.2);dirty=true;return}
  const root=document.documentElement,on=isFullScreen();
  const action=on?document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen:
@@ -5765,7 +5767,7 @@ let fastFrames=0,last=0,slowFrames=0,lastPaint=0,dirty=true;
 const driveIds=['left','right','gas','brake','drift','boost','wheel'];
 function syncScreen(){
  hover='';kbd=-1;dirty=true;
- $('help').textContent=state==='home'?'Thunder Shift. Enter for story. Q to race. P for Pursuit. G for Garage. R for race setup. F for photo mode. Alt and Enter for fullscreen. Tab for more.':state==='race'||state==='count'?(arcade()?'The car accelerates by itself. A or D to steer. S to brake, or drift in a turn. Tap Shift for nitro and again in the red zone for a perfect nitro.':'A or D to steer. W to accelerate. S to brake. Space and a direction to drift. Shift for nitro.')+' C or 1 through 5 for camera and P for pause.':state+'. Tab to choose a control and Enter to select.';
+ $('help').textContent=state==='home'?'Thunder Shift. Enter for story. Q to race. P for Pursuit. G for Garage. R for race setup. F for photo mode. '+(portal?'':'Alt and Enter for fullscreen. ')+'Tab for more.':state==='race'||state==='count'?(arcade()?'The car accelerates by itself. A or D to steer. S to brake, or drift in a turn. Tap Shift for nitro and again in the red zone for a perfect nitro.':'A or D to steer. W to accelerate. S to brake. Space and a direction to drift. Shift for nitro.')+' C or 1 through 5 for camera and P for pause.':state+'. Tab to choose a control and Enter to select.';
 }
 let shotURL='',carOrbitReturn=0;
 function releaseShot(){
@@ -5798,6 +5800,7 @@ function menu(id){
  if(id==='power'){ignite();return}
  if(!id||driveIds.includes(id))return;
  if(id==='full'){toggleScreen();return}
+ if(portal&&portalMenu(id))return;
  unlock();if(id!=='sound'&&id!=='sceneNext')sfx('select');
  if(storyMenu(id))return;
  if(id==='photo'){
@@ -5881,7 +5884,7 @@ function buttonAt(x,y){
 }
 function down(ev){
  if(ev.pointerType==='touch')usingKeys=false;
- ev.preventDefault();if(ev.pointerType==='mouse'&&ev.button>0)return;
+ ev.preventDefault();if(portal?.busy||ev.pointerType==='mouse'&&ev.button>0)return;
  try{pad.setPointerCapture(ev.pointerId)}catch{}
  let x=ev.clientX,y=ev.clientY,id=buttonAt(x,y);
  kbd=-1;dirty=true;
@@ -5918,6 +5921,7 @@ function up(e){
  touches.delete(e.pointerId);dirty=true
 }
 function keyDown(e){
+ if(portal?.busy)return;
  if(shotURL){if(e.code==='Escape')releaseShot();return}
  if(e.altKey&&e.code==='Enter'){e.preventDefault?.();if(!e.repeat)toggleScreen();return}
  if(e.altKey||e.metaKey||e.ctrlKey)return;
@@ -5968,6 +5972,7 @@ function unfocus(){clearInput();if(state==='race'||state==='count')pause();engin
 function fail(e){error=true;console.error(e);$('loading').hidden=true;$('error').hidden=false;$('error').textContent=(inApp?'Please update Android System WebView in Play Store.\n':'Please reopen Thunder Shift in Chrome.\n')+e.message}
 function tick(now){
  if(error)return;
+ if(portal){portalTick();if(portal.held){last=0;requestAnimationFrame(tick);return}}
  if(shotURL){requestAnimationFrame(tick);return}
  pollPad();if(inApp&&app.hasTilt()&&(state==='race'||state==='count')&&cfg.control===0)feedTilt(app.tilt());
   if(!dirty&&state==='photo'&&ttl<=0&&last&&(photoSet<2||reduced)){requestAnimationFrame(tick);return}
@@ -5990,7 +5995,7 @@ function tick(now){
   fxTick(dt);
   if(live){const real=dt;if(state==='race')dt=gameStep(dt);let n=max(1,Math.ceil(dt*80)),input=buttons();for(let i=0;i<n;i++)update(dt/n,input);dt=real;juiceCamera()}
   else{if(scene)sceneTick(dt);camera(dt)}
-  weatherTick(dt);engine();paintWorld();drawHUD();if(ttl<=0)toast='';$('loading').hidden=true;requestAnimationFrame(tick)
+  weatherTick(dt);engine();paintWorld();drawHUD();if(ttl<=0)toast='';$('loading').hidden=true;if(portal&&!portalUp){portalUp=true;portal.loaded()}requestAnimationFrame(tick)
  }catch(e){fail(e)}
 }
 function boot(){
@@ -6719,7 +6724,7 @@ function missionResult(){
   starRow(x,y+u*1.75,u*.3,m.wins.filter(q=>q[1]).length);
   m.wins.forEach(([t,ok],i)=>{const Y=y+u*(2.62+i*.46);dot(x-w*.4,Y,5,ok?gold:'#5b7488',ok?0:1.5);type(t,x-w*.34,Y,max(14,u*.27),ok?milk:faint,'left','Panel',false,w*.8)})
  }else wrap({pursuit:'Follow the lane alerts and boost out of a box-in.',speed:'Brush past traffic. Never brake.',collect:'Beacons sit in every lane. Look one ahead.',tail:'Tap the brake when you close in. Nitro if you drop back.',takedown:'Save nitro for contact. Boosted hits hurt more.',drift:'Start the slide early and hold it through the bend.',race:'Draft behind a rival to refill nitro.',duel:'Use nitro on the straights and keep it off the walls.',knockout:'Get out of last place before the line.'}[m.type],w*.9,max(15,u*.29)).forEach((s,i)=>type(s,x,y+u*(2.1+i*.44),max(15,u*.29),milk,'center'));
- raceText('+ '+pay.toLocaleString('en-US')+' CR',x,y+u*4.28,u*.6,gold,'center');
+ payRow(x,y+u*4.28,u*.6,w);
  button(won?'storyNext':'launch',won?'CONTINUE':'TRY AGAIN',x,y+u*5.35,w,u*.98,1,'flag');
  button(won?'launch':'story',won?'REPLAY':'CHAPTERS',x-w*.255,y+u*6.5,w*.488,h);button('home','HOME',x+w*.255,y+u*6.5,w*.488,h)
 }
@@ -6784,7 +6789,7 @@ function storyKey(a){
 }
 // --- generative score: pads in menus and scenes, full kit on the road ---
 function rumble(){
- if(!ac||!cfg.sound||!air)return;try{const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime+.35;n.buffer=air;f.type='lowpass';f.frequency.value=130;v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.42,t+.09);v.gain.exponentialRampToValueAtTime(.001,t+1.9);n.connect(f);f.connect(v);v.connect(ac.destination);n.start(t);n.stop(t+1.95)}catch{}
+ if(!ac||!cfg.sound||hushed()||!air)return;try{const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime+.35;n.buffer=air;f.type='lowpass';f.frequency.value=130;v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.42,t+.09);v.gain.exponentialRampToValueAtTime(.001,t+1.9);n.connect(f);f.connect(v);v.connect(ac.destination);n.start(t);n.stop(t+1.95)}catch{}
 }
 function music(){
  if(!ac||!air)return;
@@ -7011,11 +7016,11 @@ function jobsPanel(){
 function outrunResult(){
  rect(0,0,W,H,'#030d1cbd');const w=min(W*.878,460,H*1.139),x=W/2,u=min(H/8.42,74),y=H/2-u*3.26,h=min(u*.877,54);
  raceText(pursuit.reason==='TIME UP'?'OUT OF TIME':pursuit.reason,x,y,u*1.016,milk,'center',W*.86);
- type(courses[cfg.route]+'   /   Outrun   /   Heat '+pursuit.level,x,y+u*.86,.34*u,aqua,'center');
+ type(courses[cfg.route]+'   /   Outrun   /   Heat '+pursuit.level,x,y+u*.86,.34*u,aqua,'center','Panel',false,W*.88);
  raceText(outrunScore().toLocaleString('en-US'),x,y+u*1.85,u*1.05,personal?gold:milk,'center',w);
  type(personal?'NEW BEST SCORE':'Best  '+(cfg.highs[key()]||0).toLocaleString('en-US'),x,y+u*2.62,clamp(.29*u,13,18),personal?gold:faint,'center');
  [['Distance',(me.s/1000).toFixed(2)+' km'],['Takedowns',fx.wrecks],['Best chain','×'+max(1,fx.best)]].forEach(([a,b],i)=>stat(x+(i-1)*w*.34,y+u*3.45,a,b,w*.32));
- raceText('+ '+pay.toLocaleString('en-US')+' CR',x,y+u*4.32,.6*u,gold,'center');
+ payRow(x,y+u*4.32,.6*u,w);
  button('launch','RUN AGAIN',x,y+u*5.3,w,u*.98,1,'flag');
  button('home','HOME',x-w*.341,y+u*6.42,w*.312,h);button('jobs','CONTRACTS',x,y+u*6.42,w*.326,h);button('garage','GARAGE',x+w*.341,y+u*6.42,w*.312,h)
 }
@@ -7109,7 +7114,7 @@ function shockUniform(p){
 }
 // --- layered synthesis ---
 function boom(force=1,electric=false){
- if(!ac||!cfg.sound||!air)return;
+ if(!ac||!cfg.sound||hushed()||!air)return;
  try{
   const t=ac.currentTime,v=ac.createGain();v.gain.value=.5*clamp(force);v.connect(ac.destination);
   const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(130*(.9+Math.random()*.2),t);o.frequency.exponentialRampToValueAtTime(28,t+.5);e.gain.setValueAtTime(.9,t);e.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(e);e.connect(v);o.start(t);o.stop(t+.62);
@@ -7118,7 +7123,7 @@ function boom(force=1,electric=false){
  }catch{}
 }
 function whoosh(){
- if(!ac||!cfg.sound||!air)return;
+ if(!ac||!cfg.sound||hushed()||!air)return;
  try{const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();n.buffer=air;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(1500*(.9+Math.random()*.2),t);f.frequency.exponentialRampToValueAtTime(330,t+.32);a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(.34,t+.07);a.gain.exponentialRampToValueAtTime(.001,t+.36);n.connect(f);f.connect(a);a.connect(ac.destination);n.start(t,Math.random());n.stop(t+.4)}catch{}
 }
 // --- controller ---
@@ -7140,6 +7145,37 @@ function pollPad(){
  tap(0,()=>{if(!live)send('Enter');else tapNitro()});tap(1,()=>{if(!live)send('Escape')});
  tap(12,()=>{if(!live)send('ArrowUp')});tap(13,()=>{if(!live)send('ArrowDown')});
  tap(14,()=>{if(!live)send('ArrowLeft')});tap(15,()=>{if(!live)send('ArrowRight')})
+}
+// --- web portal: ads, gameplay events and mute (see crazygames/portal.js) ---
+let portalUp=false,portalState='',adSeen=false,doubled=false;
+function hushed(){return !!portal&&(portal.held||portal.muted)}
+function portalTick(){
+ if(state===portalState)return;portalState=state;
+ portal.playing(state==='race'||state==='count');
+ if(state==='result'&&(personal||won&&mission))portal.happy()
+}
+if(portal)portal.onchange=()=>{
+ last=0;dirty=true;try{hushed()?ac?.suspend():ac?.resume()}catch{}
+ if(!portal.held)pad.focus()
+};
+function portalMenu(id){
+ if(portal.busy)return true;
+ if(state!=='result')return false;
+ if(id==='double'){
+  if(!doubled)portal.ad('rewarded',ok=>{
+   if(ok){doubled=adSeen=true;cfg.funds+=pay;pay*=2;save();notify('Reward added',1.8)}else notify('No ad available right now',2);
+   dirty=true
+  });
+  return true
+ }
+ if(!adSeen&&(id==='launch'||id==='nextRun'||id==='storyNext')){adSeen=true;portal.ad('midgame',()=>menu(id));return true}
+ return false
+}
+function payRow(x,y,size,w){
+ const sum='+ '+pay.toLocaleString('en-US')+' CR';
+ if(!portal?.rewards()||doubled||!(pay>0)){raceText(sum,x,y,size,gold,'center');return}
+ raceText(sum,x-w*.27,y,size,gold,'center',w*.44);
+ button('double','WATCH AD: 2X CR',x+w*.23,y,w*.54,clamp(size*1.35,34,54),2)
 }
 /*RUN*/
 loadTextures().then(boot).catch(fail)
