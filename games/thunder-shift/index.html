@@ -82,6 +82,7 @@ const cars=[
 ];
 const colors=[0xff5011,0x26c8f4,0xff143e,0xf5f6ec,0x303345,0xffbf05,0x89fa3a,0x8559ff],paints=['Tangerine','Lagoon','Crimson','Porcelain','Obsidian','Saffron','Lime','Iris'],rimColor=[0x262b38,0xcdcfd2,0xd7a254];
 const courses=['Sunset Bay','Copper Pass','Neon Port','Iron Harbor'],weather=['Golden hour','Clear day','Night rain'],modes=['Circuit','Time trial','Drift attack','Knockout','Pursuit','Outrun'],difficulties=['Rookie','Pro','Expert'],views=['Chase','Hood','Cockpit','Rear ¾','Front ¾'],looks=['Film','Cool','Chrome','Natural','Pacific'];
+const app=window.ThunderApp||null,inApp=!!app;
 const saveName='apextide.offline.4';
 const controls=['Tilt','Tap to steer','Steering wheel','Buttons'];
 let cfg={rt:true,gi:true,ao:true,ssr:true,glassDrops:true,wipers:true,route:3,sky:0,mode:4,difficulty:1,laps:1,cam:0,quality:2,grade:0,auto:true,control:0,assist:true,blur:!reduced,sound:true,vib:false,music:true,bloom:true,decals:true,sparks:true,smoke:true,car:5,funds:850,races:0,wins:0,highs:{},ghosts:{},spec:cars.map((c,i)=>({paint:[0,1,3,6,3,0,1,3,4,2,5,4][i],rims:i%3,stripe:[4,5,10].includes(i)?1:0,wing:[1,4,7,9].includes(i)?2:[6,8].includes(i)?0:1,parts:[0,0,0]}))};
@@ -3108,7 +3109,21 @@ function paintSea(){
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);
  gl.drawArrays(gl.TRIANGLES,0,waterVerts)
 }
+const gears=[[1,0],[.86,1],[.76,1],[.76,2],[.66,2],[.62,3],[.54,3],[.46,4]];
+let perfGear=clamp(cfg.gear??((navigator.maxTouchPoints||0)>0&&min(screen.width,screen.height)<900?2:0),0,gears.length-1),gearTop=0,frameNo=0;
+const lean=()=>state==='photo'?0:gears[perfGear][1];
+function useGear(n){
+ perfGear=clamp(n,0,gears.length-1);cfg.gear=perfGear;slowFrames=fastFrames=0;
+ if(scaleRes!==gears[perfGear][0]||renderSizes.lean!==lean()){scaleRes=gears[perfGear][0];renderSizes()}
+}
+function pace(dt){
+ // Drop a gear after sustained slow frames. Climb again only while there is headroom, never past a gear that failed.
+ slowFrames=max(0,slowFrames+(dt>.05?3:dt>.025?1:-1));fastFrames=dt<.0185?fastFrames+1:max(0,fastFrames-2);
+ if(slowFrames>=24&&perfGear<gears.length-1){gearTop=max(gearTop,perfGear+1);useGear(perfGear+1);save()}
+ else if(fastFrames>=300&&perfGear>gearTop)useGear(perfGear-1)
+}
 function renderSizes(){
+ renderSizes.lean=lean();
  let cap=[960,1440,1920][cfg.quality];
  let r=cfg.quality===2?min(3.5,cap/max(W,H)):min(px,cap/max(W,H));
  r*=scaleRes;
@@ -3117,32 +3132,32 @@ function renderSizes(){
  if(view.width!==renderW)view.width=renderW;if(view.height!==renderH)view.height=renderH;
  if(gl&&!soft){
   sceneRT=targetImage(sceneRT,renderW,renderH,true);
-  const sc=[.31,.414,.514][cfg.quality],rw=max(1,round(renderW*sc)),rh=max(1,round(renderH*sc));
+  const sc=[.31,.414,.514][cfg.quality]*[1,.92,.8,.72,.62][lean()],rw=max(1,round(renderW*sc)),rh=max(1,round(renderH*sc));
   surfaceRT=targetImage(surfaceRT,rw,rh,false);surfaceRT.w=rw;surfaceRT.h=rh;
   bounceRT=targetImage(bounceRT,rw,rh,true);
   motionMap=targetImage(motionMap,renderW,renderH,false);
-  let f0=[.216,.264,.289][cfg.quality],bw=max(1,round(f0*renderW)),bh=max(1,round(f0*renderH));
+  let f0=[.216,.264,.289][cfg.quality]*(lean()>2?.75:1),bw=max(1,round(f0*renderW)),bh=max(1,round(f0*renderH));
   shaftMap=targetImage(shaftMap,bw,bh,true);shaftMap.w=bw;shaftMap.h=bh;
   priorView=null;oldPoses.clear();
   if(!rearRT)rearRT=targetImage(null,448,106,true);
   canMirror=cfg.quality>0;
   if(canMirror){
-   let f=cfg.quality===2?.43:.31;
+   let f=(cfg.quality===2?.43:.31)*[1,1,.88,.8,.72][lean()];
    mirrorRT=targetImage(mirrorRT,max(1,round(renderW*f)),max(1,round(renderH*f)),true);
    shoreRT=targetImage(shoreRT,max(1,round(renderW*.308)),max(1,round(renderH*.308)),true);
    shoreRT.w=max(1,round(renderW*.308));shoreRT.h=max(1,round(renderH*.308));
    mirrorRT.w=max(1,round(renderW*f));mirrorRT.h=max(1,round(renderH*f))
   }
   sizeUpgrade();
-  let res=[768,1280,2048][cfg.quality];
+  let res=min([768,1280,2048][cfg.quality],[2048,1536,1280,1024,1024][lean()]);
   if(res!==depthRes){depthRes=res;shadowRT=targetImage(shadowRT,res,res,false)}
  }
 }
 function resize(){
- W=max(innerWidth,1);H=max(innerHeight,1);A=W/H;px=min(3.5,max(devicePixelRatio||1,1920/max(W,H)),2160/max(W,H));
+ W=max(innerWidth,1);H=max(innerHeight,1);A=W/H;px=min(3.5,max(devicePixelRatio||1,1920/max(W,H)),(inApp?1600:2160)/max(W,H));
  if(soft)px=min(px,1280/max(W,H));
  pad.width=round(W*px);pad.height=round(H*px);g.setTransform(px,0,0,px,0,0);
- scaleRes=1;renderSizes()
+ scaleRes=state==='photo'?1:gears[perfGear][0];renderSizes()
 }
 let airProg,airTarget=null,airKey='',airMoment=-10;
 function updateClouds(){
@@ -3437,7 +3452,7 @@ function bindRays(p){
  const u=n=>loc(p,n),q=probeCoord||[0,0,0,1,2];
  sample(p,'normDepth',0,surfaceRT.tex);sample(p,'colorLit',1,sceneRT.tex);sample(p,'radiance',2,probeTexture);
  gl.uniform4f(u('probeAxes'),q[0],q[1],q[2],q[3]);gl.uniform1f(u('probeStart'),setID()?-10:q[4]);
- gl.uniform1f(u('budget'),cfg.quality);
+ gl.uniform1f(u('budget'),lean()>3?min(1,cfg.quality):cfg.quality);
  gl.uniform4f(u('passes'),+cfg.rt,+cfg.gi,+cfg.ao,+cfg.ssr);
  gl.uniform1f(u('numBodies'),cfg.rt?vehicleRays():0);gl.uniform4fv(u('bodies[0]'),rayBoxes);gl.uniform4fv(u('finishes[0]'),rayColors);
  gl.uniform2f(u('footprint'),1/surfaceRT.w,1/surfaceRT.h)
@@ -3897,7 +3912,7 @@ function paintWorld(){
  if(!reduced&&!setID())particles();
  if(!menuScene())paintParts();
  seeBack=outlaw()&&!menuScene()&&state!=='result'&&state!=='scene'&&cfg.cam!==4&&cfg.quality>0&&A>1.18&&W>590;
- if(seeBack){
+ if(seeBack&&frameNo++%[1,2,3,4,5][lean()]===0){
   const keep=cam,p=road(me.s,me.x);
   inMirror=true;cam={x:p.x,y:p.y+1.524,z:p.z,a:p.a+PI+me.yaw*.125,b:.049+p.h,f:3.319,shift:0,dy:-.055};
   let oldAspect=A;A=4.226;
@@ -4632,15 +4647,23 @@ function onTilt(e){
  // World "up" in device axes, projected on the screen's right edge. Works in every screen rotation.
  const b=e.beta*PI/180,c=e.gamma*PI/180,q=(screen.orientation?.angle??window.orientation??0)*PI/180;
  const up=-cos(b)*sin(c)*cos(q)-sin(b)*sin(q),deg=-Math.asin(clamp(up,-1,1))*180/PI;
+ feedTilt(deg)
+}
+function feedTilt(deg){
  const want=abs(deg)<2?0:sign(deg)*clamp((abs(deg)-2)/20)**1.15;
- tilt.ok=true;tilt.axis+=(want-tilt.axis)*.45
+ tilt.ok=true;tilt.axis+=(want-tilt.axis)*(inApp?.85:.45)
 }
 function askTilt(){
  // iOS only shares motion after a tap and a permission prompt.
  const D=window.DeviceOrientationEvent;if(tilt.asked||cfg.control!==0||!D?.requestPermission)return;
  tilt.asked=true;try{D.requestPermission().then(v=>{if(v!=='granted')notify('Tilt is off   Using Tap to steer',2);dirty=true}).catch(()=>{tilt.asked=false})}catch{}
 }
-window.addEventListener('deviceorientation',onTilt);
+if(!inApp)window.addEventListener('deviceorientation',onTilt);
+else{
+ tilt.ok=app.hasTilt();
+ window.thunderBack=()=>{if(state==='home')return true;if(shotURL)releaseShot();else keyDown({code:'Escape',repeat:false,preventDefault(){}});return false};
+ window.thunderSleep=on=>{if(on)unfocus();try{on?ac?.suspend():ac?.resume()}catch{}}
+}
 function zoneAt(x,y){
  if(!arcade()||state!=='race'&&state!=='count')return '';
  if(y<H*.2)return '';
@@ -4689,7 +4712,7 @@ function resetGrid(){
  if(mission)setupMission();
 }
 function launch(){
- clearInput();resetGrid();state='count';camera(0);syncScreen()
+ if(!soft)useGear(perfGear);clearInput();resetGrid();state='count';camera(0);syncScreen()
 }
 function pause(){
  if(state==='count'||state==='race'){startState=state;state='pause';clearInput();syncScreen()}
@@ -5716,13 +5739,14 @@ function driverView(){
  dot(0,0,r*.368,'#131c26');g.restore()
 }
 
-function isFullScreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen)}
+function isFullScreen(){return inApp||!!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen)}
 function fullIcon(x,y,r){small('full',x,y,r,isFullScreen()?'shrink':'full')}
 function fitScreen(){
  clearInput();dirty=true;last=0;
  if(!error&&homeCar){resize();camera(0)}
 }
 function toggleScreen(){
+ if(inApp){notify('Already fullscreen',1.2);dirty=true;return}
  const root=document.documentElement,on=isFullScreen();
  const action=on?document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen:
                  root.requestFullscreen||root.webkitRequestFullscreen;
@@ -5758,6 +5782,7 @@ function savePhoto(){
   c.toBlob(blob=>{
    if(state!=='photo')return;
    if(!blob){notify('Tap to hide controls and take a screenshot',2);return}
+   if(inApp){const r=new FileReader();r.onload=()=>{notify(app.savePhoto('Thunder-Shift-'+cars[cfg.car].name.replace(/ /g,'-')+'.png',String(r.result).split(',')[1])?'Photo saved to Gallery':'Photo could not be saved',2);dirty=true};r.readAsDataURL(blob);return}
    if(shotURL)URL.revokeObjectURL(shotURL);
    shotURL=URL.createObjectURL(blob);
    const a=$('download');
@@ -5781,7 +5806,7 @@ function menu(id){
  }
  if(state==='photo'){
   if(id==='back'){
-   cfg.sky=photoSky;state=photoReturn;orbit=carOrbitReturn;photoControls=true;ttl=0;syncScreen();camera(0)
+   cfg.sky=photoSky;state=photoReturn;if(!soft)useGear(perfGear);orbit=carOrbitReturn;photoControls=true;ttl=0;syncScreen();camera(0)
   }else if(id==='photoLight'){
    const changing=waterfront();
    photoSet=mod(photoSet+1,route===3?environments.length:environments.length-1);
@@ -5839,7 +5864,7 @@ function menu(id){
  }
  if(id==='weather')cfg.sky=(cfg.sky+1)%3;
  if(id==='cam'){cfg.cam=(cfg.cam+1)%views.length;if(state==='race')notify(views[cfg.cam],.745)}
- if(id==='details'){cpuScale=1;cfg.quality=(cfg.quality+1)%3;scaleRes=1;slowFrames=fastFrames=0;renderSizes()}
+ if(id==='details'){cpuScale=1;cfg.quality=(cfg.quality+1)%3;gearTop=0;scaleRes=0;useGear(perfGear)}
  if(id==='control'){cfg.control=(cfg.control+1)%controls.length;clearInput();if(cfg.control===0&&!tilt.ok)notify('No tilt sensor yet   Tap to steer is used until it responds',2.6)}
  if(id==='auto'&&arcade()){notify('Always on   Choose Buttons for manual gas',2);dirty=true;return}
  if(id==='grade')cfg.grade=(cfg.grade+1)%looks.length;
@@ -5940,11 +5965,11 @@ function keyDown(e){
  }
 }
 function unfocus(){clearInput();if(state==='race'||state==='count')pause();engine();last=0}
-function fail(e){error=true;console.error(e);$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Please reopen Thunder Shift in Chrome.\n'+e.message}
+function fail(e){error=true;console.error(e);$('loading').hidden=true;$('error').hidden=false;$('error').textContent=(inApp?'Please update Android System WebView in Play Store.\n':'Please reopen Thunder Shift in Chrome.\n')+e.message}
 function tick(now){
  if(error)return;
  if(shotURL){requestAnimationFrame(tick);return}
- pollPad();
+ pollPad();if(inApp&&app.hasTilt()&&(state==='race'||state==='count')&&cfg.control===0)feedTilt(app.tilt());
   if(!dirty&&state==='photo'&&ttl<=0&&last&&(photoSet<2||reduced)){requestAnimationFrame(tick);return}
  try{
   if(pending){$('loading').hidden=false;if(--pending.n>0){requestAnimationFrame(tick);return}const f=pending.fn;pending=null;f();last=0;dirty=true}
@@ -5959,13 +5984,7 @@ function tick(now){
    if(cpuFast>132){cpuScale=min(1,cpuScale*1.13);cpuFast=cpuSlow=0}
   }
   if(live&&!soft){
-   slowFrames=clamp(slowFrames+(dt>.038?1:-1),0,33);
-   if(slowFrames>=33&&scaleRes>(cfg.quality===2?.725:.62)&&max(renderW,renderH)>639){
-    slowFrames=fastFrames=0;scaleRes=max(cfg.quality===2?.72:.61,scaleRes*.86,596/max(renderW,renderH)*scaleRes);renderSizes()
-   }else if(scaleRes<1){
-    fastFrames=dt<.023?fastFrames+1:0;
-    if(fastFrames>=180){scaleRes=min(1,scaleRes*1.095);slowFrames=fastFrames=0;renderSizes()}
-   }
+   pace(dt)
   }
   time+=state==='pause'?0:dt;ttl=max(0,ttl-dt);
   fxTick(dt);
