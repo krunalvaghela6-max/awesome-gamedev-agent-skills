@@ -74,6 +74,9 @@ const deadCanvas = revives => `(()=>{window.canvasLog={dead:true,sizes:0,looks:0
   Object.defineProperty(view,'width',{configurable:true,get(){return size.get.call(view)},set(v){canvasLog.sizes++;if(${revives})canvasLog.dead=false;size.set.call(view,v)}});
   gl.readPixels=(...a)=>{canvasLog.looks++;read(...a);if(canvasLog.dead&&!gl.getParameter(gl.FRAMEBUFFER_BINDING))a[6].fill(0)};
   tick=()=>{};return 0})()`;
+// Twenty seconds at 60 frames a second, without the drawing itself.
+const twentySeconds = `(()=>{const clock=performance.now,draw=fullScreen;let now=1000;performance.now=()=>now;fullScreen=()=>{};
+  for(let i=0;i<1200;i++){now+=16.7;showPicture()}performance.now=clock;fullScreen=draw})()`;
 
 test('a dead canvas is replaced before anyone sees it', async t => {
   const { run, errors } = await garage(t);
@@ -90,8 +93,7 @@ test('a live canvas is left alone and seldom looked at', async t => {
   const { run } = await garage(t);
   await run(deadCanvas(true));
   await run('(Object.assign(canvasLog,{dead:false,sizes:0,looks:0}),watchCanvas(),0)');
-  // Twenty seconds at 60 frames a second.
-  await run('(()=>{let now=1000;const clock=performance.now;performance.now=()=>now;for(let i=0;i<1200;i++){now+=16.7;showPicture()}performance.now=clock})()');
+  await run(twentySeconds);
   assert.equal(await run('canvasLog.sizes'), 0);
   const looks = await run('canvasLog.looks');
   assert.ok(looks >= 8 && looks <= 14, 'looked ' + looks + ' times');
@@ -100,7 +102,8 @@ test('a live canvas is left alone and seldom looked at', async t => {
 test('a browser that never shows an opaque pixel does not keep resizing', async t => {
   const { run } = await garage(t);
   await run(deadCanvas(false));
-  await run('(()=>{watchCanvas();let now=1000;const clock=performance.now;performance.now=()=>now;for(let i=0;i<1200;i++){now+=16.7;showPicture()}performance.now=clock})()');
+  await run('(watchCanvas(),0)');
+  await run(twentySeconds);
   const sizes = await run('canvasLog.sizes');
   assert.ok(sizes > 0 && sizes <= 120, 'resized ' + sizes + ' times');
 });

@@ -43,7 +43,7 @@ jobs:
       - run: |
           cd games/thunder-shift
           node -e "const fs=require('fs');fs.writeFileSync('index.html',fs.readFileSync('index.html','utf8').replace(/^\/\*RUN\*\//m,()=>fs.readFileSync('apps/test/trail.js','utf8')+'/*RUN*/'))"
-          grep -c 'window.trail=' index.html
+          grep -c 'window.cured=' index.html
       - uses: actions/setup-node@v4
         with:
           node-version: 22
