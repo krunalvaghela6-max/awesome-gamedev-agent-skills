@@ -85,6 +85,14 @@ Made for this game in code: all roads, hills, the sea, palms, the Sea Link bridg
 
 Sounds of the places (bridge hum, waves, wind on the pass, ship horn, train, dogs, cranes, distant horns) are worked out in code (`placeSound`). No recording is used.
 
+## Voices (Phase 4)
+
+| What | Source | Licence |
+|---|---|---|
+| All 202 lines in `audio/voice` | Spoken by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, run on a computer with [kokoro-js](https://github.com/hexgrad/kokoro) and the [ONNX copy](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) | Apache-2.0 |
+
+The words are from `THUNDER_SHIFT.md`. The voices are computer voices from the model's own list; none copies a real person. The model is not part of the game. `scripts/make-voices.mjs` makes missing files again. Clicks, hiss, echo and the siren are worked out in code (`tale`).
+
 ## The rest of the game
 
 | What | Source | Licence |

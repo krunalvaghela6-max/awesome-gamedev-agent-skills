@@ -1,0 +1,22 @@
+{
+  "id": "m10",
+  "name": "Hammer’s Road",
+  "type": "survival",
+  "chapter": 2,
+  "clock": "03:10",
+  "playerCar": "silver_coupe",
+  "start": {"x": -1550, "z": 950},
+  "route": ["harbour_gate", "toll_plaza"],
+  "objective": "Reach the East toll plaza",
+  "distance": 6300,
+  "rivals": ["ram_1", "ram_2", "ram_3"],
+  "lose": "wrecked",
+  "win": {"arrive": "toll_plaza"},
+  "voice": [
+    {"id": "m10_01", "on": "event", "name": "first_hit"},
+    {"id": "m10_02", "on": "time", "seconds": 20},
+    {"id": "m10_03", "on": "progress", "part": 0.5},
+    {"id": "m10_04", "on": "finish"}
+  ],
+  "after": {"unlocks": ["m11"]}
+}

@@ -5,9 +5,8 @@ import { Worker } from 'node:worker_threads';
 import { garage, until, press } from './thunder-shift-page.mjs';
 
 const enter = async (page, run) => {
-  await run("(cfg.autoGfx=false,cfg.quality=0,menu('home'))");
-  await until(page, "state==='home'&&hits.some(h=>h.id==='bay')");
-  await press(page, run, 'bay');
+  // Free driving without the story. The home button opens the story: see thunder-shift-story.test.mjs.
+  await run("(cfg.autoGfx=false,cfg.quality=0,menu('home'),void roam.open(),0)");
   await until(page, "roam.on&&!market.busy&&state==='race'");
   await run('(tick=()=>{},0)');
 };

@@ -1,0 +1,27 @@
+{
+  "id": "m11",
+  "name": "Hammer, No. 5",
+  "type": "drag",
+  "chapter": 2,
+  "clock": "03:04",
+  "playerCar": "silver_coupe",
+  "start": {"x": 700, "z": -1000},
+  "route": "highway_800",
+  "objective": "Win two of three",
+  "distance": 800,
+  "rivals": ["hammer"],
+  "win": {"rounds": 2, "of": 3},
+  "voice": [
+    {"id": "m11_01", "on": "grid"},
+    {"id": "m11_02", "on": "event", "name": "first_run"},
+    {"id": "m11_03", "on": "event", "name": "one_each"},
+    {"id": "m11_04", "on": "win"},
+    {"id": "m11_key_01", "on": "cutscene", "scene": "m11_key"},
+    {"id": "m11_key_02", "on": "cutscene", "scene": "m11_key"},
+    {"id": "m11_key_03", "on": "cutscene", "scene": "m11_key"},
+    {"id": "m11_key_04", "on": "cutscene", "scene": "m11_key"},
+    {"id": "m11_key_05", "on": "cutscene", "scene": "m11_key"},
+    {"id": "m11_key_06", "on": "cutscene", "scene": "m11_key"}
+  ],
+  "after": {"cutscene": "m11_key", "unlocks": ["m12"]}
+}

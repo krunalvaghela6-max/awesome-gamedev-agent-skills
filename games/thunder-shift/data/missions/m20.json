@@ -1,0 +1,23 @@
+{
+  "id": "m20",
+  "name": "Badge, No. 2",
+  "type": "sprint",
+  "chapter": 4,
+  "clock": "03:12",
+  "playerCar": "monsoon",
+  "start": {"x": 2880, "z": -900},
+  "route": ["toll_plaza", "harbour_gate"],
+  "objective": "Beat Badge",
+  "distance": 6300,
+  "rivals": ["badge"],
+  "police": 3,
+  "win": {"position": 1},
+  "voice": [
+    {"id": "m20_01", "on": "grid"},
+    {"id": "m20_02", "on": "time", "seconds": 20},
+    {"id": "m20_03", "on": "player_overtakes", "target": "badge"},
+    {"id": "m20_04", "on": "after_race"},
+    {"id": "m20_05", "on": "after", "line": "m20_04"}
+  ],
+  "after": {"unlocks": ["m21"]}
+}

@@ -1,0 +1,20 @@
+{
+  "id": "m07",
+  "name": "Follow the Dark",
+  "type": "follow",
+  "chapter": 2,
+  "clock": "03:15",
+  "playerCar": "silver_coupe",
+  "start": {"x": -2300, "z": 1500},
+  "route": ["container_pier", "checkpoint"],
+  "objective": "Stay 25 to 80 m behind the truck",
+  "distance": 1900,
+  "win": {"follow": "truck", "near": 25, "far": 80},
+  "voice": [
+    {"id": "m07_01", "on": "start"},
+    {"id": "m07_02", "on": "event", "name": "truck_moves"},
+    {"id": "m07_03", "on": "too_close"},
+    {"id": "m07_04", "on": "win"}
+  ],
+  "after": {"unlocks": ["m08"]}
+}

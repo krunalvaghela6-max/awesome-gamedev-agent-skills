@@ -1,0 +1,28 @@
+{
+  "id": "m21",
+  "name": "Static",
+  "type": "timed_drive",
+  "chapter": 4,
+  "clock": "03:25",
+  "playerCar": "monsoon",
+  "start": {"x": -380, "z": 20},
+  "route": ["biscuit_kitchen", "lighthouse"],
+  "objective": "Reach the old lighthouse",
+  "distance": 3300,
+  "rivals": ["marsh_1", "marsh_2", "marsh_3"],
+  "limit": 135,
+  "win": {"arrive": "lighthouse", "seconds": 135},
+  "voice": [
+    {"id": "m21_01", "on": "start"},
+    {"id": "m21_02", "on": "after", "line": "m21_01"},
+    {"id": "m21_03", "on": "after", "line": "m21_02"},
+    {"id": "m21_04", "on": "time", "seconds": 15},
+    {"id": "m21_05", "on": "event", "name": "lighthouse_in_sight"},
+    {"id": "m21_key_01", "on": "cutscene", "scene": "m21_key"},
+    {"id": "m21_key_02", "on": "cutscene", "scene": "m21_key"},
+    {"id": "m21_key_03", "on": "cutscene", "scene": "m21_key"},
+    {"id": "m21_key_04", "on": "cutscene", "scene": "m21_key"},
+    {"id": "m21_key_05", "on": "cutscene", "scene": "m21_key"}
+  ],
+  "after": {"cutscene": "m21_key", "unlocks": ["m22"]}
+}

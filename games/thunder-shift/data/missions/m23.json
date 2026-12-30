@@ -1,0 +1,24 @@
+{
+  "id": "m23",
+  "name": "Eight Names, One Road",
+  "type": "stop_trucks",
+  "chapter": 5,
+  "clock": "03:16",
+  "playerCar": "monsoon",
+  "start": {"x": 1300, "z": 1850},
+  "route": ["neon_mile", "old_market", "highway", "breakwater", "cloud_pass"],
+  "objective": "Stop all five trucks",
+  "win": {"trucks": 5},
+  "voice": [
+    {"id": "m23_01", "on": "start"},
+    {"id": "m23_02", "on": "event", "name": "truck_2"},
+    {"id": "m23_03", "on": "event", "name": "truck_3"},
+    {"id": "m23_04", "on": "event", "name": "truck_4"},
+    {"id": "m23_05", "on": "after", "line": "m23_04"},
+    {"id": "m23_06", "on": "event", "name": "truck_5"},
+    {"id": "m23_07", "on": "event", "name": "third_stopped"},
+    {"id": "m23_08", "on": "event", "name": "fourth_stopped"},
+    {"id": "m23_09", "on": "win"}
+  ],
+  "after": {"unlocks": ["m24"]}
+}

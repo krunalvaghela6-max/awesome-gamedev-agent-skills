@@ -1,0 +1,22 @@
+{
+  "id": "m13",
+  "name": "Neon, No. 4",
+  "type": "drift_battle",
+  "chapter": 3,
+  "clock": "03:09",
+  "playerCar": "silver_coupe",
+  "start": {"x": 200, "z": 450},
+  "route": "neon_mile",
+  "objective": "Win two rounds",
+  "rivals": ["neon"],
+  "win": {"rounds": 2, "of": 3, "seconds": 60},
+  "voice": [
+    {"id": "m13_01", "on": "start"},
+    {"id": "m13_02", "on": "event", "name": "second_round"},
+    {"id": "m13_03", "on": "scene", "scene": "neon_video"},
+    {"id": "m13_04", "on": "scene", "scene": "neon_video"},
+    {"id": "m13_05", "on": "scene", "scene": "neon_video"},
+    {"id": "m13_06", "on": "scene", "scene": "neon_video"}
+  ],
+  "after": {"unlocks": ["m14"]}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "m15",
+  "name": "The Professor, No. 3",
+  "type": "time_attack",
+  "chapter": 3,
+  "clock": "03:07",
+  "playerCar": "silver_coupe",
+  "start": {"x": -705, "z": 0},
+  "route": ["old_market", "neon_west", "neon_east", "ring_road", "highway", "old_market"],
+  "objective": "Beat his ghost: 3:30",
+  "distance": 7800,
+  "rivals": ["professor"],
+  "win": {"ghost": 210},
+  "voice": [
+    {"id": "m15_01", "on": "start"},
+    {"id": "m15_02", "on": "time", "seconds": 45},
+    {"id": "m15_03", "on": "win"},
+    {"id": "m15_04", "on": "after_race"},
+    {"id": "m15_05", "on": "after", "line": "m15_04"},
+    {"id": "m15_06", "on": "after", "line": "m15_05"}
+  ],
+  "after": {"unlocks": ["m16"]}
+}

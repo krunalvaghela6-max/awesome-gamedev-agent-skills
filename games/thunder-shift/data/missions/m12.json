@@ -1,0 +1,21 @@
+{
+  "id": "m12",
+  "name": "Go Live",
+  "type": "drift_score",
+  "chapter": 3,
+  "clock": "03:03",
+  "playerCar": "silver_coupe",
+  "start": {"x": 200, "z": 450},
+  "route": ["neon_west", "neon_east", "neon_west"],
+  "objective": "50,000 drift points in 2:30",
+  "distance": 3600,
+  "limit": 150,
+  "win": {"points": 50000, "seconds": 150},
+  "voice": [
+    {"id": "m12_01", "on": "start"},
+    {"id": "m12_02", "on": "score", "part": 0.5},
+    {"id": "m12_03", "on": "finish"},
+    {"id": "m12_04", "on": "scene", "scene": "marsh_watches"}
+  ],
+  "after": {"unlocks": ["m13"]}
+}

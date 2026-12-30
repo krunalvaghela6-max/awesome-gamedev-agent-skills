@@ -1,0 +1,21 @@
+{
+  "id": "m19",
+  "name": "Head On",
+  "type": "police_chase",
+  "chapter": 4,
+  "clock": "03:45",
+  "playerCar": "monsoon",
+  "start": {"x": 200, "z": 450},
+  "route": "free",
+  "objective": "Hold off Inspector D’Souza for 4:00",
+  "police": 1,
+  "win": {"survive": 240},
+  "voice": [
+    {"id": "m19_01", "on": "event", "name": "first_contact"},
+    {"id": "m19_02", "on": "progress", "part": 0.5},
+    {"id": "m19_03", "on": "scene", "scene": "siren_off"},
+    {"id": "m19_04", "on": "after", "line": "m19_03"},
+    {"id": "m19_05", "on": "after", "line": "m19_04"}
+  ],
+  "after": {"unlocks": ["m20"]}
+}

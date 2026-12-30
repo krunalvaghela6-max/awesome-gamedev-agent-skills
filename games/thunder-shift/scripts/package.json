@@ -1,0 +1,8 @@
+{
+  "name": "thunder-shift-voices",
+  "private": true,
+  "type": "module",
+  "description": "Only needed to make voice files again. The game itself uses no packages.",
+  "scripts": { "voices": "node make-voices.mjs" },
+  "dependencies": { "kokoro-js": "1.2.1" }
+}

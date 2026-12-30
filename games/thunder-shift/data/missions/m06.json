@@ -1,0 +1,25 @@
+{
+  "id": "m06",
+  "name": "Tick and Tock, No. 7",
+  "type": "sprint",
+  "chapter": 1,
+  "clock": "03:08",
+  "playerCar": "blue_hatchback",
+  "start": {"x": -1550, "z": 950},
+  "route": ["harbour_gate", "lighthouse", "harbour_gate"],
+  "objective": "Beat both twins",
+  "distance": 3400,
+  "rivals": ["tick", "tock"],
+  "win": {"position": 1},
+  "voice": [
+    {"id": "m06_01", "on": "grid"},
+    {"id": "m06_02", "on": "after", "line": "m06_01"},
+    {"id": "m06_03", "on": "event", "name": "first_crane"},
+    {"id": "m06_04", "on": "player_overtakes", "target": "both"},
+    {"id": "m06_05", "on": "after", "line": "m06_04"},
+    {"id": "m06_06", "on": "after_race"},
+    {"id": "m06_07", "on": "after", "line": "m06_06"},
+    {"id": "m06_08", "on": "scene", "scene": "silver_coupe"}
+  ],
+  "after": {"car": "silver_coupe", "unlocks": ["m07"]}
+}

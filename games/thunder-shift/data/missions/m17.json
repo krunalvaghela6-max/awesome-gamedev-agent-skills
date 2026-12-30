@@ -1,0 +1,23 @@
+{
+  "id": "m17",
+  "name": "Borrowed Keys",
+  "type": "sprint",
+  "chapter": 4,
+  "clock": "03:05",
+  "playerCar": "delivery_van",
+  "start": {"x": -380, "z": 20},
+  "route": ["biscuit_kitchen", "neon_east"],
+  "objective": "Win. In a food van.",
+  "distance": 2700,
+  "rivals": ["racer_1", "racer_2", "racer_3", "racer_4"],
+  "win": {"position": 1},
+  "voice": [
+    {"id": "m17_01", "on": "scene", "scene": "van_keys"},
+    {"id": "m17_02", "on": "grid"},
+    {"id": "m17_03", "on": "after", "line": "m17_02"},
+    {"id": "m17_04", "on": "event", "name": "last_corner"},
+    {"id": "m17_05", "on": "after_race"},
+    {"id": "m17_06", "on": "after", "line": "m17_05"}
+  ],
+  "after": {"unlocks": ["m18"]}
+}

@@ -1,0 +1,28 @@
+{
+  "id": "m22",
+  "name": "Zero, No. 1",
+  "type": "three_stage_race",
+  "chapter": 5,
+  "clock": "03:00",
+  "playerCar": "monsoon",
+  "start": {"x": -705, "z": 0},
+  "route": ["old_market_loop", "cloud_pass_up", "cloud_pass_down", "tara_fell"],
+  "objective": "Beat Zero",
+  "distance": 16500,
+  "rivals": ["zero"],
+  "win": {"position": 1},
+  "voice": [
+    {"id": "m22_01", "on": "grid"},
+    {"id": "m22_02", "on": "corner", "number": 3},
+    {"id": "m22_03", "on": "event", "name": "on_the_pass"},
+    {"id": "m22_04", "on": "event", "name": "enters_sea_link"},
+    {"id": "m22_05", "on": "left_metres", "metres": 500},
+    {"id": "m22_key_01", "on": "cutscene", "scene": "m22_key"},
+    {"id": "m22_key_02", "on": "cutscene", "scene": "m22_key"},
+    {"id": "m22_key_03", "on": "cutscene", "scene": "m22_key"},
+    {"id": "m22_key_04", "on": "cutscene", "scene": "m22_key"},
+    {"id": "m22_key_05", "on": "cutscene", "scene": "m22_key"},
+    {"id": "m22_key_06", "on": "cutscene", "scene": "m22_key"}
+  ],
+  "after": {"cutscene": "m22_key", "unlocks": ["m23"]}
+}

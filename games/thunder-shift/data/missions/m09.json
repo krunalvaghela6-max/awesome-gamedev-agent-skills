@@ -1,0 +1,21 @@
+{
+  "id": "m09",
+  "name": "Duchess, No. 6",
+  "type": "duel",
+  "chapter": 2,
+  "clock": "03:15",
+  "playerCar": "silver_coupe",
+  "start": {"x": -200, "z": -2670},
+  "route": ["tea_stall", "pass_foot"],
+  "objective": "Beat Duchess to the highway",
+  "distance": 4200,
+  "rivals": ["duchess"],
+  "win": {"position": 1},
+  "voice": [
+    {"id": "m09_01", "on": "grid"},
+    {"id": "m09_02", "on": "hairpin", "number": 2},
+    {"id": "m09_03", "on": "player_overtakes", "target": "duchess"},
+    {"id": "m09_04", "on": "after_race"}
+  ],
+  "after": {"unlocks": ["m10"]}
+}

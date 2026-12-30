@@ -1,0 +1,21 @@
+{
+  "id": "m03",
+  "name": "Learn the Rain",
+  "type": "checkpoints",
+  "chapter": 1,
+  "clock": "03:12",
+  "playerCar": "blue_hatchback",
+  "start": {"x": -1100, "z": -350},
+  "route": ["bash_garage", "old_market", "neon_east"],
+  "objective": "Pass 12 gates in 3:00",
+  "distance": 3600,
+  "limit": 180,
+  "win": {"gates": 12, "seconds": 180},
+  "voice": [
+    {"id": "m03_01", "on": "start"},
+    {"id": "m03_02", "on": "gate", "number": 7},
+    {"id": "m03_03", "on": "event", "name": "inside_arch"},
+    {"id": "m03_04", "on": "after", "line": "m03_03"}
+  ],
+  "after": {"unlocks": ["m04"]}
+}

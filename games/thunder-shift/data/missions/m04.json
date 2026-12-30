@@ -1,0 +1,27 @@
+{
+  "id": "m04",
+  "name": "Biscuit, No. 8",
+  "type": "duel",
+  "chapter": 1,
+  "clock": "03:05",
+  "playerCar": "blue_hatchback",
+  "start": {"x": -700, "z": 120},
+  "route": "old_market_loop_reverse",
+  "objective": "Beat Biscuit",
+  "distance": 4200,
+  "laps": 2,
+  "rivals": ["biscuit"],
+  "win": {"position": 1},
+  "voice": [
+    {"id": "m04_01", "on": "grid"},
+    {"id": "m04_02", "on": "time", "seconds": 25},
+    {"id": "m04_03", "on": "player_overtakes", "target": "biscuit"},
+    {"id": "m04_04", "on": "win"},
+    {"id": "m04_key_01", "on": "cutscene", "scene": "m04_key"},
+    {"id": "m04_key_02", "on": "cutscene", "scene": "m04_key"},
+    {"id": "m04_key_03", "on": "cutscene", "scene": "m04_key"},
+    {"id": "m04_key_04", "on": "cutscene", "scene": "m04_key"},
+    {"id": "m04_key_05", "on": "cutscene", "scene": "m04_key"}
+  ],
+  "after": {"cutscene": "m04_key", "unlocks": ["m05"]}
+}

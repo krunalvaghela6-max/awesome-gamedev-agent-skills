@@ -1,0 +1,24 @@
+{
+  "id": "m00",
+  "name": "The Bridge",
+  "type": "story_race",
+  "chapter": 0,
+  "clock": "03:21",
+  "playerCar": "monsoon",
+  "start": {"x": 200, "z": 450},
+  "route": ["neon_west", "tara_fell"],
+  "objective": "Cross the Sea Link",
+  "rivals": ["zero"],
+  "win": {"event": "crash"},
+  "voice": [
+    {"id": "m00_01", "on": "start"},
+    {"id": "m00_02", "on": "after", "line": "m00_01"},
+    {"id": "m00_key_01", "on": "progress", "part": 0.35},
+    {"id": "m00_key_02", "on": "after", "line": "m00_key_01"},
+    {"id": "m00_key_03", "on": "after", "line": "m00_key_02"},
+    {"id": "m00_key_04", "on": "after", "line": "m00_key_03"},
+    {"id": "m00_03", "on": "event", "name": "truck_appears"},
+    {"id": "m00_04", "on": "scene", "scene": "message"}
+  ],
+  "after": {"unlocks": ["m01"]}
+}

@@ -1,0 +1,20 @@
+{
+  "id": "m08",
+  "name": "Cloud Pass",
+  "type": "time_trial",
+  "chapter": 2,
+  "clock": "03:06",
+  "playerCar": "silver_coupe",
+  "start": {"x": 300, "z": -990},
+  "route": ["pass_foot", "tea_stall"],
+  "objective": "Reach the summit in 3:00",
+  "distance": 4200,
+  "limit": 180,
+  "win": {"arrive": "tea_stall", "seconds": 180},
+  "voice": [
+    {"id": "m08_01", "on": "start"},
+    {"id": "m08_02", "on": "hairpin", "number": 1},
+    {"id": "m08_03", "on": "win"}
+  ],
+  "after": {"unlocks": ["m09"]}
+}

@@ -1,0 +1,20 @@
+{
+  "id": "m18",
+  "name": "What Bash Kept",
+  "type": "free_drive",
+  "chapter": 4,
+  "clock": "05:40",
+  "playerCar": "monsoon",
+  "start": {"x": 1200, "z": 560},
+  "route": ["sealink_north", "depot"],
+  "objective": "Drive",
+  "distance": 2300,
+  "win": {"arrive": "depot"},
+  "voice": [
+    {"id": "m18_01", "on": "scene", "scene": "under_the_cover"},
+    {"id": "m18_02", "on": "scene", "scene": "under_the_cover"},
+    {"id": "m18_03", "on": "scene", "scene": "under_the_cover"},
+    {"id": "m18_04", "on": "scene", "scene": "under_the_cover"}
+  ],
+  "after": {"unlocks": ["m19"]}
+}

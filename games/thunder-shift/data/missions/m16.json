@@ -1,0 +1,26 @@
+{
+  "id": "m16",
+  "name": "Burned",
+  "type": "escape",
+  "chapter": 3,
+  "clock": "03:20",
+  "playerCar": "silver_coupe",
+  "start": {"x": -1100, "z": -350},
+  "route": ["bash_garage", "back_streets", "harbour_gate", "container_pier"],
+  "objective": "Reach the pier",
+  "distance": 3000,
+  "rivals": ["marsh_1", "marsh_2", "marsh_3", "marsh_4"],
+  "win": {"arrive": "container_pier"},
+  "voice": [
+    {"id": "m16_key_01", "on": "scene", "scene": "bash_confesses"},
+    {"id": "m16_key_02", "on": "scene", "scene": "bash_confesses"},
+    {"id": "m16_key_03", "on": "scene", "scene": "bash_confesses"},
+    {"id": "m16_key_04", "on": "scene", "scene": "bash_confesses"},
+    {"id": "m16_key_05", "on": "scene", "scene": "bash_confesses"},
+    {"id": "m16_01", "on": "start"},
+    {"id": "m16_02", "on": "time", "seconds": 40},
+    {"id": "m16_03", "on": "left_metres", "metres": 200},
+    {"id": "m16_04", "on": "scene", "scene": "pier"}
+  ],
+  "after": {"burned": true, "unlocks": ["m17"]}
+}

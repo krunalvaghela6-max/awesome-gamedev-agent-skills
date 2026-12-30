@@ -1,0 +1,19 @@
+{
+  "id": "m14",
+  "name": "Blind Spot",
+  "type": "speed_cameras",
+  "chapter": 3,
+  "clock": "03:00",
+  "playerCar": "silver_coupe",
+  "start": {"x": -1550, "z": 950},
+  "route": ["highway", "highway", "highway", "neon_mile", "neon_mile", "sea_link"],
+  "objective": "Pass six cameras at over 200 km/h",
+  "limit": 300,
+  "win": {"cameras": 6, "speed": 200, "seconds": 300},
+  "voice": [
+    {"id": "m14_01", "on": "start"},
+    {"id": "m14_02", "on": "event", "name": "third_camera"},
+    {"id": "m14_03", "on": "finish"}
+  ],
+  "after": {"unlocks": ["m15"]}
+}

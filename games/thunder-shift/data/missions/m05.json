@@ -1,0 +1,20 @@
+{
+  "id": "m05",
+  "name": "Shift Over",
+  "type": "police_escape",
+  "chapter": 1,
+  "clock": "03:40",
+  "playerCar": "blue_hatchback",
+  "start": {"x": -700, "z": 120},
+  "route": "free",
+  "objective": "Lose the police",
+  "police": 2,
+  "win": {"survive": 180, "hidden": 10},
+  "voice": [
+    {"id": "m05_01", "on": "clock", "at": "03:40"},
+    {"id": "m05_02", "on": "event", "name": "first_contact"},
+    {"id": "m05_03", "on": "time", "seconds": 30},
+    {"id": "m05_04", "on": "win"}
+  ],
+  "after": {"unlocks": ["m06"]}
+}

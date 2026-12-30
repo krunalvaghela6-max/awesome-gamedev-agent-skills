@@ -1,0 +1,23 @@
+{
+  "id": "m24",
+  "name": "The Bridge Again",
+  "type": "chase",
+  "chapter": 5,
+  "clock": "03:34",
+  "playerCar": "monsoon",
+  "start": {"x": -1550, "z": 950},
+  "route": ["harbour_gate", "neon_mile", "sea_link", "south_shore"],
+  "objective": "Stop Gideon Marsh",
+  "distance": 5600,
+  "rivals": ["marsh"],
+  "win": {"jump": 200, "block": "marsh"},
+  "voice": [
+    {"id": "m24_01", "on": "start"},
+    {"id": "m24_02", "on": "after", "line": "m24_01"},
+    {"id": "m24_03", "on": "after", "line": "m24_02"},
+    {"id": "m24_04", "on": "event", "name": "sea_link_in_sight"},
+    {"id": "m24_05", "on": "event", "name": "before_the_jump"},
+    {"id": "m24_06", "on": "scene", "scene": "marsh_stops"}
+  ],
+  "after": {"unlocks": ["m25"]}
+}

@@ -1,0 +1,25 @@
+{
+  "id": "m25",
+  "name": "Forty Minutes",
+  "type": "free_drive",
+  "chapter": 6,
+  "clock": "03:00",
+  "playerCar": "monsoon",
+  "start": {"x": -700, "z": 120},
+  "route": ["board", "tea_stall", "city_line"],
+  "objective": "Leave the city",
+  "distance": 6500,
+  "win": {"arrive": "city_line"},
+  "voice": [
+    {"id": "m25_key_01", "on": "scene", "scene": "warrant"},
+    {"id": "m25_key_02", "on": "scene", "scene": "warrant"},
+    {"id": "m25_key_03", "on": "scene", "scene": "warrant"},
+    {"id": "m25_01", "on": "scene", "scene": "passenger_seat"},
+    {"id": "m25_02", "on": "start"},
+    {"id": "m25_03", "on": "event", "name": "on_the_pass"},
+    {"id": "m25_04", "on": "after", "line": "m25_03"},
+    {"id": "m25_05", "on": "after", "line": "m25_04"},
+    {"id": "m25_06", "on": "scene", "scene": "after_credits"}
+  ],
+  "after": {"unlocks": []}
+}

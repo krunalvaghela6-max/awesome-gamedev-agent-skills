@@ -1,0 +1,45 @@
+{
+  "id": "m01",
+  "name": "Home Again",
+  "type": "timed_drive",
+  "chapter": 1,
+  "clock": "02:45",
+  "playerCar": "blue_hatchback",
+  "start": {"x": 2880, "z": -900, "back": 68},
+  "route": ["toll_plaza", "bash_garage"],
+  "objective": "Reach Bash’s garage before 3:00",
+  "distance": 4800,
+  "limit": 225,
+  "teach": [
+    {"on": "time", "seconds": 6, "until": "steer", "keys": "A and D steer", "touch": "Hold an arrow to steer"},
+    {"on": "time", "seconds": 13, "until": "boost", "keys": "Hold Shift for boost", "touch": "Hold Boost"},
+    {"on": "junction", "metres": 170, "until": "brake", "keys": "S brakes before the bend", "touch": "Hold Brake before the bend"}
+  ],
+  "scenes": {
+    "garage": {
+      "car": {"place": "bash_garage", "forward": -9.2},
+      "shots": [
+        {"place": "bash_garage", "from": [4.1, 1.78, 21.9], "to": [3.7, 1.74, 21.3], "look": [-0.4, 1.05, 0], "lens": 2.15, "lines": [{"id": "m01_03", "at": 1.4}]},
+        {"place": "bash_garage", "from": [0.9, 1.35, 9.5], "to": [0.6, 1.42, 10.6], "look": [-0.6, 1.75, 19], "lens": 1.75, "lines": [{"id": "m01_04", "at": 0.6}]}
+      ]
+    },
+    "board": {
+      "car": {"place": "board", "forward": -9},
+      "shots": [
+        {"place": "board", "from": [2.6, 1.1, -17], "to": [1.9, 1.25, -14.6], "look": [-2.4, 1.7, -3], "lens": 1.6, "seconds": 6.5, "lines": []},
+        {"place": "board", "from": [-1.0, 1.25, -3.0], "to": [-2.0, 2.85, -3.0], "look": [-6, 1.35, -2.4], "lookTo": [-6, 3.5, -2.85], "lens": 1.95, "seconds": 13.5, "lines": [{"id": "m01_05", "at": 9.8}]}
+      ]
+    }
+  },
+  "ready": true,
+  "win": {"arrive": "bash_garage", "before": "03:00"},
+  "voice": [
+    {"id": "m01_01", "on": "time", "seconds": 2},
+    {"id": "m01_02", "on": "progress", "part": 0.5},
+    {"id": "gen_veer_01", "on": "left", "seconds": 25, "metres": 700},
+    {"id": "m01_03", "on": "scene", "scene": "garage"},
+    {"id": "m01_04", "on": "scene", "scene": "garage"},
+    {"id": "m01_05", "on": "scene", "scene": "board"}
+  ],
+  "after": {"scenes": ["garage", "board"], "unlocks": ["m02"]}
+}
