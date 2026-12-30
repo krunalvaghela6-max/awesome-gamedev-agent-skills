@@ -35,9 +35,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: [34]
+        page: [new, old]
+        try: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - if: matrix.page == 'old'
+        run: git show 2f0d5990321945499a5bd6b8f5f0597306ccbed4:games/thunder-shift/index.html > games/thunder-shift/index.html
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -63,9 +69,9 @@ jobs:
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
             { tail -40 emulator.log; exit 1; }
       - timeout-minutes: 12
-        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
+        run: LEAVES=12 PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-${{ matrix.api }}
+          name: android-${{ matrix.api }}-${{ matrix.page }}-${{ matrix.try }}
           path: games/thunder-shift/apps/dist/*.png

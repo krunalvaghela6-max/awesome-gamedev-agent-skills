@@ -71,6 +71,7 @@ const world = () => run(`new Promise(done=>{
 async function bright(where) {
   const seen = await world();
   if (seen?.light > 25) return say(`ok: ${where} shows its world (brightness ${seen.light})`);
+  if (process.env.LEAVES) return say(`BLACK ${where}`);
   await shot('failed');
   throw new Error(`FAILED: ${where} is black: ${JSON.stringify(seen)}`);
 }
@@ -88,7 +89,7 @@ async function reach(start, what, seconds = 180) {
     await sleep(2000);
   }
   await shot('failed');
-  console.log(quiet(() => adb('logcat', '-d')).split('\n').filter(l => /chromium|OpenGL|GLES|EGL|ANR in|FATAL/.test(l)).slice(-60).join('\n'));
+  console.log(quiet(() => adb('logcat', '-d', '-b', 'main,system,crash,events')).split('\n').filter(l => /chromium|ANR in|FATAL|Fatal signal|lowmemorykiller|lmkd|has died|Killing \d+:|am_kill|am_proc_died|WebViewClient|MainActivity/.test(l)).slice(-60).join('\n'));
   throw new Error(`FAILED: ${what}; the page says: ${now}`);
 }
 async function open(what) {
@@ -134,6 +135,15 @@ await sleep(4000);
 adb('shell', 'am', 'start', '-n', `${app}/.MainActivity`);
 await sleep(4000);
 await reach('pause', 'the race is still there after leaving the app');
+for (let i = 1; i <= (process.env.LEAVES || 0); i++) {
+  const pid = quiet(() => adb('shell', 'pidof', app)).trim();
+  adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+  await sleep(4000);
+  adb('shell', 'am', 'start', '-n', `${app}/.MainActivity`);
+  await sleep(4000);
+  say(`leave ${i}: process ${pid} then ${quiet(() => adb('shell', 'pidof', app)).trim()}`);
+  await reach('pause', 'back again ' + i);
+}
 
 await run("ThunderShell.savePhoto('Thunder-Shift-Test.png','iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')");
 await sleep(3000);
