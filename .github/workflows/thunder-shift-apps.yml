@@ -1,0 +1,66 @@
+name: Thunder Shift apps
+
+# Builds the Android and Windows apps and starts both on the real systems.
+on:
+  push:
+    paths:
+      - 'games/thunder-shift/**'
+      - '.github/workflows/thunder-shift-apps.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: games/thunder-shift/apps/build.sh windows
+        shell: bash
+      - run: node games/thunder-shift/apps/test/windows.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: games/thunder-shift/apps/dist
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -q --no-install-recommends aapt zipalign apksigner dalvik-exchange
+      - name: Build with a throwaway key
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass throwaway -alias thundershift -keyalg RSA -validity 2 -dname CN=Test
+          THUNDER_KEYSTORE="$RUNNER_TEMP/test.keystore" THUNDER_KEYPASS=throwaway games/thunder-shift/apps/build.sh android
+      - name: Start an emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
+          echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_5
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - run: PATH="$ANDROID_HOME/platform-tools:$PATH" games/thunder-shift/apps/test/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-${{ matrix.api }}
+          path: games/thunder-shift/apps/dist/*.png

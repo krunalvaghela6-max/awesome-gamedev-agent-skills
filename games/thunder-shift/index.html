@@ -5978,13 +5978,16 @@ function driverView(){
  dot(0,0,r*.368,'#131c26');g.restore()
 }
 
-function isFullScreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen)}
+// The Android and Windows apps (apps/) offer fullscreen and photo saving through this object.
+const shell=window.ThunderShell||null;
+function isFullScreen(){return shell?!!shell.isFull():!!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen)}
 function fullIcon(x,y,r){small('full',x,y,r,isFullScreen()?'shrink':'full')}
 function fitScreen(){
  clearInput();dirty=true;last=0;
  if(!error&&homeCar){resize();camera(0)}
 }
 function toggleScreen(){
+ if(shell){shell.toggleFull();fitScreen();return}
  const root=document.documentElement,on=isFullScreen();
  const action=on?document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen:
                  root.requestFullscreen||root.webkitRequestFullscreen;
@@ -6005,10 +6008,10 @@ function syncScreen(){
  hover='';kbd=-1;dirty=true;
  $('help').textContent=state==='showcase'?'Showcase. Space pauses. Left and right change layer. Drag to orbit. Escape returns to the garage.':state==='home'?'Thunder Shift. Enter for story. Q to race. P for Pursuit. G for Garage. R for race setup. F for photo mode. Alt and Enter for fullscreen. Tab for more.':state==='race'||state==='count'?'A or D to steer. W to accelerate. S to brake. Space and a direction to drift. Shift for nitro. C or 1 through 5 for camera and P for pause.':state+'. Tab to choose a control and Enter to select.';
 }
-let shotURL='',carOrbitReturn=0;
+let shotURL='',shotBlob=null,carOrbitReturn=0;
 function releaseShot(){
  $('capture').hidden=true;
- if(shotURL){URL.revokeObjectURL(shotURL);shotURL=''}
+ if(shotURL){URL.revokeObjectURL(shotURL);shotURL='';shotBlob=null}
  $('shot').removeAttribute('src');$('download').removeAttribute('href');
  pad.focus();dirty=true
 }
@@ -6021,7 +6024,7 @@ function savePhoto(){
    if(state!=='photo')return;
    if(!blob){notify('Tap to hide controls and take a screenshot',2);return}
    if(shotURL)URL.revokeObjectURL(shotURL);
-   shotURL=URL.createObjectURL(blob);
+   shotURL=URL.createObjectURL(blob);shotBlob=blob;
    const a=$('download');
    a.download='Thunder-Shift-'+cars[cfg.car].name.replace(/ /g,'-')+'.png';
    a.href=shotURL;$('shot').src=shotURL;$('capture').hidden=false;
@@ -6030,6 +6033,19 @@ function savePhoto(){
  }catch{notify('Tap to hide controls and take a screenshot',2)}
  dirty=true
 }
+// Android cannot download a page's own picture, so its app writes the file.
+function appSave(e){
+ if(!shell?.savePhoto||!shotBlob)return;
+ e.preventDefault();
+ const read=new FileReader(),name=$('download').download;
+ read.onload=()=>shell.savePhoto(name,read.result.split(',')[1]);read.readAsDataURL(shotBlob)
+}
+// Android's back button. False on the home screen: the app may close.
+window.thunderBack=()=>{
+ if(state==='home'&&!shotURL)return false;
+ for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{code:'Escape',key:'Escape'}));
+ return true
+};
 function menu(id){
  kbd=-1;
  if(id==='power'){ignite();return}
@@ -6240,7 +6256,7 @@ function tick(now){
 function boot(){
  try{
   initRenderer();gfxStart();build();camera(0);gfxMeasure();syncScreen();
-  $('done').addEventListener('click',releaseShot);
+  $('done').addEventListener('click',releaseShot);$('download').addEventListener('click',appSave);
   pad.addEventListener('wheel',e=>{
    if(state==='photo'&&!e.ctrlKey){e.preventDefault();frameZoom=clamp(frameZoom*Math.exp(-e.deltaY*.000941),.56,1.67);dirty=true}
   },{passive:false});
