@@ -7,7 +7,13 @@ using System; using System.Runtime.InteropServices;
 public struct Box { public int Left, Top, Right, Bottom; }
 public static class Native {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr w, out Box b);
-  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
+  public static void Click(int x, int y) {
+    SetCursorPos(x, y); System.Threading.Thread.Sleep(300);
+    mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(120); mouse_event(4, 0, 0, 0, UIntPtr.Zero);
+  }
 }
 '@
 $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -30,7 +36,13 @@ function Shot($name) {
   $script:colours = Colours $image
 }
 function Box { $b = New-Object Box; [void][Native]::GetWindowRect($app.MainWindowHandle, [ref]$b); "$($b.Left),$($b.Top),$($b.Right),$($b.Bottom)" }
-function Keys($keys) { [void][Native]::SetForegroundWindow($app.MainWindowHandle); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep 5 }
+function Keys($keys) { [Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep 5 }
+# Windows gives the keyboard to a window that is clicked: an empty part of the sky.
+function Click-Sky {
+  $b = New-Object Box; [void][Native]::GetWindowRect($app.MainWindowHandle, [ref]$b)
+  [Native]::Click([int]($b.Left + ($b.Right - $b.Left) * .55), [int]($b.Top + ($b.Bottom - $b.Top) * .3)); Start-Sleep 2
+  Check ([Native]::GetForegroundWindow() -eq $app.MainWindowHandle) 'a click gives the game the keyboard'
+}
 function Start-Game {
   $script:app = Start-Process "$dist\ThunderShift.exe" -PassThru
   Start-Sleep 25
@@ -43,6 +55,13 @@ Start-Game
 Shot 'home'
 Check ($colours -gt 1500) "the game draws a picture ($colours colours)"
 $window = Box
+Click-Sky
+# The game's own fullscreen button, the second one in the row at the top.
+$b = New-Object Box; [void][Native]::GetWindowRect($app.MainWindowHandle, [ref]$b)
+[Native]::Click([int]($b.Left + ($b.Right - $b.Left) * .7), [int]($b.Top + 68)); Start-Sleep 5
+Shot 'button'
+Write-Host "after the button: $(Box)"
+if ((Box) -ne $window) { Keys '{F11}'; Check ((Box) -eq $window) 'F11 leaves the fullscreen of the button' }
 Keys '{F11}'
 Check ((Box) -eq "0,0,$($screen.Width),$($screen.Height)") 'F11 covers the whole screen'
 Shot 'fullscreen'
