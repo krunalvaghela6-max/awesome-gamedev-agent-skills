@@ -3,6 +3,7 @@
 #   ./build.sh [android|windows]     (default: both)
 # Needs: JDK 11+, aapt, zipalign, apksigner, dalvik-exchange (Debian/Ubuntu packages), Go 1.24+.
 # The APK is signed with $THUNDER_KEYSTORE and $THUNDER_KEYPASS (alias "thundershift").
+# THUNDER_DEBUG=1 makes an APK that test/android.mjs can look into. Never give that one to players.
 # Keep that key out of the repository. Updates only install over an app signed with the same key.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -28,7 +29,7 @@ if [ "$what" != windows ]; then
   cp "$here/../index.html" "$work/assets/"
   javac -Xlint:-options -nowarn --release 8 -cp "$sdk" -d "$work/classes" $(find "$here/android/src" -name '*.java')
   dalvik-exchange --dex --min-sdk-version=24 --output="$work/dex/classes.dex" "$work/classes"
-  aapt package -f -F "$work/app.apk" -M "$here/android/AndroidManifest.xml" -S "$here/android/res" -A "$work/assets" \
+  aapt package ${THUNDER_DEBUG:+--debug-mode} -f -F "$work/app.apk" -M "$here/android/AndroidManifest.xml" -S "$here/android/res" -A "$work/assets" \
     -I "$sdk" --min-sdk-version 24 --target-sdk-version 34 --version-code "$code" --version-name "$version" "$work/dex"
   zipalign -f -p 4 "$work/app.apk" "$work/aligned.apk"
   apksigner sign --ks "$THUNDER_KEYSTORE" --ks-key-alias thundershift --ks-pass env:THUNDER_KEYPASS \

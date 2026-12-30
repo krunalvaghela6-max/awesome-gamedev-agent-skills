@@ -33,4 +33,4 @@ calls `window.thunderBack()`, which returns `false` on the home screen, where th
 ## Tests
 
 `.github/workflows/thunder-shift-apps.yml` builds both apps on every change, starts the EXE on Windows and the APK on
-Android 11 and 14 emulators, plays with keys, and prints small pictures of the screen into the log.
+Android 11 and 14 emulators, plays with keys and taps, and prints small pictures of the screen into the log.

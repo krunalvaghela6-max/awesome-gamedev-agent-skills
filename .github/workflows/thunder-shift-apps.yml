@@ -38,6 +38,9 @@ jobs:
         api: [30, 34]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Install build tools
         run: |
           sudo apt-get update -qq
@@ -45,13 +48,13 @@ jobs:
       - name: Build with a throwaway key
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass throwaway -alias thundershift -keyalg RSA -validity 2 -dname CN=Test
-          THUNDER_KEYSTORE="$RUNNER_TEMP/test.keystore" THUNDER_KEYPASS=throwaway games/thunder-shift/apps/build.sh android
+          THUNDER_KEYSTORE="$RUNNER_TEMP/test.keystore" THUNDER_KEYPASS=throwaway THUNDER_DEBUG=1 games/thunder-shift/apps/build.sh android
       - name: Start an emulator
         run: |
           sudo chmod 666 /dev/kvm
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          image="system-images;android-${{ matrix.api }};default;x86_64"
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_5
@@ -59,7 +62,7 @@ jobs:
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
             { tail -30 emulator.log; exit 1; }
       - timeout-minutes: 12
-        run: PATH="$ANDROID_HOME/platform-tools:$PATH" games/thunder-shift/apps/test/android.sh
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

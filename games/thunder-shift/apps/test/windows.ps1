@@ -10,6 +10,13 @@ public static class Native {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
+  [DllImport("user32.dll")] static extern uint MapVirtualKey(uint key, uint kind);
+  [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+  // With the scan code of a real keyboard: the game tells keys apart by it.
+  public static void Press(byte key) {
+    byte scan = (byte)MapVirtualKey(key, 0);
+    keybd_event(key, scan, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(120); keybd_event(key, scan, 2, UIntPtr.Zero);
+  }
   public static void Click(int x, int y) {
     SetCursorPos(x, y); System.Threading.Thread.Sleep(300);
     mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(120); mouse_event(4, 0, 0, 0, UIntPtr.Zero);
@@ -36,7 +43,17 @@ function Shot($name) {
   $script:colours = Colours $image
 }
 function Box { $b = New-Object Box; [void][Native]::GetWindowRect($app.MainWindowHandle, [ref]$b); "$($b.Left),$($b.Top),$($b.Right),$($b.Bottom)" }
-function Keys($keys) { [Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep 5 }
+function Key($key) { [Native]::Press($key); Start-Sleep 5 }
+$F11 = 0x7A; $Q = 0x51; $Escape = 0x1B
+# How much of the screen differs between two saved pictures, in percent.
+function Change($one, $two) {
+  $a = New-Object Drawing.Bitmap "$dist\$one.png"; $b = New-Object Drawing.Bitmap "$dist\$two.png"; $n = 0; $all = 0
+  for ($x = 0; $x -lt $a.Width; $x += 8) { for ($y = 0; $y -lt $a.Height; $y += 8) {
+    $p = $a.GetPixel($x, $y); $q = $b.GetPixel($x, $y); $all++
+    if ([Math]::Abs($p.R - $q.R) + [Math]::Abs($p.G - $q.G) + [Math]::Abs($p.B - $q.B) -gt 60) { $n++ }
+  } }
+  [int](100 * $n / $all)
+}
 # Windows gives the keyboard to a window that is clicked: an empty part of the sky.
 function Click-Sky {
   $b = New-Object Box; [void][Native]::GetWindowRect($app.MainWindowHandle, [ref]$b)
@@ -62,21 +79,24 @@ $b = New-Object Box; [void][Native]::GetWindowRect($app.MainWindowHandle, [ref]$
 [Native]::Click([int]($b.Left + ($b.Right - $b.Left) * .7), [int]($b.Top + 68)); Start-Sleep 5
 Check ((Box) -eq $whole) "the game's button covers the whole screen"
 Shot 'fullscreen'
-Keys '{F11}'
+Key $F11
 Check ((Box) -eq $window) 'F11 restores the window'
-Keys '{F11}'
+Key $F11
 Check ((Box) -eq $whole) 'F11 covers the whole screen'
-Keys '{F11}'
+Key $F11
 Check ((Box) -eq $window) 'F11 restores the window again'
 
 $second = Start-Process "$dist\ThunderShift.exe" -PassThru
 Check ($second.WaitForExit(10000)) 'a second start does not open a second game'
 
 Click-Sky
-Keys 'q'
-Start-Sleep 12
+Shot 'before'
+Key $Q
+Start-Sleep 20
 Shot 'race'
-Keys '{ESC}'
+$change = Change 'before' 'race'
+Check ($change -gt 25) "Q starts a race ($change% of the picture changed)"
+Key $Escape
 Shot 'pause'
 Stop-Game
 $save = "$env:LOCALAPPDATA\Thunder Shift\save\EBWebView\Default\Local Storage\leveldb"
