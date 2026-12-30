@@ -20,7 +20,7 @@ before(async () => {
 });
 after(() => browser?.close());
 
-export async function garage(t, { width = 640, height = 360, init } = {}) {
+export async function garage(t, { width = 640, height = 360, init, measured = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height } });
   t.after(() => context.close());
   const page = await context.newPage();
@@ -35,6 +35,8 @@ export async function garage(t, { width = 640, height = 360, init } = {}) {
   await page.goto('http://game.test/');
   await page.waitForFunction(() => document.getElementById('loading').hidden);
   const run = code => page.evaluate(c => window.probe(c), code);
+  // The first start times this machine. Tests need the same graphics level everywhere instead.
+  if (!measured) await run('(cfg.gfx=null,pace.step=pace.top,scaleRes=1)');
   await run("(cfg.quality=0,renderSizes(),menu('garage'))");
   await page.waitForFunction(() => window.probe("hits.length>0&&state==='garage'"));
   return { page, run, errors };

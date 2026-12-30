@@ -94,3 +94,12 @@ Each technique of the reference film, checked against the car on the road:
 - **Cost.** Triangles per frame are unchanged at every graphics level, because shadows, mirrors and reflections still use the light copy.
 
 Tests: `tests/web/thunder-shift-car-detail.test.mjs`.
+
+## Graphics that fit every device
+
+- **Measured first start.** The first start on a phone or computer times real frames behind the loading screen (`gfxMeasure`, at most about a second on slow machines) and `pickStep` chooses the highest step that leaves room for a race. The result is kept in the local save with the name of the graphics chip and is measured again on another device.
+- **Eight steps.** They run from 540 pixels wide to Full HD. The lowest one also rests bounce light, contact shade, glow and motion blur. Fast phones may now go above Balanced; devices with little memory stop earlier.
+- **Always watching.** Story scenes adapt as races do. A step that proved too slow is tried again once per race. Menus on capable devices move at 30 frames per second instead of 20.
+- **Auto for everyone.** Older saves are switched to Auto once. Setup shows the current level and can still fix one.
+- **Edge smoothing** now runs at every level, where it matters most at low resolution.
+- **Limit.** Real phones and graphics chips have not been tested, only software rendering and simulated frame times.

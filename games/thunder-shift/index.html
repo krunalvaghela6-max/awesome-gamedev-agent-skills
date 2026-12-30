@@ -89,6 +89,8 @@ if(!cfg.ironHarbor){
  cfg.previous={route:cfg.route,mode:cfg.mode,car:cfg.car,sky:cfg.sky};
  cfg.ironHarbor=1;cfg.route=3;cfg.mode=4;cfg.sky=0;cfg.cam=0;cfg.car=5
 }
+// Auto graphics is for everyone: switch older saves to it once. Setup can still fix a level.
+if(!cfg.autoAll){cfg.autoAll=1;cfg.autoGfx=true;delete cfg.autoStep}
 function save(){
  try{localStorage.setItem(saveName,JSON.stringify(cfg));storageOK=true}catch{storageOK=false}
 }
@@ -2674,15 +2676,15 @@ void main(){
   uv-=normalize(sv+vec2(1e-4))*exp(-sd*sd*85.)*shock.w*.034;uv=clamp(uv,vec2(.001),vec2(.999));raw=texture2D(baseTex,uv);z=raw.a*raw.a*450.;
  }
  vec3 col=raw.rgb;
- // Luma-guided edge filtering with bounded sub-pixel coverage.
- if(settings.y>.5){
+ // Luma-guided edge filtering with bounded sub-pixel coverage. Low resolutions need it most.
+ {
   vec2 h=stepUV*.718;
   vec3 ne=texture2D(baseTex,uv+h).rgb,nw=texture2D(baseTex,uv+vec2(-h.x,h.y)).rgb;
   vec3 se=texture2D(baseTex,uv+vec2(h.x,-h.y)).rgb,sw=texture2D(baseTex,uv-h).rgb;
   vec3 weights=vec3(.22,.69,.09);
   vec4 c=vec4(dot(nw,weights),dot(ne,weights),dot(sw,weights),dot(se,weights));
   float low=min(min(c.x,c.y),min(c.z,c.w)),high=max(max(c.x,c.y),max(c.z,c.w));
-  col+=clamp(raw.rgb-.25*(ne+nw+se+sw),-.07,.07)*.6*(1.-smoothstep(.16,.4,high-low));
+  col+=clamp(raw.rgb-.25*(ne+nw+se+sw),-.07,.07)*(settings.y>.5?.6:.25)*(1.-smoothstep(.16,.4,high-low));
   if(high-low>.065){
    vec2 dir=vec2((c.z+c.w)-(c.x+c.y),(c.x+c.z)-(c.y+c.w));
    dir=stepUV*clamp(dir/(min(abs(dir.x),abs(dir.y))+.045),vec2(-4.),vec2(4.));
@@ -3271,17 +3273,56 @@ function paintSea(){
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);
  gl.drawArrays(gl.TRIANGLES,0,waterVerts)
 }
-// Auto graphics: measure real frame times in a race and move between these steps.
-const gfxSteps=[[0,.62],[0,.8],[0,1],[1,.8],[1,1],[2,.8],[2,1]];
+// Auto graphics. The first start on a device times real frames and picks a step.
+// After that, races and story scenes keep measuring and move between the steps.
+const gfxSteps=[[0,.56],[0,.62],[0,.8],[0,1],[1,.8],[1,1],[2,.8],[2,1]];
 const handheld=navigator.maxTouchPoints>0&&!!window.matchMedia?.('(pointer: coarse)').matches;
-const pace={step:handheld?4:6,top:handheld?4:6,limit:handheld?4:6,sum:0,n:0,good:0,wait:0,from:-1,was:0,locked:0,steady:.0167,turn:0};
+const memory=navigator.deviceMemory||8,gfxTop=memory<=2?3:handheld?memory<=4?5:6:7;
+const pace={step:min(gfxTop,handheld?4:5),top:gfxTop,limit:gfxTop,sum:0,n:0,good:0,wait:0,from:-1,was:0,locked:0,steady:.0167,turn:0};
+// The lowest step also rests bounce light, contact shade, glow and motion blur.
+const lean=()=>cfg.autoGfx&&!soft&&pace.step===0;
 function gfxStep(i){
- pace.step=cfg.autoStep=clamp(i,0,pace.top);pace.sum=pace.n=pace.good=0;pace.wait=14;
+ pace.step=clamp(i,0,pace.top);if(cfg.gfx)cfg.gfx.step=pace.step;
+ pace.sum=pace.n=pace.good=0;pace.wait=14;
  [cfg.quality,scaleRes]=gfxSteps[pace.step];renderSizes()
 }
 function gfxStart(){
  if(!cfg.autoGfx||soft)return;
- pace.limit=min(pace.top,(cfg.autoStep??pace.top)+1);pace.locked=0;pace.from=-1;gfxStep(cfg.autoStep??pace.top)
+ // A step that failed earlier gets one more try per race.
+ pace.limit=min(pace.top,(cfg.gfx?.ceil??pace.top)+1);pace.locked=0;pace.from=-1;gfxStep(cfg.gfx?.step??pace.step)
+}
+// Which device this is. Kept in the local save only.
+function gfxDevice(){
+ const x=gl.getExtension('WEBGL_debug_renderer_info');
+ return [gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER),max(screen.width,screen.height),memory].join('|')
+}
+// Milliseconds for one finished frame. Reading a pixel back waits for the graphics chip.
+const onePixel=new Uint8Array(4);
+function frameCost(){
+ const t=performance.now();paintWorld();gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,onePixel);return performance.now()-t
+}
+// Climb while frames are cheap, drop while they are dear. Races cost about twice the menu, hence the goal.
+function pickStep(cost,from,top,goal=handheld?7:8.5){
+ let i=min(from,top),best=-1;
+ for(;;){
+  const c=cost(i);
+  if(c<=goal){best=i;if(i>=top||c>goal*.8)return i;i++}
+  else{if(best>=0)return best;if(!i)return 0;i=max(0,i-(c>goal*6?i:c>goal*2.5?3:c>goal*1.6?2:1))}
+ }
+}
+function gfxMeasure(){
+ if(!cfg.autoGfx||soft)return;
+ const on=gfxDevice();
+ if(cfg.gfx?.on===on){gfxStart();return}
+ cfg.gfx=null;const begin=performance.now();
+ const step=pickStep(i=>{
+  gfxStep(i);frameCost();const all=[];
+  do all.push(frameCost());while(all.length<4&&performance.now()-begin<1200);
+  // The quickest frame is the one no other program disturbed.
+  return min(...all)
+ },pace.step,pace.top);
+ cfg.gfx={on,step,ceil:pace.top};gfxStart();save()
 }
 function pacing(dt){
  if(!cfg.autoGfx||soft||dt>.5)return;
@@ -3294,14 +3335,14 @@ function pacing(dt){
   pace.good=0;
   if(pace.locked&&mean<pace.locked*1.2)return;
   if(pace.from<0){pace.from=pace.step;pace.was=mean}
-  if(pace.step>0){pace.limit=max(0,pace.step-1);gfxStep(pace.step-(mean>.06?4:mean>.036?2:1))}
+  if(pace.step>0){pace.limit=max(0,pace.step-1);if(cfg.gfx)cfg.gfx.ceil=pace.limit;gfxStep(pace.step-(mean>.06?5:mean>.036?2:1))}
   else if(!pace.locked&&mean>pace.was*.93&&mean<.036){
    // Less detail bought no speed: the screen itself runs at 30 Hz (battery saver). Give the detail back.
-   pace.locked=mean;pace.limit=pace.from;gfxStep(pace.from)
+   pace.locked=mean;pace.limit=pace.from;if(cfg.gfx)cfg.gfx.ceil=pace.from;gfxStep(pace.from)
   }
  }else if(mean<.0174){
   pace.from=-1;
-  if(++pace.good>=6&&pace.step<pace.limit)gfxStep(pace.step+1)
+  if(++pace.good>=6&&pace.step<pace.limit){gfxStep(pace.step+1);if(cfg.gfx)cfg.gfx.ceil=max(cfg.gfx.ceil,pace.step)}
  }else pace.good=0
 }
 // Even out small timer jitter so motion stays fluid.
@@ -3646,7 +3687,7 @@ function vehicleRays(){
  }
  return j
 }
-function lightEnabled(){return cfg.rt||cfg.gi||cfg.ao||cfg.ssr}
+function lightEnabled(){return !lean()&&(cfg.rt||cfg.gi||cfg.ao||cfg.ssr)}
 function traceLighting(){
  if(!lightEnabled())return;
  if(cfg.gi)updateIrradiance();
@@ -3830,7 +3871,7 @@ function projectLastFrame(p,prev){
 }
 function prepareMotion(){
  const drive=state==='race',dt=priorView?time-priorView.time:0;
- temporal=!!(drive&&cfg.blur&&!reduced&&dt>.00001&&dt<.192&&priorView.cam===cfg.cam
+ temporal=!!(drive&&cfg.blur&&!lean()&&!reduced&&dt>.00001&&dt<.192&&priorView.cam===cfg.cam
   &&priorView.route===route&&priorView.aspect===A&&abs(me.s-priorView.s)<25&&priorView.driver===me);
  movingParts=0;
  exposeObject=temporal?.5*min(1.91,(.0128+(me.boost?.0116:0))/dt):0;
@@ -5474,7 +5515,7 @@ function settings(){
    type(tip,x,H*.86,max(14,h*.298),milk,'center','Panel',false,W*.383);
   }else type(tip,cx,top+h*.684,14,aqua,'center','Panel',false,w)
  }else{
-  let items=[['helper','Auto driving',['Off','Easy','Full'][cfg.helper]],['auto','Auto gas',cfg.auto],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['sound','Sound',cfg.sound],['vib','Vibration',cfg.vib],['details','Graphics',(cfg.autoGfx?'Auto':['Mobile','Balanced','Full HD'][cfg.quality])],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur],['music','Music',cfg.music!==false]];
+  let items=[['helper','Auto driving',['Off','Easy','Full'][cfg.helper]],['auto','Auto gas',cfg.auto],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['sound','Sound',cfg.sound],['vib','Vibration',cfg.vib],['details','Graphics',(cfg.autoGfx?'Auto · ':'')+['Mobile','Balanced','Full HD'][cfg.quality]],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur],['music','Music',cfg.music!==false]];
   items.push(['full','Fullscreen',isFullScreen()],['effectsPage','Visual effects','Tune  ›']);
   if(fxPage)items=advancedFX.map(([id,label])=>[id,label,cfg[id]]);
   let columns=tall?1:2,count=Math.ceil(items.length/columns),u=spare/(count+.739);
@@ -6170,7 +6211,7 @@ function tick(now){
   if(pending){$('loading').hidden=false;if(--pending.n>0){requestAnimationFrame(tick);return}const f=pending.fn;pending=null;f();last=0;dirty=true}
   let live=state==='race'||state==='count';
   if(!dirty&&!live&&ttl<=0&&!toast&&state!=='scene'&&state!=='home'&&state!=='garage'&&state!=='photo'){requestAnimationFrame(tick);return}
-  if(!dirty&&!live&&now-lastPaint<(state==='home'||state==='garage'||state==='story'||waterfront()?soft?92:42:86)){requestAnimationFrame(tick);return}
+  if(!dirty&&!live&&now-lastPaint<(state==='home'||state==='garage'||state==='story'||waterfront()?soft?92:(cfg.autoGfx?pace.step>2:cfg.quality>0)?24:42:86)){requestAnimationFrame(tick);return}
   let dt=last?clamp((now-last)*.001,0,.113):.001;last=lastPaint=now;dirty=false;
   if(soft&&live){
    cpuSlow=dt>.071?cpuSlow+1:max(0,cpuSlow-1);
@@ -6178,7 +6219,8 @@ function tick(now){
    if(cpuScale<1&&dt<.036)cpuFast++;else cpuFast=0;
    if(cpuFast>132){cpuScale=min(1,cpuScale*1.13);cpuFast=cpuSlow=0}
   }
-  if(live){pacing(dt);dt=steadyTime(dt)}
+  if(live||state==='scene')pacing(dt);
+  if(live)dt=steadyTime(dt);
   if(live&&!soft&&!cfg.autoGfx){
    slowFrames=clamp(slowFrames+(dt>.038?1:-1),0,33);
    if(slowFrames>=33&&scaleRes>(cfg.quality===2?.725:.62)&&max(renderW,renderH)>639){
@@ -6192,12 +6234,12 @@ function tick(now){
   fxTick(dt);
   if(live){const real=dt;if(state==='race')dt=gameStep(dt);let n=max(1,Math.ceil(dt*80)),input=buttons();for(let i=0;i<n;i++)update(dt/n,input);dt=real;juiceCamera()}
   else{if(scene)sceneTick(dt);if(state==='showcase')showTick(dt);camera(dt)}
-  weatherTick(dt);engine();paintWorld();if(!live||!cfg.autoGfx||pace.step>2||++pace.turn&1)drawHUD();if(ttl<=0)toast='';$('loading').hidden=true;requestAnimationFrame(tick)
+  weatherTick(dt);engine();paintWorld();if(!live||!cfg.autoGfx||pace.step>3||++pace.turn&1)drawHUD();if(ttl<=0)toast='';$('loading').hidden=true;requestAnimationFrame(tick)
  }catch(e){fail(e)}
 }
 function boot(){
  try{
-  initRenderer();gfxStart();build();camera(0);syncScreen();
+  initRenderer();gfxStart();build();camera(0);gfxMeasure();syncScreen();
   $('done').addEventListener('click',releaseShot);
   pad.addEventListener('wheel',e=>{
    if(state==='photo'&&!e.ctrlKey){e.preventDefault();frameZoom=clamp(frameZoom*Math.exp(-e.deltaY*.000941),.56,1.67);dirty=true}
@@ -6347,7 +6389,7 @@ function blit(p,src,dst,set){
  gl.bindBuffer(gl.ARRAY_BUFFER,screenBuf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,3)
 }
 function paintBloom(){
- if(cfg.bloom===false)return;
+ if(cfg.bloom===false||lean())return;
  resetSlots();gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
  const p=bloomProg,tx=(m,x,y)=>()=>{gl.uniform1f(loc(p,'mode'),m);gl.uniform2f(loc(p,'texel'),x,y)};
  blit(p,sceneRT,bloomA,tx(0,1/renderW,1/renderH));
@@ -6514,7 +6556,7 @@ function weatherTick(dt){
 }
 function upgradeUniforms(p){
  const u=n=>loc(p,n),lights=!menuScene()&&litSky()===2&&cfg.quality>0&&!setID()?1:0,h=heroPose;
- sample(p,'bloomTex',7,bloomA.tex);gl.uniform1f(u('glowAmt'),cfg.bloom===false?0:setID()?.5:1);
+ sample(p,'bloomTex',7,bloomA.tex);gl.uniform1f(u('glowAmt'),cfg.bloom===false||lean()?0:setID()?.5:1);
  gl.uniform4f(u('air'),mist,strike,lights,reduced?0:1);
  gl.uniform4f(u('nose'),h.x+sin(h.a)*2.3,h.y+.62,h.z+cos(h.a)*2.3,h.a);
  // Lens ghosts: project the sun, let the shader test the depth there.
@@ -8127,7 +8169,7 @@ function openShow(){
 }
 function closeShow(){
  const back=show?.orbit||0;show=null;showQuiet();
- state='garage';orbit=back;ttl=0;scaleRes=1;if(!soft&&!gl.isContextLost())renderSizes();clearInput();syncScreen();camera(0);dirty=true
+ state='garage';orbit=back;ttl=0;scaleRes=cfg.autoGfx&&!soft?gfxSteps[pace.step][1]:1;if(!soft&&!gl.isContextLost())renderSizes();clearInput();syncScreen();camera(0);dirty=true
 }
 // A drawing failure ends the film, never the game.
 function showFail(e){

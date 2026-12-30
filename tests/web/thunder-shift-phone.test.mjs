@@ -30,18 +30,18 @@ test('auto graphics steps down on a slow phone, up on a fast one, and respects a
   const { run } = await garage(t);
   await run(still);
   const feed = (cost, frames) => run(`(()=>{const cost=${cost};for(let i=0;i<${frames};i++)pacing(cost(pace.step));return pace.step})()`);
-  const begin = () => run('(cfg.autoGfx=true,cfg.autoStep=undefined,pace.top=4,gfxStart(),pace.step)');
-  assert.equal(await begin(), 4);
-  assert.equal(await feed('s=>1/60', 2000), 4);
+  const begin = () => run('(cfg.autoGfx=true,cfg.gfx={on:"test",step:5,ceil:5},pace.top=5,gfxStart(),pace.step)');
+  assert.equal(await begin(), 5);
+  assert.equal(await feed('s=>1/60', 2000), 5);
   await begin();
-  assert.equal(await feed('s=>.012+.005*s', 2000), 1);
+  assert.equal(await feed('s=>.007+.005*s', 2000), 2);
   assert.deepEqual(await run('[cfg.quality,scaleRes]'), [0, 0.8]);
   await begin();
   assert.equal(await feed('s=>.11', 27), 0, 'a very slow phone is relieved within seconds');
   await begin();
-  assert.equal(await feed('s=>1/30', 3000), 4, 'a capped screen keeps its detail');
-  await run('(cfg.autoStep=1,gfxStart())');
-  assert.equal(await feed('s=>1/60', 3000), 2, 'climbs one step per race');
+  assert.equal(await feed('s=>1/30', 3000), 5, 'a capped screen keeps its detail');
+  await run('(cfg.gfx={on:"test",step:2,ceil:2},gfxStart())');
+  assert.equal(await feed('s=>1/60', 3000), 3, 'climbs one step per race');
   assert.equal(await run('(pace.sum=0,pace.n=0,pacing(2),pace.n)'), 0);
 });
 
@@ -60,4 +60,52 @@ test('shadows and reflections use the light copy, dents included', async t => {
   await run(race(3, 0));
   await run('(me.chassis.hits.push({side:1,end:1,along:true,crush:1}),me.chassis.revision=1,camera(.03),paintWorld())');
   assert.equal(await run('homeCar.lite.damageRevision'), 1);
+});
+
+test('the first start picks a level that fits the device', async t => {
+  const { run } = await garage(t);
+  await run(still);
+  // Milliseconds per frame at each step, relative to the lowest one, as measured on one machine.
+  const pick = (ms, from, top, goal) => run(`(()=>{const w=[1,1.4,1.9,2.5,5.4,7.6,10.3,16],seen=[];const s=pickStep(i=>(seen.push(i),${ms}*w[i]),${from},${top},${goal});return [s,seen.length]})()`);
+  const cases = [['gaming PC', .3, 5, 7, 8.5, 7], ['plain laptop', 1.4, 5, 7, 8.5, 4], ['old laptop', 3.2, 5, 7, 8.5, 3],
+    ['new phone', .5, 4, 6, 7, 6], ['mid phone', 1.1, 4, 6, 7, 4], ['weak phone', 4, 4, 5, 7, 1], ['very weak phone', 40, 4, 3, 7, 0]];
+  for (const [name, ms, from, top, goal, want] of cases) {
+    const [step, tries] = await pick(ms, from, top, goal);
+    assert.equal(step, want, name);
+    assert.ok(tries <= 5, `${name}: ${tries} tries`);
+  }
+});
+
+test('a new device is measured once, then remembered', async t => {
+  // An older save with a fixed level is switched to Auto one time.
+  const init = `if(!localStorage.getItem('apextide.offline.4'))localStorage.setItem('apextide.offline.4',JSON.stringify({autoGfx:false,quality:2,hdBuild:2,ironHarbor:1}))`;
+  const { page, run, errors } = await garage(t, { init, measured: true });
+  const first = await run('[cfg.autoGfx,cfg.gfx.on===gfxDevice(),cfg.gfx.step===pace.step]');
+  assert.deepEqual(first, [true, true, true]);
+  assert.equal(await run("JSON.parse(localStorage.getItem('apextide.offline.4')).gfx.on===gfxDevice()"), true);
+  await run("(cfg.gfx.step=2,cfg.gfx.ceil=2,save())");
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('loading').hidden);
+  assert.deepEqual(await run('[cfg.gfx.step,pace.step,cfg.quality,scaleRes]'), [2, 2, 0, 0.8]);
+  // The save moved to another machine: measure again.
+  await run("(cfg.gfx.on='another computer',cfg.gfx.ceil=2,save())");
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('loading').hidden);
+  assert.deepEqual(await run('[cfg.gfx.on===gfxDevice(),cfg.gfx.ceil===pace.top]'), [true, true]);
+  assert.deepEqual(errors, []);
+});
+
+test('story scenes adapt too, and the lowest level rests the costly light', async t => {
+  const { run, errors } = await garage(t);
+  await run('(window.realTick=tick,0)');
+  await run(still);
+  await run('(()=>{playChapter(1);if(pending){pending.fn();pending=null}})()');
+  assert.equal(await run('state'), 'scene');
+  await run(`(()=>{const realTick=window.realTick;cfg.autoGfx=true;gfxStep(pace.top);last=0;let now=1000;for(let i=0;i<60;i++){now+=110;const keep=paintWorld;paintWorld=()=>{};try{realTick(now)}finally{paintWorld=keep}}})()`);
+  assert.equal(await run('pace.step'), 0);
+  assert.deepEqual(await run('[lean(),lightEnabled(),cfg.gi,cfg.bloom]'), [true, false, true, true]);
+  await run('(camera(.03),paintWorld())');
+  await run('gfxStep(3)');
+  assert.deepEqual(await run('[lean(),lightEnabled()]'), [false, true]);
+  assert.deepEqual(errors, []);
 });
