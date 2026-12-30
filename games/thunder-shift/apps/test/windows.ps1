@@ -69,7 +69,8 @@ function Start-Game {
 function Stop-Game { [void]$app.CloseMainWindow(); Check ($app.WaitForExit(15000)) 'closing the window ends the game'; Start-Sleep 3 }
 
 Start-Game
-Shot 'home'
+# A slow machine may still show the loading screen: up to two more minutes.
+for ($i = 0; $i -lt 12; $i++) { Shot 'home'; if ($colours -gt 1500) { break }; Start-Sleep 10 }
 Check ($colours -gt 1500) "the game draws a picture ($colours colours)"
 $window = Box
 $whole = "0,0,$($screen.Width),$($screen.Height)"
