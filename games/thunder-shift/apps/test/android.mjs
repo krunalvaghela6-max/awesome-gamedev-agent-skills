@@ -50,12 +50,24 @@ function run(code, wait = 15000) {
       socket.removeEventListener('message', hear); clearTimeout(timer);
       done(m.result?.result?.value ?? null);
     });
-    socket.send(JSON.stringify({ id: mine, method: 'Runtime.evaluate', params: { expression: code, returnByValue: true } }));
+    socket.send(JSON.stringify({ id: mine, method: 'Runtime.evaluate', params: { expression: code, returnByValue: true, awaitPromise: true } }));
   });
 }
 // The page describes its own state in the help text that screen readers use.
 const state = () => run(`(()=>{const at=id=>document.getElementById(id);
   return !at('error').hidden?'error: '+at('error').textContent:!at('loading').hidden?'loading':at('help').textContent.slice(0,40)})()`);
+// The buttons lie on a canvas of their own, so they can look fine above a world that is black.
+// Copies the world's canvas right after the game has drawn it and measures how bright it is.
+const world = () => run(`new Promise(done=>{
+  const from=document.getElementById('world'),gl=from.getContext('webgl'),to=document.createElement('canvas'),end=performance.now()+12000;
+  to.width=40;to.height=20;const pen=to.getContext('2d',{willReadFrequently:true});let light=0,frames=0;
+  (function look(){
+    pen.drawImage(from,0,0,40,20);const d=pen.getImageData(0,0,40,20).data;let sum=0;
+    for(let i=0;i<d.length;i+=4)sum+=d[i]+d[i+1]+d[i+2];
+    light=Math.max(light,Math.round(sum/2400));frames++;
+    if(light>25||performance.now()>end)done({light,frames,hidden:from.hidden,size:from.width+'x'+from.height,lost:gl&&gl.isContextLost(),error:gl&&gl.getError()});
+    else requestAnimationFrame(look)
+  })()})`, 40000);
 async function reach(start, what, seconds = 180) {
   const until = Date.now() + seconds * 1000;
   let now = null, before;
@@ -95,6 +107,12 @@ adb('logcat', '-c');
 
 await open('the game starts');
 say(await run("[navigator.userAgent,innerWidth,innerHeight,devicePixelRatio,localStorage.getItem('apextide.offline.4').match(/\"gfx\":{[^}]*}/)].join(' | ')"));
+say('world ' + JSON.stringify(await world()));
+if (process.env.STARTS) for (let i = 1; i <= process.env.STARTS; i++) {
+  adb('shell', 'am', 'force-stop', app);
+  await open('start ' + i);
+  say(`world ${i} ` + JSON.stringify(await world()));
+}
 await sleep(5000);
 await shot('home');
 await sleep(10000);
@@ -102,7 +120,9 @@ await shot('home2');
 
 await tap(.087, .89); // PURSUIT
 await reach('A or D', 'a tap starts a race');
-await sleep(20000);
+say('world ' + JSON.stringify(await world()));
+await sleep(12000);
+say('world ' + JSON.stringify(await world()));
 await shot('race');
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
 await reach('pause', 'the back button pauses the race');
