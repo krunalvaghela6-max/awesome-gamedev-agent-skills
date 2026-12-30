@@ -28,7 +28,9 @@ const (
 	wmMove       = 0x0003
 	wmSize       = 0x0005
 	wmActivate   = 0x0006
+	wmKeyDown    = 0x0100
 	wmDpiChanged = 0x02E0
+	keyF11       = 0x7A
 	styleWindow  = 0x00CF0000 // WS_OVERLAPPEDWINDOW
 	styleVisible = 0x10000000
 	swpFrame     = 0x0020
@@ -39,7 +41,6 @@ const (
 const shell = `if(window===top){
  let full=false;
  window.ThunderShell={isFull:()=>full,toggleFull(){full=!full;chrome.webview.postMessage('full')}};
- addEventListener('keydown',e=>{if(e.code==='F11'){e.preventDefault();if(!e.repeat)ThunderShell.toggleFull()}});
 }`
 
 type rect struct{ left, top, right, bottom int32 }
@@ -114,6 +115,15 @@ func toggleFull() {
 	call("SetWindowPos", window, 0, 0, 0, 0, 0, swpFrame|swpNoZOrder|0x0003) // keep place and size
 }
 
+// Keys that WebView2 offers to the window before the page.
+func shortcut(key uint) bool {
+	if key != keyF11 {
+		return false
+	}
+	view.Eval("window.ThunderShell&&ThunderShell.toggleFull()")
+	return true
+}
+
 func procedure(w, id, wparam, lparam uintptr) uintptr {
 	switch id {
 	case wmDestroy:
@@ -134,6 +144,10 @@ func procedure(w, id, wparam, lparam uintptr) uintptr {
 	case wmActivate:
 		if wparam&0xffff != 0 && view.GetController() != nil {
 			view.Focus()
+			return 0
+		}
+	case wmKeyDown:
+		if view.GetController() != nil && shortcut(uint(wparam)) {
 			return 0
 		}
 	case wmDpiChanged:
@@ -227,6 +241,7 @@ func main() {
 			toggleFull()
 		}
 	}
+	view.AcceleratorKeyCallback = shortcut
 	createWindow()
 	if !view.Embed(window) {
 		openInBrowser(page)

@@ -55,22 +55,24 @@ Start-Game
 Shot 'home'
 Check ($colours -gt 1500) "the game draws a picture ($colours colours)"
 $window = Box
+$whole = "0,0,$($screen.Width),$($screen.Height)"
 Click-Sky
 # The game's own fullscreen button, the second one in the row at the top.
 $b = New-Object Box; [void][Native]::GetWindowRect($app.MainWindowHandle, [ref]$b)
 [Native]::Click([int]($b.Left + ($b.Right - $b.Left) * .7), [int]($b.Top + 68)); Start-Sleep 5
-Shot 'button'
-Write-Host "after the button: $(Box)"
-if ((Box) -ne $window) { Keys '{F11}'; Check ((Box) -eq $window) 'F11 leaves the fullscreen of the button' }
-Keys '{F11}'
-Check ((Box) -eq "0,0,$($screen.Width),$($screen.Height)") 'F11 covers the whole screen'
+Check ((Box) -eq $whole) "the game's button covers the whole screen"
 Shot 'fullscreen'
 Keys '{F11}'
-Check ((Box) -eq $window) 'F11 again restores the window'
+Check ((Box) -eq $window) 'F11 restores the window'
+Keys '{F11}'
+Check ((Box) -eq $whole) 'F11 covers the whole screen'
+Keys '{F11}'
+Check ((Box) -eq $window) 'F11 restores the window again'
 
 $second = Start-Process "$dist\ThunderShift.exe" -PassThru
 Check ($second.WaitForExit(10000)) 'a second start does not open a second game'
 
+Click-Sky
 Keys 'q'
 Start-Sleep 12
 Shot 'race'
