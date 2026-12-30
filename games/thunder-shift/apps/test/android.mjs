@@ -105,6 +105,19 @@ adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confi
 adb('install', '-r', dist + 'ThunderShift.apk');
 adb('logcat', '-c');
 
+if (process.env.ROUNDS) for (let i = 1; i <= process.env.ROUNDS; i++) {
+  await open('round ' + i);
+  await sleep(2000);
+  await tap(.087, .89);
+  await reach('A or D', 'race ' + i);
+  await sleep(6000);
+  const code = readFileSync(new URL('look.js', import.meta.url), 'utf8');
+  say(`ROUND ${i} ` + await run(`probe(${JSON.stringify(code)})`, 60000));
+  await sleep(4000);
+  say(`AFTER ${i} ` + JSON.stringify(await world()) + ' ' + await run('trail.slice(-3).join(" | ")+" now "+alive()'));
+  adb('shell', 'am', 'force-stop', app);
+}
+if (process.env.ROUNDS) process.exit(0);
 await open('the game starts');
 say(await run("[navigator.userAgent,innerWidth,innerHeight,devicePixelRatio,localStorage.getItem('apextide.offline.4').match(/\"gfx\":{[^}]*}/)].join(' | ')"));
 say('world ' + JSON.stringify(await world()));

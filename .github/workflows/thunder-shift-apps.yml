@@ -41,8 +41,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sed -i 's#^/\*RUN\*/#window.probe=code=>eval(code);\n/*RUN*/#' games/thunder-shift/index.html
-          grep -c 'window.probe=code' games/thunder-shift/index.html
+          cd games/thunder-shift
+          node -e "const fs=require('fs');fs.writeFileSync('index.html',fs.readFileSync('index.html','utf8').replace(/^\/\*RUN\*\//m,()=>fs.readFileSync('apps/test/trail.js','utf8')+'/*RUN*/'))"
+          grep -c 'window.trail=' index.html
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -68,7 +69,7 @@ jobs:
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
             { tail -40 emulator.log; exit 1; }
       - timeout-minutes: 12
-        run: LOOK=1 PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
+        run: ROUNDS=6 PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
