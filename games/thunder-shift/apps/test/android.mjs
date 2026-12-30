@@ -40,9 +40,10 @@ async function connect() {
     return true;
   } catch { return false; }
 }
-function run(code, wait = 20000) {
+function run(code, wait = 15000) {
   return new Promise(done => {
     const mine = ++id, timer = setTimeout(() => done(null), wait);
+    if (socket.readyState !== WebSocket.OPEN) return;
     socket.addEventListener('message', function hear(e) {
       const m = JSON.parse(e.data);
       if (m.id !== mine) return;
@@ -60,6 +61,8 @@ async function reach(start, what, seconds = 180) {
   let now = null, before;
   while (Date.now() < until) {
     now = await state();
+    // On a very busy emulator the connection can break while the game runs on.
+    if (now === null) { try { socket.close(); } catch {} await connect(); now = await state(); }
     if (now !== before) say(`page: ${now ?? 'busy'}`);
     before = now;
     if (now?.startsWith(start)) return say(`ok: ${what}`);
@@ -92,7 +95,10 @@ adb('logcat', '-c');
 
 await open('the game starts');
 say(await run("[navigator.userAgent,innerWidth,innerHeight,devicePixelRatio,localStorage.getItem('apextide.offline.4').match(/\"gfx\":{[^}]*}/)].join(' | ')"));
+await sleep(5000);
 await shot('home');
+await sleep(10000);
+await shot('home2');
 
 await tap(.087, .89); // PURSUIT
 await reach('A or D', 'a tap starts a race');
