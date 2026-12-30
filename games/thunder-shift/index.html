@@ -3381,7 +3381,7 @@ function renderSizes(){
  r*=scaleRes;
  renderW=max(1,round(W*r));renderH=max(1,round(H*r));
  if(soft)return;
- if(view.width!==renderW)view.width=renderW;if(view.height!==renderH)view.height=renderH;
+ if(view.width!==renderW)view.width=renderW;if(view.height!==renderH)view.height=renderH;watchCanvas();
  if(gl&&!soft){
   sceneRT=targetImage(sceneRT,renderW,renderH,true);
   const sc=[.31,.414,.514][cfg.quality],rw=max(1,round(renderW*sc)),rh=max(1,round(renderH*sc));
@@ -4187,8 +4187,25 @@ function paintWorld(){
   }
   A=oldAspect;cam=keep;inMirror=false;gl.viewport(0,0,renderW,renderH)
  }
- paintRays();prepareMotion();traceLighting();paintBloom();
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);fullScreen(postProg)
+ paintRays();prepareMotion();traceLighting();paintBloom();showPicture()
+}
+// Android's browser sometimes hands over a dead canvas: nothing drawn on it ever shows, and there is no error.
+// Every pixel of a dead one reads as transparent, while a live one is always opaque. A new size brings a new
+// canvas, so the finished picture goes onto that one in the same frame. Reading makes the phone wait for its
+// graphics chip, so look often after a change and then ever more rarely.
+const canvasWatch={looks:0,next:0,gap:0};
+function watchCanvas(){canvasWatch.looks=0;canvasWatch.gap=60}
+function canvasLives(){onePixel[3]=0;gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,onePixel);return onePixel[3]>0||gl.isContextLost()}
+function showPicture(){
+ const c=canvasWatch,now=performance.now();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);fullScreen(postProg);
+ if(c.looks>3&&now<c.next)return;
+ c.looks++;c.gap=min(c.gap*2,16000);c.next=now+c.gap;
+ if(canvasLives())return;
+ for(let i=0;i<3;i++){
+  view.width=renderW+1;view.width=renderW;fullScreen(postProg);
+  if(canvasLives()){watchCanvas();return}
+ }
 }
 // A small depth-buffered renderer keeps the same geometry playable without WebGL.
 let cpuScale=1,cpuSlow=0,cpuFast=0,liteCar=null;
@@ -6012,7 +6029,7 @@ function toggleScreen(){
 let fastFrames=0,last=0,slowFrames=0,lastPaint=0,dirty=true;
 const driveIds=['left','right','gas','brake','drift','boost'];
 function syncScreen(){
- hover='';kbd=-1;dirty=true;
+ hover='';kbd=-1;dirty=true;watchCanvas();
  $('help').textContent=state==='home'?'Thunder Shift. Enter for story. Q to race. P for Pursuit. G for Garage. R for race setup. F for photo mode. Alt and Enter for fullscreen. Tab for more.':state==='race'||state==='count'?'A or D to steer. W to accelerate. S to brake. Space and a direction to drift. Shift for nitro. C or 1 through 5 for camera and P for pause.':state+'. Tab to choose a control and Enter to select.';
 }
 let shotURL='',shotBlob=null,carOrbitReturn=0;
@@ -6265,7 +6282,7 @@ function boot(){
   for(let id of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(id,up);
   pad.addEventListener('contextmenu',e=>e.preventDefault());window.addEventListener('keydown',keyDown);
   window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',unfocus);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus();else watchCanvas()});
   view.addEventListener('webglcontextlost',e=>{e.preventDefault();unfocus();soft=true;view.hidden=true;homeCar=patrolBody=blockBody=heliBody=null;lowCars=[];trafficBody=[];resize();build();dirty=true});
   view.addEventListener('webglcontextrestored',()=>{lowCars=[];homeCar=patrolBody=blockBody=heliBody=null;trafficBody=[];cached.clear();initRenderer();build();dirty=true});
   for(let name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,fitScreen);

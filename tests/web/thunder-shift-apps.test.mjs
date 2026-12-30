@@ -66,3 +66,41 @@ test('the title is drawn once per screen size, not in every frame', async t => {
   await page.waitForFunction(() => window.drawn === 2);
   assert.deepEqual(errors, []);
 });
+
+// Android's browser sometimes hands over a canvas on which nothing drawn ever shows, without an error.
+// Every pixel of it reads as fully transparent. Changing the size brings a new one.
+const deadCanvas = revives => `(()=>{window.canvasLog={dead:true,sizes:0,looks:0};
+  const size=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width'),read=gl.readPixels.bind(gl);
+  Object.defineProperty(view,'width',{configurable:true,get(){return size.get.call(view)},set(v){canvasLog.sizes++;if(${revives})canvasLog.dead=false;size.set.call(view,v)}});
+  gl.readPixels=(...a)=>{canvasLog.looks++;read(...a);if(canvasLog.dead&&!gl.getParameter(gl.FRAMEBUFFER_BINDING))a[6].fill(0)};
+  tick=()=>{};return 0})()`;
+
+test('a dead canvas is replaced before anyone sees it', async t => {
+  const { run, errors } = await garage(t);
+  await run(deadCanvas(true));
+  await run('(watchCanvas(),paintWorld(),0)');
+  assert.equal(await run('canvasLog.dead'), false);
+  assert.ok(await run('view.width===renderW&&view.height===renderH'));
+  // The picture is on the new canvas in the same frame.
+  assert.ok(await run('(()=>{watchCanvas();paintWorld();const d=new Uint8Array(4);gl.readPixels(renderW>>1,renderH>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,d);return d[0]+d[1]+d[2]>0})()'));
+  assert.deepEqual(errors, []);
+});
+
+test('a live canvas is left alone and seldom looked at', async t => {
+  const { run } = await garage(t);
+  await run(deadCanvas(true));
+  await run('(Object.assign(canvasLog,{dead:false,sizes:0,looks:0}),watchCanvas(),0)');
+  // Twenty seconds at 60 frames a second.
+  await run('(()=>{let now=1000;const clock=performance.now;performance.now=()=>now;for(let i=0;i<1200;i++){now+=16.7;showPicture()}performance.now=clock})()');
+  assert.equal(await run('canvasLog.sizes'), 0);
+  const looks = await run('canvasLog.looks');
+  assert.ok(looks >= 8 && looks <= 14, 'looked ' + looks + ' times');
+});
+
+test('a browser that never shows an opaque pixel does not keep resizing', async t => {
+  const { run } = await garage(t);
+  await run(deadCanvas(false));
+  await run('(()=>{watchCanvas();let now=1000;const clock=performance.now;performance.now=()=>now;for(let i=0;i<1200;i++){now+=16.7;showPicture()}performance.now=clock})()');
+  const sizes = await run('canvasLog.sizes');
+  assert.ok(sizes > 0 && sizes <= 120, 'resized ' + sizes + ' times');
+});
