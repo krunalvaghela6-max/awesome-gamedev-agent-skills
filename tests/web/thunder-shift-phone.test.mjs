@@ -109,3 +109,11 @@ test('story scenes adapt too, and the lowest level rests the costly light', asyn
   assert.deepEqual(await run('[lean(),lightEnabled()]'), [false, true]);
   assert.deepEqual(errors, []);
 });
+
+test('a dry road at noon saves the mirror pass, a wet one keeps it', async t => {
+  const { run } = await garage(t);
+  await run(still);
+  const passes = await run(`[0,1,2].map(sky=>{cfg.autoGfx=false;cfg.sky=sky;cfg.quality=1;renderSizes();cfg.mode=0;launch();state='race';countTime=0;let n=0;const real=mesh;
+    mesh=function(...a){if(reflecting)n++;return real.apply(this,a)};time+=1;camera(.03);paintWorld();mesh=real;return n>0})`);
+  assert.deepEqual(passes, [true, false, true]);
+});

@@ -8,8 +8,8 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 what=${1:-both}
-version=1.0.1
-code=2
+version=1.0.2
+code=3
 out=$here/dist
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

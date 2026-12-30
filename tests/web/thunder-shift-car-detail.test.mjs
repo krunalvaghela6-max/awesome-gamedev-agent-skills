@@ -41,3 +41,17 @@ test('orange paint stays orange in full sun', async t => {
     const d=x.getImageData(0,0,c.width,c.height).data;let w=0;for(let i=0;i<d.length;i+=4)if(Math.min(d[i],d[i+1],d[i+2])>222)w++;return w/(d.length/4)})()`);
   assert.ok(white < 0.02, `${(white * 100).toFixed(1)}% of the picture is burnt out to white`);
 });
+
+test('lamps, vents and pipes sit on the body, in the full and the light copy', async t => {
+  const { run } = await garage(t);
+  await run(still);
+  const all = await run(`cars.map((c,id)=>{const o={name:c.name};for(const lite of [false,true]){quickModel=lite;const b=makeCar(id,cfg.spec[id],true);quickModel=false;
+    let end=0,edge=0,out=0,low=0,tail=0;for(let i=0;i<b.length;i+=10)if(b[i+9]===1){end=Math.min(end,b[i+2]);edge=Math.max(edge,Math.abs(b[i]))}
+    for(let i=0;i<b.length;i+=10){const x=Math.abs(b[i]),y=b[i+1],z=b[i+2],m=b[i+9];if(m>=19)continue;
+     if(z<end-.17||z<-1.9&&y<.8&&x>edge+.02)out++;if(z<end+.03&&y<.12)low++;if(m===12&&z<-1.7)tail++}
+    o[lite?'lite':'full']=[out,low];o.tail=tail}return o})`);
+  for (const c of all) {
+    assert.deepEqual([c.full, c.lite], [[0, 0], [0, 0]], c.name + ': a part sticks out behind, beside or below the tail');
+    assert.ok(c.tail > 0, c.name + ': no tail lamps');
+  }
+});

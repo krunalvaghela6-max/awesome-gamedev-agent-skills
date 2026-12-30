@@ -109,6 +109,15 @@ Tests: `tests/web/thunder-shift-car-detail.test.mjs`.
 - **Edge smoothing** now runs at every level, where it matters most at low resolution.
 - **Limit.** Real phones and graphics chips have not been tested, only software rendering and simulated frame times.
 
+## Truer cars and maps
+
+- **Road.** Asphalt has chips of real size. Noon dries it completely, golden hour leaves water only in the hollows, night rain is unchanged. A dry road mirrors nothing, so noon skips the second drawing of the world.
+- **Distance.** Haze is thinner and takes the colour of the sky behind it. The bay has two ranges of green hills instead of flat blue shapes.
+- **Canyon.** Cliffs are smooth, eroded tables, walls and domes with ledges, stains and fallen blocks. The rock photo is no longer bent, which had made it look like wood. Shadows step off the surface by one shadow pixel, which removes the woven pattern on sunlit walls.
+- **Streets.** Leaf trees with round crowns, fuller palms in olive green, buildings in stone, brick and concrete colours with a street level and balconies. Neon strips do not glow in daylight.
+- **Car bodies.** Nose and tail turn the corner and meet the sides without a step. Lamps, vents and grilles are laid on that surface (`lay`). The rear bumper rises toward the wheels, so the tyres show. Splitter, exhausts and light lines have believable sizes, the plate is white, and tail lamps light the road only in the dark.
+- **Cost.** Triangles per frame against the version before: 9 to 14% fewer at noon, about the same otherwise, 7% more in the canyon at dusk and night. At the lowest level a frame took 3% (Sunset Bay, dusk) to 6% (Neon Port, night) longer in software rendering, so its resolution went from .56 to .54.
+
 ## Android and Windows apps
 
 - **One game, two thin apps** in `games/thunder-shift/apps`: an APK around Android's WebView and an EXE around Edge WebView2. Both carry the page inside and need no internet. Its README covers building, signing and testing.
