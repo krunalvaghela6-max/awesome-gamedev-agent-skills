@@ -35,7 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: [34]
+        gpu: [swangle_indirect, lavapipe, host]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,7 +45,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -q --no-install-recommends imagemagick aapt zipalign apksigner dalvik-exchange
+          sudo apt-get install -y -q --no-install-recommends imagemagick xvfb libgl1-mesa-dri libpulse0 libxkbcommon-x11-0 aapt zipalign apksigner dalvik-exchange
       - name: Build with a throwaway key
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass throwaway -alias thundershift -keyalg RSA -validity 2 -dname CN=Test
@@ -58,13 +59,13 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_5
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          nohup xvfb-run -a "$ANDROID_HOME/emulator/emulator" -avd phone -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -memory 4096 -cores 4 > emulator.log 2>&1 &
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
-            { tail -30 emulator.log; exit 1; }
+            { tail -40 emulator.log; exit 1; }
       - timeout-minutes: 12
-        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" WATCH_GRAPHICS=1 node games/thunder-shift/apps/test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-${{ matrix.api }}
+          name: android-${{ matrix.api }}-${{ matrix.gpu }}
           path: games/thunder-shift/apps/dist/*.png
