@@ -8,8 +8,12 @@
   "start": {"x": -1100, "z": -350},
   "route": ["bash_garage", "old_market", "neon_east"],
   "objective": "Pass 12 gates in 3:00",
-  "distance": 3600,
+  "distance": 3850,
   "limit": 180,
+  "ready": true,
+  "course": {"road": "garage", "at": 488, "dir": -1, "length": 3900, "via": [{"road": "loop", "at": 600}, {"road": "loop", "at": 1200}, {"road": "bay", "at": 200}, {"road": "neon", "at": 900}, {"road": "neon", "at": 1800}], "marks": {"inside_arch": {"road": "bay", "at": 339}}},
+  "grid": {"player": 0, "cols": 1, "first": 0},
+  "gates": [{"road": "garage", "at": 300}, {"road": "loop", "at": 170}, {"road": "loop", "at": 420}, {"road": "loop", "at": 640}, {"road": "loop", "at": 900}, {"road": "loop", "at": 1060}, {"road": "loop", "at": 1200}, {"road": "bay", "at": 150}, {"road": "bay", "at": 322}, {"road": "neon", "at": 560}, {"road": "neon", "at": 1120}, {"road": "neon", "at": 1700}],
   "win": {"gates": 12, "seconds": 180},
   "voice": [
     {"id": "m03_01", "on": "start"},

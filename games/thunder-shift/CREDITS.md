@@ -93,6 +93,10 @@ Sounds of the places (bridge hum, waves, wind on the pass, ship horn, train, dog
 
 The words are from `THUNDER_SHIFT.md`. The voices are computer voices from the model's own list; none copies a real person. The model is not part of the game. `scripts/make-voices.mjs` makes missing files again. Clicks, hiss, echo and the siren are worked out in code (`tale`).
 
+## Prologue and chapter 1 (Phase 5)
+
+Nothing was taken from elsewhere. The music (`song`), all other cars and the police (`crew`, `law`), the lorry, the food box, the picture of the phone with the two hands (`still`), the crash, the splash and the siren are worked out in code. The tune of the prologue and all rhythms were written for this game.
+
 ## The rest of the game
 
 | What | Source | Licence |

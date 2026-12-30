@@ -9,6 +9,11 @@
   "route": "free",
   "objective": "Lose the police",
   "police": 2,
+  "teach": [
+    {"on": "event", "name": "m05_03", "until": "lights", "keys": "L: lights off, harder to see", "touch": "Lights off makes you harder to see"}
+  ],
+  "ready": true,
+  "from": {"road": "loop", "at": 1945, "dir": 1},
   "win": {"survive": 180, "hidden": 10},
   "voice": [
     {"id": "m05_01", "on": "clock", "at": "03:40"},

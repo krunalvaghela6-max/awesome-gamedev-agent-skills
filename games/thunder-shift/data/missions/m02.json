@@ -10,7 +10,10 @@
   "objective": "Finish in the top three",
   "distance": 4200,
   "laps": 2,
-  "rivals": ["racer_1", "racer_2", "racer_3", "racer_4", "racer_5"],
+  "rivals": ["racer_5", "racer_3", "racer_1", "racer_2", "racer_4"],
+  "ready": true,
+  "course": {"road": "loop", "at": 0, "dir": 1, "length": 4200, "lap": 2100, "marks": {"corner:3": {"road": "loop", "at": 1050}}},
+  "grid": {"player": 5, "cols": 2, "first": 7, "row": 9.5, "stagger": 4.5, "wide": 1.55},
   "win": {"position": 3},
   "voice": [
     {"id": "m02_01", "on": "grid"},

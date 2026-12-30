@@ -8,8 +8,24 @@
   "start": {"x": -1550, "z": 950},
   "route": ["harbour_gate", "lighthouse", "harbour_gate"],
   "objective": "Beat both twins",
-  "distance": 3400,
+  "distance": 3300,
   "rivals": ["tick", "tock"],
+  "scenes": {
+    "silver_coupe": {
+      "vehicle": "silver_coupe",
+      "eyes": 2.0,
+      "car": {"place": "bash_garage", "forward": 16.2, "back": true, "turn": 14, "lights": false},
+      "shots": [
+        {"place": "bash_garage", "from": [2.9, 1.05, 9.3], "to": [1.9, 0.92, 9.9], "look": [0, 0.78, 16], "lens": 1.55, "lines": [{"id": "m06_08", "at": 0.8}]},
+        {"place": "bash_garage", "from": [-2.5, 0.62, 9.3], "to": [-3.3, 0.95, 11.5], "look": [0.2, 0.62, 14.5], "lookTo": [0.3, 0.75, 16], "lens": 1.5, "seconds": 4.6, "lights": true, "lines": []}
+      ]
+    }
+  },
+  "ready": true,
+  "course": {"road": "breakwater", "at": 70, "dir": 1, "length": 3290, "via": [{"road": "breakwater", "at": 900}, {"road": "breakwater", "at": 1600}, {"road": "breakwater", "at": 900}, {"road": "breakwater", "at": 80}]},
+  "grid": {"player": 2, "cols": 3, "first": 5, "stagger": 0, "wide": 2.5, "back": 8},
+  "cranes": [300, 620, 930, 1240],
+  "tactic": "twins",
   "win": {"position": 1},
   "voice": [
     {"id": "m06_01", "on": "grid"},
@@ -21,5 +37,5 @@
     {"id": "m06_07", "on": "after", "line": "m06_06"},
     {"id": "m06_08", "on": "scene", "scene": "silver_coupe"}
   ],
-  "after": {"car": "silver_coupe", "unlocks": ["m07"]}
+  "after": {"scenes": ["silver_coupe"], "car": "silver_coupe", "unlocks": ["m07"]}
 }

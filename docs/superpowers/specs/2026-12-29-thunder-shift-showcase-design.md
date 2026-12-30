@@ -218,3 +218,30 @@ Phase 4 of `games/thunder-shift/THUNDER_SHIFT.md`: mission files, voices, subtit
 - **Saving** (`cfg.tale`). Missions done, hour, car and place, after a mission, on leaving and every time the game saves. A damaged save starts the story again instead of failing. "Story from the start" asks twice.
 - **Cost.** The page grew from 10.8 to 14.8 MB. In software rendering a frame takes as long as in Phase 3; opening the city takes about half a second more.
 - **Stand-ins.** The voices are clear but do not act much; a better recording with the same name replaces one. People have no moving faces or hands. Bash and Pip stand still. All four cars and all sounds other than voices are stand-ins as before.
+
+## The prologue and chapter 1
+
+Phase 5 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 0 to 6, rivals, police, the first cutscenes. Finished when somebody who has not read the plan can finish it alone. Checked by a driver that never touches a key: with easy driving it finishes every mission from the prologue to the silver coupe, races after three tries at most. Old modes are unchanged.
+
+- **Races** (`race`). A mission with `course` is driven along one laid line; `grid`, `gates`, `laps`, `rivals` and `marks` come from its file. Grid with a slow camera, three, two, one, places and laps at the top left, two soft lamps at the finish. No arrows on the road.
+
+| Mission | Built | Player who only steers | With boost |
+|---|---|---|---|
+| 0 The Bridge | 3.3 km from Neon Mile, truck at the first tower | the accident comes after about 41 s | the same |
+| 1 The First Drive | as in Phase 4 | arrives | arrives |
+| 2 First Thunder | two laps, five others, 4.2 km | 5th of 6, third on the next try | 1st to 3rd |
+| 3 Learn the Rain | twelve gates in 3.9 km, 3:00 | 2:00 | 1:57 |
+| 4 Biscuit, No. 8 | two laps the other way round | loses by 10 m twice, then wins | wins by 50 to 90 m |
+| 5 Shift Over | 180 s, then 10 s out of sight | free after 5:00 to 6:30, because the police slowly fall back | free after 3:25, hiding with lights off |
+| 6 Tick and Tock, No. 7 | 3.3 km to the lighthouse and back | wins | six of eight ways of using it win at once, the others lose by 2 m and win on the third try |
+
+- **Other cars** (`crew`). The physics of the player (`carStep`), one mind for all: look ahead on the racing line, brake for the bend, keep a hand's width from the next car. Biscuit cuts inside; the twins hold the player back and change places at the four cranes; Zero never makes a mistake. Under pressure for four seconds the others brake late and run wide. Catch-up help is 6 % at most. After a lost race the others are 1.5 % slower at the next try, 6 % at most, and catch up less; the panel says to use the boost if it was hardly used.
+- **Police** (`law`). They see 120 m, less with lights off, never through houses. Heat rises after 30, 75, 130 and 190 seconds: two cars that box in, roadblocks with a gap, spikes and interceptors, Inspector D'Souza. Out of sight, a search of ten seconds. Four seconds at a standstill beside them is an arrest; outside a mission the drive goes on a few streets away. Patrols come after mission 5, not between 3:00 and 3:40. Money is part of Phase 10, so an arrest costs none yet. When a car stands where the camera would be, the camera rises over it.
+- **The accident** (`fall`). At 1294 m of the Sea Link the page takes the wheel: the lorry without lights, the swerve past it, the wall, slow motion from the water, black at the impact, rain alone, the title, two years later. The truck never touches the car, and nothing in the picture says who did. The broken wall exists only in this mission (`era`).
+- **Scenes.** `message` is a drawing made on a second small canvas (`still`): bench, hands, cracked phone. `m04_key`: two bonnets and a steaming food box in front of Biscuit's Kitchen. `silver_coupe`: eyes open, and Pip's car stands before the garage. All can be skipped; the mission is saved before.
+- **Music** (`song`). Drums and notes worked out in code and placed on sixteen steps to the bar by a clock that looks 0.3 s ahead. Races 140 beats a minute and three layers, 146 on the last lap. The prologue has its own tune, for mission 25 to bring back. A chase is hand drums from 150 to 174 beats a minute with the heat; out of sight only a pulse is left. Nothing plays on black. Free driving stays almost silent.
+- **Repaired on the way.** Scene cameras stood still in the running game since Phase 4; a test now watches the page's own loop. A line that answers another is heard before a scene begins. The street lamps' light in the water was a white patch when seen from the surface.
+- **Cost.** The page grew by 0.1 MB. Free driving takes as long per frame as in Phase 4; five cars right ahead add about 3 %. A step of the whole race takes 0.1 to 0.2 ms.
+- **Changed numbers.** m00: 3.3 km, and Monsoon rolls at 112 km/h from the first second. m03: 3.9 km. m04 to m06: rival speeds as in `world.json`. Police: speeding is noticed above 105 km/h in the streets, 165 on wide roads.
+- **Not there yet.** The light night traffic of the plan (20 to 40 ordinary cars near the player, four models). The streets hold rivals and police only.
+- **Stand-ins.** All cars of rivals and police, the lorry, the hands and the bench in the message, the people at the garage and in the kitchen, all sounds, the computer voices.
