@@ -36,14 +36,13 @@ jobs:
       fail-fast: false
       matrix:
         api: [34]
-        page: [new, old]
-        try: [1, 2, 3]
+        page: [new]
+        try: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - if: matrix.page == 'old'
-        run: git show 9123950b8dbe76cb521cd330c968f8826317e979:games/thunder-shift/index.html > games/thunder-shift/index.html
+      - run: |
+          sed -i 's#^/\*RUN\*/#window.probe=code=>eval(code);\n/*RUN*/#' games/thunder-shift/index.html
+          grep -c 'window.probe=code' games/thunder-shift/index.html
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -69,7 +68,7 @@ jobs:
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
             { tail -40 emulator.log; exit 1; }
       - timeout-minutes: 12
-        run: STARTS=6 PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
+        run: LOOK=1 PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

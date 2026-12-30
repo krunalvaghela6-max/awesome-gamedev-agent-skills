@@ -2,7 +2,7 @@
 // Needs a test build (THUNDER_DEBUG=1 ../build.sh android), adb and Node 22.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, renameSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -123,6 +123,7 @@ await reach('A or D', 'a tap starts a race');
 say('world ' + JSON.stringify(await world()));
 await sleep(12000);
 say('world ' + JSON.stringify(await world()));
+if (process.env.LOOK) say(await run(`probe(${JSON.stringify(readFileSync(new URL('look.js', import.meta.url), 'utf8'))})`, 60000));
 await shot('race');
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
 await reach('pause', 'the back button pauses the race');
