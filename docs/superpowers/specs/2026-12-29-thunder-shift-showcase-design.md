@@ -103,3 +103,10 @@ Tests: `tests/web/thunder-shift-car-detail.test.mjs`.
 - **Auto for everyone.** Older saves are switched to Auto once. Setup shows the current level and can still fix one.
 - **Edge smoothing** now runs at every level, where it matters most at low resolution.
 - **Limit.** Real phones and graphics chips have not been tested, only software rendering and simulated frame times.
+
+## Android and Windows apps
+
+- **One game, two thin apps** in `games/thunder-shift/apps`: an APK around Android's WebView and an EXE around Edge WebView2. Both carry the page inside and need no internet. Its README covers building, signing and testing.
+- **Old browsers.** The page avoids syntax newer than Chrome 83, so a phone from 2020 with an old WebView starts it.
+- **Title as a picture.** The logo with its soft shadow is drawn once per screen size and copied after that. The Android 14 emulator's browser lost the word THUNDER when it was drawn in every frame.
+- **Limit.** Checked on Windows Server 2025 and on Android 11 and 14 emulators, all without a graphics chip. Speed on real phones and computers is not measured.

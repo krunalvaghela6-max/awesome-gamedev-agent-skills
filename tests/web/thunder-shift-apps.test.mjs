@@ -51,3 +51,18 @@ test('the page avoids what the browser of a 2020 phone cannot read', () => {
   for (const late of [/\?\?=/, /\|\|=/, /&&=/, /\.at\(/, /\.replaceAll\(/, /structuredClone/, /Object\.hasOwn/, /[;{]inset:/])
     assert.doesNotMatch(source, late);
 });
+
+test('the title is drawn once per screen size, not in every frame', async t => {
+  const { page, run, errors } = await garage(t);
+  await run("(menu('home'),window.drawn=0,drawTitle=(real=>(...a)=>{window.drawn++;real(...a)})(drawTitle),titleKey='',dirty=true,0)");
+  await page.waitForFunction(() => window.drawn > 0);
+  await run('(()=>{for(let i=0;i<5;i++)drawHUD()})()');
+  assert.equal(await run('window.drawn'), 1);
+  // Both words are there: white THUNDER above, turquoise SHIFT below.
+  const words = await run(`(()=>{const d=titleArt.getContext('2d').getImageData(0,0,titleArt.width,titleArt.height).data;let white=0,blue=0;
+    for(let i=0;i<d.length;i+=4)if(d[i+3]>250){if(d[i]>200&&d[i+2]>200)white++;else if(d[i]<120&&d[i+1]>200)blue++}return [white,blue]})()`);
+  assert.ok(words[0] > 300 && words[1] > 300, words.join());
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.waitForFunction(() => window.drawn === 2);
+  assert.deepEqual(errors, []);
+});

@@ -54,7 +54,8 @@ async function loadTextures(){
  }
 }
 
-const $=id=>document.getElementById(id),view=$('world'),pad=$('pad'),g=pad.getContext('2d');
+const $=id=>document.getElementById(id),view=$('world'),pad=$('pad');
+let g=pad.getContext('2d');
 const {PI,sin,cos,atan2,abs,min,max,sqrt,hypot,round,floor,pow,sign,exp}=Math,T=PI*2;
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,approach=(a,b,t)=>mix(a,b,1-exp(-t)),mod=(a,b)=>(a%b+b)%b,delta=(a,b)=>atan2(sin(b-a),cos(b-a)),rgen=s=>()=>((s=Math.imul(1664525,s)+1013904223|0)>>>0)/4294967296;
 const TWO=n=>String(n).padStart(2,'0'),fmt=t=>t>=0&&t<9999?floor(t/60)+':'+TWO(floor(t%60))+'.'+TWO(floor(t*100%100)):'–:––.––';
@@ -5361,7 +5362,20 @@ function brandText(word,x,y,w,h,blue){
  }
  g.restore()
 }
+// The title is drawn once per screen size, without the graphics chip, and then copied like a photo.
+// Its soft shadow is dear in every frame, and the Android 14 emulator's browser (113) lost half of it.
+let titleArt=null,titleKey='';
 function thunderTitle(smallV,margin,top,r){
+ const px=g.getTransform().a,high=round(H*.62),key=[px,pad.width,pad.height,smallV,margin,top,r].join();
+ if(key!==titleKey){
+  titleArt=titleArt||document.createElement('canvas');titleArt.width=pad.width;titleArt.height=round(high*px);
+  const screen=g;g=titleArt.getContext('2d',{willReadFrequently:true});
+  try{g.setTransform(px,0,0,px,0,0);drawTitle(smallV,margin,top,r)}finally{g=screen}
+  titleKey=key
+ }
+ g.drawImage(titleArt,0,0,titleArt.width/px,titleArt.height/px)
+}
+function drawTitle(smallV,margin,top,r){
  const tall=smallV&&H/W>1.294;
  g.save();g.shadowColor='#0514219c';g.shadowBlur=8;g.shadowOffsetY=4;
  if(smallV&&!tall){
