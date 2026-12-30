@@ -70,3 +70,14 @@ Tests: `tests/web/thunder-shift-road-car.test.mjs`.
 - **Story captions.** Radio messages are a narrow caption in the left margin under the race figures, clear of the road and the buttons.
 
 Tests: `tests/web/thunder-shift-driving.test.mjs`.
+
+## Smooth on phones, more real places
+
+- **Light copy.** Shadows, road reflections, bounce light and motion vectors draw `homeCar.lite` (about 9k triangles) instead of the full car (about 125k).
+- **Skip the unseen.** Every pass tests a bounding sphere per road section against its own view or shadow volume (`inSight`). A test compares pictures with and without it.
+- **Auto graphics.** `cfg.autoGfx` is the default. `pacing` averages real frame times during a race and moves through `gfxSteps` (detail level plus resolution). It aims for at least 47 frames per second, remembers the step, and gives detail back when the screen itself runs at 30 Hz. Phones start at Balanced. Setup still offers Mobile, Balanced and Full HD.
+- **Facades.** Windows follow the wall direction, in three styles chosen from the building colour, with sills, blinds, tilted panes and lit rooms. Detail fades to its average before it can shimmer.
+- **Ground and rock.** Slabs on pavements, worn road paint, dry asphalt by day, damp patches at dusk, sediment bands and relit relief on cliffs, plants in the canyon.
+- **Paint.** Lower panels receive less sky light and the clear coat reflects a little more.
+
+Tests: `tests/web/thunder-shift-phone.test.mjs`.
