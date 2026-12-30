@@ -35,8 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34]
-        gpu: [swangle_indirect, lavapipe, host]
+        api: [30, 34]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,6 +49,7 @@ jobs:
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass throwaway -alias thundershift -keyalg RSA -validity 2 -dname CN=Test
           THUNDER_KEYSTORE="$RUNNER_TEMP/test.keystore" THUNDER_KEYPASS=throwaway THUNDER_DEBUG=1 games/thunder-shift/apps/build.sh android
+      # Of the emulator's software drivers, only lavapipe is fast enough for the game's shaders.
       - name: Start an emulator
         run: |
           sudo chmod 666 /dev/kvm
@@ -59,13 +59,13 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_5
-          nohup xvfb-run -a "$ANDROID_HOME/emulator/emulator" -avd phone -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -memory 4096 -cores 4 > emulator.log 2>&1 &
+          nohup xvfb-run -a "$ANDROID_HOME/emulator/emulator" -avd phone -no-audio -no-boot-anim -no-snapshot -gpu lavapipe -memory 4096 -cores 4 > emulator.log 2>&1 &
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
             { tail -40 emulator.log; exit 1; }
       - timeout-minutes: 12
-        run: PATH="$ANDROID_HOME/platform-tools:$PATH" WATCH_GRAPHICS=1 node games/thunder-shift/apps/test/android.mjs
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-${{ matrix.api }}-${{ matrix.gpu }}
+          name: android-${{ matrix.api }}
           path: games/thunder-shift/apps/dist/*.png

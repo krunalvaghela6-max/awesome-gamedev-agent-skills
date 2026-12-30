@@ -67,23 +67,12 @@ async function reach(start, what, seconds = 180) {
     await sleep(2000);
   }
   await shot('failed');
-  console.log(quiet(() => adb('logcat', '-d')).split('\n').filter(l => /chromium|SLOW|OpenGL|GLES|EGL|ANR in|FATAL/.test(l)).slice(-60).join('\n'));
+  console.log(quiet(() => adb('logcat', '-d')).split('\n').filter(l => /chromium|OpenGL|GLES|EGL|ANR in|FATAL/.test(l)).slice(-60).join('\n'));
   throw new Error(`FAILED: ${what}; the page says: ${now}`);
 }
-// Prints every graphics call that keeps the page waiting for more than half a second.
-const watchGraphics = `for(const k of Object.getOwnPropertyNames(WebGLRenderingContext.prototype)){
-  const d=Object.getOwnPropertyDescriptor(WebGLRenderingContext.prototype,k);if(typeof d.value!=='function')continue;
-  WebGLRenderingContext.prototype[k]=function(...a){const t=performance.now(),r=d.value.apply(this,a),ms=performance.now()-t;
-    if(ms>500)console.log('SLOW '+k+' '+Math.round(ms)+' ms at '+Math.round(performance.now()/1000)+' s');return r}}`;
 async function open(what) {
   adb('shell', 'am', 'start', '-n', `${app}/.MainActivity`);
   for (let i = 0; !await connect(); i++) { assert.ok(i < 40, 'the app shows no page'); await sleep(1500); }
-  if (process.env.WATCH_GRAPHICS) {
-    socket.send(JSON.stringify({ id: ++id, method: 'Page.enable' }));
-    socket.send(JSON.stringify({ id: ++id, method: 'Page.addScriptToEvaluateOnNewDocument', params: { source: watchGraphics } }));
-    socket.send(JSON.stringify({ id: ++id, method: 'Page.reload' }));
-    await sleep(3000);
-  }
   await reach('Thunder Shift', what);
 }
 // A tap on a place of the page, given in parts of its width and height.
@@ -107,7 +96,7 @@ await shot('home');
 
 await tap(.087, .89); // PURSUIT
 await reach('A or D', 'a tap starts a race');
-await sleep(8000);
+await sleep(20000);
 await shot('race');
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
 await reach('pause', 'the back button pauses the race');
