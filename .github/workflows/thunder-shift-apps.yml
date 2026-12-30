@@ -65,7 +65,8 @@ jobs:
           booted
           # A frame takes seconds here. Android's own setting for slow machines keeps it from
           # calling the game "not responding" after five.
-          "$adb" root
+          # Just after the start the connection sometimes closes once.
+          for i in 1 2 3 4 5; do "$adb" root && break; [ "$i" -lt 5 ]; sleep 3; done
           "$adb" wait-for-device shell 'setprop ro.hw_timeout_multiplier 10; stop; setprop sys.boot_completed 0; start'
           booted
           "$adb" shell getprop ro.hw_timeout_multiplier
