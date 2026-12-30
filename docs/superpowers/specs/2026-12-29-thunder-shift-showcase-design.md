@@ -81,3 +81,16 @@ Tests: `tests/web/thunder-shift-driving.test.mjs`.
 - **Paint.** Lower panels receive less sky light and the clear coat reflects a little more.
 
 Tests: `tests/web/thunder-shift-phone.test.mjs`.
+
+## Cars closer to real ones
+
+Each technique of the reference film, checked against the car on the road:
+
+- **Paint.** Flakes face up, so the colour is bright head on and darker at an angle, and tinted lacquer deepens with path length. Pearl is weaker, because it turned yellow paint green. Reflections are limited so that sunlit panels keep their colour instead of turning white.
+- **Carbon** is satin, so splitters and sills no longer shine white.
+- **Headlamps** have a curved clear cover (material 2.25), drawn in the glass pass. **Tail lamps** have a prism plate behind the red lens that shifts with the eye.
+- **Bodywork.** Shoulder line and lower door crease pressed into the sides, louvres set into the panels, continuous pillars and trim, flush door handles. Loose rods, dive planes and thin lines on the doors are gone. Mid-engined cars have a gloss black roof.
+- **Cabin.** A black floor reaches the glass, seats and wheel follow each car's roof, and a driver with a helmet sits on the right.
+- **Cost.** Triangles per frame are unchanged at every graphics level, because shadows, mirrors and reflections still use the light copy.
+
+Tests: `tests/web/thunder-shift-car-detail.test.mjs`.

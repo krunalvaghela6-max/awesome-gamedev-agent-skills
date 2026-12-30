@@ -229,7 +229,7 @@ const bodies={
   panels:[[-1,.83,.86],[-.95,.895,.96],[-.80,.91,1.0],[-.58,.93,1.045],[-.32,.875,.945],[-.05,.85,.915],[.28,.865,.945],[.60,.89,1.045],[.80,.82,.99],[.95,.70,.92],[1,.63,.80]],
   grille:[[[0,.23],[.52,.25],[.60,.46],[0,.47]]],duct:[[[.66,.22],[.85,.25],[.87,.36],[.70,.35]]],
   lamp:[[.52,.50],[.84,.535],[.85,.665],[.62,.61]],eyes:[[-.15,-.1],[.42,.2]],drl:[[[-.9,-.55],[-.3,-.75],[.5,-.7],[.92,-.2],[.9,.6]]],
-  tail:[[.44,.66],[.88,.655],[.90,.80],[.50,.805]],bars:[[[-.8,-.6],[-.55,.6]],[[-.2,-.6],[.0,.6]],[[.4,-.6],[.55,.6]]],pipes:[[.60,.25],[.77,.25]],hood:[.10,.36],vents:3,round:.75},
+  tail:[[.44,.66],[.88,.655],[.90,.80],[.50,.805]],bars:[[[-.8,-.6],[-.55,.6]],[[-.2,-.6],[.0,.6]],[[.4,-.6],[.55,.6]]],pipes:[[.60,.25],[.77,.25]],hood:[.045,.42],vents:3,round:.75},
  9:{Z:2.36,X:1.075,top:1.17,R:.408,base:.80,shift:.10,cabin:[.40,1.66],roofIn:.60,mid:1,wheel:[7,.0,.056,.32],flare:.040,scoop:0,
   panels:[[-1,.80,.84],[-.95,.86,.95],[-.80,.885,1.0],[-.60,.885,1.035],[-.36,.82,.93],[0,.75,.905],[.34,.745,.94],[.60,.80,1.03],[.80,.72,.99],[.95,.585,.92],[1,.52,.80]],
   grille:[],duct:[[[.60,.185],[.87,.20],[.90,.36],[.72,.33]],[[0,.17],[.50,.175],[.44,.225],[0,.225]]],
@@ -310,9 +310,20 @@ function makeCar(id,opt,hi){
  const width=z=>X*profile(z,2),bonnet=z=>profile(z,1)+(D?0:tour?.083:classic?.135:gt?.068:hyper?-.042:0);
  const R=D?D.R:muscle?.404:tour?.378:classic?.373:.393,axle=1.43;
  const details=hi&&!soft;
+ // One continuous rod along a curve. Neighbouring rings share points, so no joint shows.
  function spline(n,fn,radius,col,m=4,seg=5){
-  let a=fn(0);
-  for(let i=1;i<=n;i++){let b=fn(i/n);tube(a,b,radius,col,m,seg,radius,false);a=b}
+  const at=typeof radius==='function'?radius:()=>radius,pts=[],sum=[0,0,0];
+  for(let i=0;i<=n;i++){pts.push(fn(i/n));if(i)for(let k=0;k<3;k++)sum[k]+=abs(pts[i][k]-pts[i-1][k])}
+  const axis=sum.indexOf(min(...sum)),frames=pts.map((p,i)=>{
+   const a=pts[max(0,i-1)],b=pts[min(n,i+1)],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e=[0,0,0];e[axis]=1;
+   let s=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]],l=hypot(...s)||1;s=s.map(v=>v/l);
+   let w=[d[1]*s[2]-d[2]*s[1],d[2]*s[0]-d[0]*s[2],d[0]*s[1]-d[1]*s[0]];l=hypot(...w)||1;return [s,w.map(v=>v/l)]
+  });
+  if(quickModel&&at(.5)<.012&&m!==12&&m!==13)return;
+  if(quickModel)seg=min(seg,4);
+  const c=rgb(col),rings=pts.map((p,i)=>{const [s,w]=frames[i],R=at(i/n),out=[];for(let j=0;j<=seg;j++){
+   const a=cos(T*j/seg),b=sin(T*j/seg),d=[0,1,2].map(k=>s[k]*a+w[k]*b);out.push([p.map((v,k)=>v+d[k]*R),d])}return out});
+  for(let i=0;i<n;i++)for(let j=0;j<seg;j++)for(const [a,b] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]])emit(...rings[i+a][j+b],c,m)
  }
  function oval(x,y,z,w,h,d,tint,m){
   smoothGrid(hi?20:8,hi?10:5,(u,v)=>{
@@ -320,7 +331,12 @@ function makeCar(id,opt,hi){
    return [x+w*cos(a)*cos(b),y+h*sin(b),z+d*sin(a)*cos(b)]
   },tint,m)
  }
+ // Mid-engined cars wear a gloss black roof and pillars.
+ const cap=police?paint:hyper||D?.mid||id===0?0x07080b:paint;
  const trim=opt.stripe===2?0xf3eee4:tour?0x12425e:0x11151b;
+ const shift=D?D.shift:muscle?-.296:tour?-.205:classic?-.04:gt?-.38:hyper?.17:.032;
+ // Where the glass meets the bonnet and the rear deck, on the centre line.
+ const span=D?D.cabin[1]:muscle?1.573:tour?1.447:classic?1.48:gt?1.525:1.638,ahead=shift+span+.17,behind=shift-span-.17;
  // Forged wheel: rounded tyre, deep barrel, drilled disc, caliper and concave spokes.
  function forged(s,z){
   const x=s*(X-.118),r=R,h=r+.006,face=opt.rims===0?0x474d57:rim;
@@ -418,10 +434,10 @@ function makeCar(id,opt,hi){
    let bump=(tour?.57:1)*exp(-(((abs(z)-axle)/.65)**2));
    let nose=clamp((z-.4)/1.1);
    let crease=.026*exp(-((v-.59)*(v-.59))/.005)*nose*sin(.6+1.2*nose);
-   let bulge=muscle?.097*clamp((z-.512)*3.4)*clamp((2.224-z)*2.06)*clamp((.431-v)*9.41):D?.hood?D.hood[0]*clamp((z-.55)*3.2)*clamp((Z-.12-z)*2)*exp(-(((v-D.hood[1]*.55)/(D.hood[1]*.55))**4)):0;
+   let bulge=muscle?.097*clamp((z-ahead+.04)*3.4)*clamp((2.224-z)*2.06)*clamp((.431-v)*9.41):D?.hood?D.hood[0]*clamp((z-ahead+.04)*3.2)*clamp((Z-.12-z)*2)*exp(-(((v-D.hood[1]*.55)/(D.hood[1]*.55))**4)):0;
    return [side*w*(.956*v),y+bulge+(.092*bump+.014)*v**3-.04*v**6+crease+.032*(1-v*v),z]
   };
-  smoothGrid(hi?198:24,hi?13:4,deck,paint,1);
+  smoothGrid(hi?126:24,hi?20:4,deck,paint,1);
   if(opt.stripe)for(let r of muscle?[[.0,.288],[.327,.339]]:tour?[[.025,.259],[.282,.304]]:[[.025,.151],[.173,.195]]){
    smoothGrid(hi?90:24,hi?5:1,(u,v)=>{let p=deck(u,mix(r[0],r[1],v));p[1]+=.006;return p},trim,1)
   }
@@ -433,9 +449,17 @@ function makeCar(id,opt,hi){
    w-=.028*exp(-((v-.696)**2)*36)*clamp(1.1-abs(z),0,1);
    w+=.026*exp(-(((z+1.38)/.52)**2))*sin(PI*min(1,v*1.25));
    w-=.020*exp(-((v-.5-.10*z)**2)*95)*clamp((1.0-abs(z+.1))*2.2,0,1);
+   // Pressed shoulder line and a lower door crease.
+   w+=.013*exp(-((v-.30+.05*cos(z*.9))**2)*420)*clamp((1.9-abs(z))*2)-.012*exp(-((v-.80+.07*z)**2)*300)*clamp((1.05-abs(z))*3);
    return [side*width(z)*w,y,z]
   };
-  smoothGrid(hi?198:soft?87:65,hi?27:soft?8:5,flank,paint,1);
+  smoothGrid(hi?150:soft?87:65,hi?38:soft?8:5,flank,paint,1);
+  // Pressed louvres: a dark opening in the panel with thin body-colour slats over it.
+  const louvre=(za,zb,v0,v1,n)=>{
+   const on=(z,v,o)=>{const p=deck((z/Z+1)*.5,v);p[1]+=o;return p},lean=v=>(v-.5)*(zb-za)*.22;
+   smoothGrid(8,8,(u,v)=>{const b=v*2-1,a=(u*2-1)*sqrt(1-.12*b*b);return on(mix(za,zb,(a+1)*.5)+lean(v),mix(v0,v1,v),.0035)},0x040506,4);
+   for(let j=0;j<n;j++)smoothGrid(2,10,(u,v)=>on(mix(za,zb,(j+.16+.62*u)/n)+lean(v),mix(v0,v1,.03+.94*v),.005+.013*u*sqrt(1-(v*2-1)**4)),paint,1)
+  };
   const sideBody=(z,t,out=.004)=>{
    let b=flank((z/Z+1)*.5,t);b[0]+=side*out;return b
   };
@@ -448,17 +472,12 @@ function makeCar(id,opt,hi){
    smoothGrid(hi?6:2,hi?13:6,endCap,paint,1)
   }
   if(details){
-   spline(23,u=>sideBody(.805-.188*u+.033*sin(u*PI),.046+.786*u),.0044,0x1a1011);
-   spline(21,u=>sideBody(-.558-.048*u+.029*sin(u*PI),.014+.546*u),.0044,0x1a1011);
-   spline(32,u=>sideBody(-.602+1.224*u,.56+.273*Math.sqrt(u)),.0048,0x210d08);
-   spline(40,u=>sideBody(-.966+1.979*u,.142+.036*cos(PI*u)),.0038,0x993818,1);
-   spline(15,u=>sideBody(-.458+.182*u,.195,.009),.014,0x131519,3,7);
-   spline(15,u=>sideBody(-.458+.182*u,.187,.019),.007,0x9ca2a9,3,6);
-   spline(23,u=>deck(.626+.341*u,.542+.098*(1-u)).map((v,i)=>i===1?v+.002:v),.004,0x3a2924);
-   for(let j=0;j<3;j++){
-    let z=1.232+.085*j;
-    spline(6,u=>{let p=deck((z/Z+1)*.5+.012*u,.766+.161*u);p[1]+=.006;return p},.012,carbon)
-   }
+   spline(23,u=>sideBody(.805-.188*u+.033*sin(u*PI),.046+.786*u),.0030,0x050607);
+   spline(21,u=>sideBody(-.558-.048*u+.029*sin(u*PI),.014+.546*u),.0030,0x050607);
+   spline(15,u=>sideBody(-.455+.14*u,.41,.001),.013,0x050607,4,7);
+   spline(15,u=>sideBody(-.450+.13*u,.40,.007),.0075,paint,1,7);
+   spline(30,u=>deck(.626+.262*u,.592+.05*(1-u)).map((v,i)=>i===1?v+.0035:v),.0026,0x060708);
+   if(id===1)louvre(ahead+.05,ahead+.30,.42,.62,4);
   }
   if(tour){
    const ribbon=(u,v)=>{
@@ -488,19 +507,16 @@ function makeCar(id,opt,hi){
      tube(a,[a[0]+side*.009,a[1],a[2]],.009,0x5d5e61,3,5)
     }
    }
-   for(let j=0;j<4;j++){
-    const vent=(u,v)=>{let p=deck(.763+.021*j+.016*v,.46+.241*u);p[1]+=.004+.023*v;return p};
-    smoothGrid(9,3,vent,carbon,4);
-    spline(9,u=>vent(u,1),.004,0x697078,3)
-   }
-   for(let j=0;j<2;j++)smoothGrid(27,2,(u,v)=>sideBody(-.951+1.94*u,.759+.069*j+.034*v,.013),j?alloy:carbon,1);
-   for(let i=0;i<3;i++)spline(5,v=>sideBody(-.782+.099*i+.065*v,.368+.181*v,.015),.024,blk,4);
+   if(details)louvre(ahead+.05,ahead+.36,.50,.72,5);
+   for(let j=0;j<(details?1:2);j++)smoothGrid(27,2,(u,v)=>sideBody(-.951+1.94*u,.759+.069*j+.034*v,.013),j?alloy:carbon,1);
   }
   if(police){
     smoothGrid(24,10,(u,v)=>sideBody(-1.001+1.961*u,.047+.805*v,.018),0xe1e9f0,1);
     for(let j=0;j<2;j++)smoothGrid(21,2,(u,v)=>sideBody(-.978+1.936*u,.662+.077*j+.052*v,.033),j?0x134891:0x111622,4);
     panel(side*.997,.614,0,-side*PI/2,1.52,.306,0,1936,1024,110,3)
   }
+  if(details&&D&&!D.mid&&D.vents)louvre(ahead+.06,min(Z-.35,ahead+.36),.36,.60,D.vents+3);
+  if(details&&D?.blades)louvre(behind-.06,max(-Z+.20,behind-.44),.04,.46,D.blades+3);
   if(details){
    // Wide arch lips for the cars that lacked them.
    if(!muscle)for(const az of [-1,1])smoothGrid(37,5,(u,v)=>{
@@ -510,16 +526,8 @@ function makeCar(id,opt,hi){
    // Carbon sill blade with a kicked-up trailing fin.
    const blade=(u,v)=>{const z=mix(-.93,.96,u),k=exp(-((u/.12)**2));return [side*(X*.945+(.105+.012*sin(PI*u))*v),.118+.012*v+.10*k*v*v,z]};
    smoothGrid(26,4,blade,0x15181d,3.25);
-   smoothGrid(26,1,(u,v)=>{const p=blade(u,1);p[1]-=.022*v;return p},0x15181d,3.25);
-   spline(26,u=>{const p=blade(u,1);p[1]+=.003;return p},.0045,paint,1,5);
-   // Dive planes on the front corners.
-   for(const [y,l] of [[.335,.31],[.455,.23]])smoothGrid(9,3,(u,v)=>{
-    const z=Z-.02-l*u,b=width(z)*.985;return [side*(b+(.012+.075*(1-u*.35))*v),y+.055*u*u+.075*u+.012*v,z]
-   },0x15181d,3.25);
-   // Shoulder line catches a continuous highlight; filler cap and side badge.
-   spline(44,u=>sideBody(-.93+1.80*u,.205-.05*sin(PI*u),.0015),.0034,paint,1,5);
+   smoothGrid(26,1,(u,v)=>{const p=blade(u,1);p[1]-=.022*v;return p},0x08090b,4);
    if(side<0){const c=deck((-1.62/Z+1)*.5,.72);tube([c[0],c[1]-.004,c[2]],[c[0],c[1]+.006,c[2]],.062,0x252a31,3,24);tube([c[0],c[1]+.006,c[2]],[c[0],c[1]+.009,c[2]],.05,0x8b929b,3,24)}
-   spline(3,u=>sideBody(.40+.055*u,.40,.012),.011,0xdfe4ea,3,5);
   }
   for(let z of [-axle,axle]){
    wheel(side,z);
@@ -528,7 +536,7 @@ function makeCar(id,opt,hi){
     let p=t=>[side*(width(z+cos(t)*(R+.044))*.978),.397+sin(t)*(R+.042),z+cos(t)*(R+.044)];
     let a=p(PI*j/u),b=p(PI*(j+1)/u);
     tube(a,b,.019,hyper?carbon:paint,1,hi?6:3,.019,false);
-    quad(a,b,[b[0]*.69,b[1],b[2]],[a[0]*.69,a[1],a[2]],blk,4)
+    quad(a,b,[b[0]*.72,b[1]-.09,b[2]],[a[0]*.72,a[1]-.09,a[2]],blk,4)
    }
   }
   const P=(x,y,z)=>[side*x,y,z];
@@ -543,7 +551,6 @@ function makeCar(id,opt,hi){
    spline(hi?12:4,u=>inlet(1,u),.011,paint,1);
    if(details)for(let j=1;j<5;j++)spline(11,u=>inlet(u,j/5),.008,0x2b333b,3,4)
   }
-  let shift=D?D.shift:muscle?-.296:tour?-.205:classic?-.04:gt?-.38:hyper?.17:.032;
   // Glazing and painted pillars
   let glass=(u,v)=>{
    let c=D?D.cabin[0]:muscle?.547:tour?.695:classic?.628:gt?.47:.411, f=D?D.cabin[1]:muscle?1.573:tour?1.447:classic?1.48:gt?1.525:1.638;
@@ -553,11 +560,18 @@ function makeCar(id,opt,hi){
    return [side*(w+profile), mix(D?D.base:.827+(muscle?.079:tour?.058:classic?.129:gt?.027:0),top-.054,v)+.029*sin(v*PI)-.03*(u*2-1)**2,z]
   };
   smoothGrid(hi?32:7,hi?12:3,glass,0x182631,2);
+  // Black cabin floor right up to the glass, so no body colour shows inside the windows.
+  if(details)smoothGrid(26,8,(u,v)=>{
+   const g=glass(u,.0),x=abs(g[0])*v,q=v*v,z=mix(glass(0,0)[2]-.15*(1-q),glass(1,0)[2]+.15*(1-q),u);
+   // Stay under the glass: where the panels rise above its lower edge, the floor dives below them.
+   const inward=min(z-glass(0,0)[2]+.17*(1-q),glass(1,0)[2]+.17*(1-q)-z),lean=(top-.054-g[1])/1.1;
+   return [side*x*.985,min(max(deck((z/Z+1)*.5,min(1,x/(width(z)*.956)))[1]+.010,g[1]-.02),g[1]+(.041+.024*clamp(inward/1.1))*(1-q)+.029*sin(PI*clamp(inward/1.1))+inward*lean-.007),z]
+  },0x06080a,4);
   if(details){
-   for(let v of [.032,.957])spline(34,u=>glass(u,v),.014,0x0d1118,4);
-   for(let u of [.038,.966])spline(10,v=>glass(u,v),.013,carbon);
-   spline(12,v=>glass(.308-v*.128,v),.023,carbon);
-   spline(27,u=>glass(u,.987),.012,paint,1)
+   for(let v of [.032,.957])spline(34,u=>glass(u,v),.0085,0x07090c,4);
+   for(let u of [.038,.966])spline(10,v=>glass(u,v),.009,0x07090c);
+   spline(12,v=>glass(.308-v*.128,v),v=>.017-.005*v,0x07090c,4,7);
+   spline(27,u=>glass(u,.987),.011,cap,1,7)
   }
   for(let i of [0,1]){
    let wind=(u,v)=>{
@@ -566,22 +580,32 @@ function makeCar(id,opt,hi){
    };
    smoothGrid(hi?27:5,hi?13:3,wind,0x172733,2);
    if(details){
-    for(let v of [.008,.972])spline(20,u=>wind(u,v),.016,carbon);
-    spline(19,v=>wind(.934,v),.015,carbon)
+    for(let v of [.008,.972])spline(20,u=>wind(u,v),.009,0x07090c);
+    spline(19,v=>wind(.95,v),.008,0x07090c)
    }
+   if(details)spline(18,v=>glass(i,v),v=>mix(i?.040:.050,i?.030:.036,v),cap,1,14);
    let p=glass(i,0);
-   for(let k=1;k<=6;k++){let b=glass(i,k/6);tube(p,b,details?mix(i?.044:.060,i?.034:.036,k/6):i?.046:.083,paint,1,details?16:7,details?mix(i?.044:.060,i?.034:.036,k/6):i?.046:.083,!details);p=b}
+   for(let k=1;k<=(details?0:6);k++){let b=glass(i,k/6);tube(p,b,details?mix(i?.044:.060,i?.034:.036,k/6):i?.046:.083,paint,1,details?16:7,details?mix(i?.044:.060,i?.034:.036,k/6):i?.046:.083,!details);p=b}
   }
   let roof=(u,v)=>{let a=glass(u,1);return [v*a[0],a[1]+.008+.071*(1-v*v),a[2]+.106*(1-v*v)*(2*u-1)]};
-  smoothGrid(hi?19:6,hi?9:3,roof,hyper?carbon:paint,1);
+  smoothGrid(hi?19:6,hi?9:3,roof,cap,1);
   if(opt.stripe)smoothGrid(9,2,(u,v)=>{let p=roof(u,.042+v*(muscle?.423:tour?.342:.206));p[1]+=.006;return p},trim,1);
-  if(classic||gt)tube(glass(.38,0),glass(.32,1),.041,blk,4);
+  if(!details&&(classic||gt))tube(glass(.38,0),glass(.32,1),.041,blk,4);
   if(details){
-   let seat=side*.381,h=top-.152;
-   oval(seat,h-.186,-.34,.201,.242,.086,0x161b21,4);
-   oval(seat,h-.05,-.339,.144,.113,.075,0x24242a,4);
+   let seat=side*.381,h=top-.152,m=shift-.13;
+   oval(seat,h-.186,m,.201,.242,.086,0x161b21,4);
+   oval(seat,h-.06,m-.02,.130,.105,.060,0x24242a,4);
    for(let q of [-1,1]){
-    tube([seat+q*.092,h-.206,-.245],[seat+q*.079,h-.117,-.26],.019,0xb11a16,4,6);
+    tube([seat+q*.092,h-.206,m+.095],[seat+q*.079,h-.117,m+.08],.019,0xb11a16,4,6);
+   }
+   if(side<0){
+    // Driver: helmet, visor, race suit and hands on the wheel.
+    const y=h-.030,z=m+.125;
+    oval(seat,y,z,.112,.122,.132,0xe8ebee,1);
+    smoothGrid(12,6,(u,v)=>{const a=PI*mix(.10,.90,u),b=mix(-.22,.42,v);return [seat+cos(a)*cos(b)*.115,y+.004+sin(b)*.125,z+.004+sin(a)*cos(b)*.135]},0x05070a,3);
+    smoothGrid(14,1,(u,v)=>{const b=PI*mix(.12,.88,u);return [seat+(v-.5)*.050,y+sin(b)*.1245,z-cos(b)*.1345]},opt.paint===2||opt.paint===0?0x123c8c:0xd8161c,1);
+    oval(seat,h-.235,m+.10,.185,.135,.105,0x15181e,4);
+    for(const q of [-1,1])spline(8,u=>[seat+q*(.17-.05*u+.05*sin(PI*u)),mix(h-.20,D?D.base+.12:top-.36,u),mix(m+.12,shift+.33,u)],.036,0x1b1f27,4,7)
    }
    if(tour||opt.wing===2){
     tube(P(.577,h+.042,-.643),P(.674,.845,-1.138),.024,0x718495,3,8);
@@ -596,23 +620,18 @@ function makeCar(id,opt,hi){
   oval(t[0],t[1]-.018,t[2]-.003,.134,.043,.084,0x10131a,4);
   oval(t[0],t[1]-.005,t[2]-.057,.108,.043,.021,0x697482,3);
   if(details)tube([t[0],t[1],t[2]+.084],[t[0]+.12*side,t[1],t[2]+.038],.006,0xff9e31,14)
-  if(!classic)for(let j=0;j<4;j++){
-   let z=-1.31-.105*j,v=bonnet(z)+.03;
-   tube(P(.26,v,z),P(.584,v+.018,z+.005),.023,carbon,4,5)
-  }
+  if(details&&!classic&&!D&&!gt)louvre(behind-.05,behind-.38,.12,.48,5);
  }
  if(details){
   const shelf=D?D.base+.045:tour?.942:classic?1.0:gt?.934:.877;
-  box(0,shelf-.035,0,X*1.391,.104,tour?2.14:2.02,0x0a1018,4);
-  box(0,shelf+.014,.697,1.353,.069,.288,0x171e26,4);
-  box(0,shelf+.012,-.972,1.412,.04,.338,0x15191f,4);
-  spline(27,t=>[-.397+.153*cos(T*t),shelf+.038+.146*sin(T*t),.369+.031*sin(T*t)],.016,0x131413,4,6);
-  tube([-.406,shelf+.047,.372],[-.404,shelf,.614],.048,0x0b1018,4,7);
-  tube([0,top-.03,.39],[0,top-.131,.474],.011,blk,4,5);
-  box(0,top-.121,.457,.237,.062,.069,0x15171b,4);
+  smoothGrid(20,8,(u,v)=>{const a=u*2-1;return [a*X*.60,shelf-.03+.075*sin(PI*v)**.6*(1-.25*a*a),shift+.50+.42*v-.10*a*a]},0x101419,4);
+  spline(27,t=>[-.397+.153*cos(T*t),shelf+.038+.146*sin(T*t),shift+.337+.031*sin(T*t)],.016,0x131413,4,6);
+  tube([-.406,shelf+.047,shift+.34],[-.404,shelf,shift+.58],.048,0x0b1018,4,7);
+  tube([0,top-.03,shift+.30],[0,top-.10,shift+.38],.007,blk,4,5);
+  oval(0,top-.10,shift+.38,.11,.028,.02,0x15171b,4);
  }
  // Low nose, air intakes, DRLs, tail panel
- box(0,.32,0,X*1.43,.44,2*Z-.16,blk,4);
+ box(0,.28,0,X*1.43,.36,2*Z-.9,blk,4);
  for(let side of [-1,1]){
   let pt=(x,y,z)=>[x*side,y,z],w=width(Z),tail=width(-Z);
   let back=(u,v)=>pt(u*tail*(.93+.063*sin(v*PI)),mix(.148,bonnet(-Z)-.01,v),-Z-.049*(1-u*u)-.008*v);
@@ -643,6 +662,7 @@ function makeCar(id,opt,hi){
     oval(p[0],p[1],p[2],r,r*.94,.022,0x8397b3,3);
     if(hi)spline(22,t=>[p[0]+cos(t*T)*r*1.08,p[1]+sin(t*T)*r*1.02,p[2]+.012],.0045,0xc6d2e0,3,5);
     oval(p[0],p[1],p[2]+.018,r*.56,r*.52,.014,white,13)}
+   if(hi)fill(lamp,0xd8e6f0,2.25,.040,20,10);
    for(const l of D.drl)trace(lamp,l,.0095,0xe6f4ff,13,.006);
    spline(hi?6:2,v=>lamp(.98,mix(-.5,.5,v),.004),.006,0xff7a14,14,5);
    if(D.line){const on=skin(1,.016);spline(hi?22:6,u=>on(u*.45,D.line),.0085,0xe6f4ff,13,6)}
@@ -671,6 +691,7 @@ function makeCar(id,opt,hi){
    for(let k of [.177,.594]){
     let b=led(k,.52);b[2]+=.015;oval(...b,.043,.035,.022,0x60aacf,3);b[2]+=.019;oval(...b,.025,.023,.012,white,13)
    }
+   if(hi)smoothGrid(20,10,(u,v)=>{const p=led(u,v);p[2]+=.006+.036*(1-(u*2-1)**4)*(1-(v*2-1)**4);return p},0xd8e6f0,2.25);
    for(let k of [.096,.936])spline(11,u=>led(u,k),.012,white,13);
    spline(6,v=>led(.035,v),.011,white,13);
    spline(6,v=>led(.966,v),.009,0xff5c0b,5);
@@ -692,7 +713,8 @@ function makeCar(id,opt,hi){
    for(let i=0;i<4;i++)spline(9,u=>grill(u,.12+.253*i),.005,0x26323a,3,4);
    const lamp=(u,v)=>pt(.351+.481*u-.043*v,.513+.053*u+.153*v,Z+.203-.123*u*u-.025*v);
    smoothGrid(hi?19:8,6,lamp,0x111820,4);
-   for(let k of [0,1])spline(17,u=>lamp(u,k),.009,0x606872,3);
+   for(let k of [0,1])spline(17,u=>lamp(u,k),.009,0x15181d,3);
+   if(hi)smoothGrid(20,10,(u,v)=>{const p=lamp(u,v);p[2]+=.006+.056*(1-(u*2-1)**4)*(1-(v*2-1)**4);return p},0xd8e6f0,2.25);
    for(let t of [.277,.658]){
     let p=lamp(t,.503);
     let circle=(a,r,d)=>[p[0]+r*cos(a*T),p[1]+r*sin(a*T),p[2]+d-r*.3*cos(a*T)*side];
@@ -708,10 +730,6 @@ function makeCar(id,opt,hi){
    for(let j=1;j<=7;j++)spline(3,v=>vent(j/8,v),.005,0x515762,3,4);
    for(let y of [0,1])spline(13,u=>vent(u,y),.012,0x626971,3);
    spline(13,u=>pt(.864*u,.397+.027*u,Z+.227-.148*u*u),.018,0x1c2329,4);
-   for(let j=0;j<4;j++){
-    let z=1.472+j*.069;
-    spline(7,t=>pt(.342+.276*t,bonnet(z)+.041+.019*t,z-.021*t),.009,carbon)
-   }
    if(opt.stripe){
     smoothGrid(9,9,(u,v)=>pt(mix(.025,.151,u),.684+.088*v,Z+.215-.151*v),trim,1);
    }
@@ -725,17 +743,21 @@ function makeCar(id,opt,hi){
   }
   let head=(x,y,z)=>pt(x,y+(classic?.135:gt?.07:hyper?-.04:0),z);
   let lamp=(u,v)=>{
-   let x=.327+.435*u+.221*v-.091*u*v;
+   let x=(.327+.435*u+.221*v-.091*u*v)*(classic?.92:1);
    let z=Z+.133-.083*u-.354*v-.047*u*v;
    let center=bonnet(Z)+.032;
    let offset=.072*exp(-5.*(u-.777)**2);
-   return pt(x,center-.079+.013*u+.151*v+.041*u*v+offset*.423,z)
+   // The housing follows the wing wherever the panel rises above it.
+   const q=min(1,x/(width(z)*.956)),fold=.026*exp(-((q-.59)**2)/.005)*sin(1.8);
+   const skin=bonnet(z)+(.092*exp(-(((z-axle)/.65)**2))+.014)*q**3-.04*q**6+.032*(1-q*q)+fold;
+   return pt(x,max(center-.079+.013*u+.151*v+.041*u*v+offset*.423,hi&&z<Z+.02?skin+.010+.022*clamp((q-.80)*5):0),z)
   };
   smoothGrid(hi?18:5,hi?8:3,lamp,0x101621,4);
   for(let u of [0,1])spline(hi?8:3,v=>lamp(u,v),.009,carbon,4);
   spline(hi?15:5,u=>lamp(u,.084),.0128,0xe1efff,13,6);
   spline(hi?12:4,v=>lamp(.977,v),.0136,0xe4faff,13,6);
   if(hi){
+   smoothGrid(20,10,(u,v)=>{const p=lamp(u,v),k=(1-(u*2-1)**4)*(1-(v*2-1)**4);p[2]+=.004+.040*k;p[1]+=.004+.026*k;return p},0xd8e6f0,2.25);
    for(let j=0;j<4;j++){
     let p=lamp(.39+j*.152,.492);p[2]+=.009;p[1]+=.006;
     oval(...p,.033,.028,.036,0x8397b3,3);
@@ -810,9 +832,7 @@ function makeCar(id,opt,hi){
    const lip=(u,v)=>pt(u*(X+.012),.094+.014*v*(1-v)*4,mix(Z-.16,Z+.315-.235*u**2.6,v));
    smoothGrid(24,5,lip,0x15181d,3.25);
    spline(24,u=>lip(u,1),.0125,0x101318,3.25,7);
-   spline(24,u=>{const p=lip(u,1);p[1]+=.011;p[2]-=.004;return p},.0038,paint,1,5);
    quad(pt(X+.012,.09,Z+.08),pt(X+.012,.20,Z+.02),pt(X+.012,.185,Z-.16),pt(X+.012,.09,Z-.18),0x15181d,3.25);
-   tube(pt(.36,.10,Z+.262),pt(.34,.335,Z+.165),.0075,0xaeb5be,3,7);
    // Venturi tunnel rising to the tail, split by tall strakes.
    smoothGrid(12,8,(u,v)=>pt(u*.90,.118+.215*v**1.7,mix(-Z+.62,-Z-.115+.03*u*u,v)),0x15181d,3.25);
    for(let j=0;j<4;j++){const x=.10+j*.215;
@@ -897,10 +917,6 @@ function makeCar(id,opt,hi){
  if(D){
   for(const side of hi?[-1,1]:[1]){
    const pt=(x,y,z)=>[x*side,y,z];
-   // Hood vents sit in the panel surface.
-   for(let j=0;j<(hi&&!D.mid?D.vents:0);j++)smoothGrid(10,3,(u,v)=>{const z=.98+.10*j+.05*v,x=X*(.34+.20*u);return pt(x,bonnet(z)+.052+.012*v,z-.05*u)},carbon,4);
-   // Engine cover: glass slats over a mid-mounted engine.
-   for(let j=0;j<(hi?D.blades||0:0);j++)smoothGrid(12,3,(u,v)=>{const z=-1.38-.12*j-.085*v,x=u*X*(.50-.03*j);return pt(x,bonnet(z)+.075+.035*(1-v)-.02*u*u,z)},0x11151b,3.25);
    if(D.buttress){
     // Open buttress from the roof to the tail, with air passing under it.
     const arm=(u,v)=>pt(mix(X*.57,X*.80,u)+(v-.5)*.13,mix(top-.02,bonnet(-1.78)+.05,u**1.25)+.07*sin(PI*u),mix(-.18,-1.80,u));
@@ -914,7 +930,7 @@ function makeCar(id,opt,hi){
   }
   if(D.fin){
    // Stability fin down the spine.
-   for(const q of [-1,1])smoothGrid(hi?26:7,hi?6:2,(u,v)=>{const z=mix(-.55,-Z+.10,u),low=bonnet(z)+.02,high=mix(top+.02,top+.10,u**.6)-.10*max(0,u-.88)/.12;return [q*.013*(1-v*.6),mix(low,high,v),z]},paint,1);
+   for(const q of [-1,1])smoothGrid(hi?26:7,hi?6:2,(u,v)=>{const z=mix(-.55,-Z+.10,u),low=bonnet(z)+.02,high=mix(top+.02,top+.10,u**.6)-.10*max(0,u-.88)/.12;return [q*.013*(1-v*.6),mix(low,high,v),z]},cap,1);
    spline(hi?26:7,u=>[0,mix(top+.02,top+.10,u**.6)-.10*max(0,u-.88)/.12,mix(-.55,-Z+.10,u)],.007,0x15181d,3.25,6)
   }
  }
@@ -2175,10 +2191,10 @@ void main(){
    if(showroom<.5&&z<26.&&!mirrored){
     float brk=.55*noise(L.xz*31.+L.y*17.)+.45*noise(L.zy*83.+L.x*29.);
     float rim=smoothstep(5.5,19.,curv)*smoothstep(.62-.34*ageing.x,.83-.27*ageing.x,brk);
-    vec3 cc=floor(L*96.);float chip=step(.972-.05*ageing.x,hash(cc.xy+cc.z*3.17))*smoothstep(1.35,2.3,L.z)*(1.-smoothstep(.62,.88,L.y));
+    vec3 cc=floor(L*230.);float chip=step(.972-.05*ageing.x,hash(cc.xy+cc.z*3.17))*smoothstep(1.35,2.3,L.z)*(1.-smoothstep(.62,.88,L.y));
     float streak=noise(vec2(L.z*2.6+L.y*1.1,L.y*46.))*noise(L.zy*vec2(1.7,5.));
     float scuff=smoothstep(.62-.5*ageing.x,.80-.4*ageing.x,streak)*ageing.x*smoothstep(.55,.95,abs(L.x));
-    bare=clamp((rim*.85+chip*.8+scuff*.7)*(1.-smoothstep(13.,26.,z)),0.,1.);
+    bare=clamp((rim*.85+chip*.2+scuff*.7)*(1.-smoothstep(13.,26.,z)),0.,1.);
     float film=(1.-smoothstep(.24,.74,L.y+.12*brk))*(.25+.75*ageing.y)+.17*ageing.y*brk;
     cover=clamp(film*(.36+.9*brk),0.,.82);
     lacquer=mix(lacquer,mix(vec3(.34,.35,.37),vec3(.62,.64,.66),step(.6,brk)),bare);
@@ -3513,7 +3529,7 @@ function chooseVehicle(){
  else{
   const pieces=new Float32Array(b.length);let end=0,start=b.length;
   for(let j=0;j<b.length;j+=30){
-   if(b[j+9]===2){start-=30;pieces.set(b.subarray(j,j+30),start)}
+   if(b[j+9]>=2&&b[j+9]<2.5){start-=30;pieces.set(b.subarray(j,j+30),start)}
    else{pieces.set(b.subarray(j,j+30),end);end+=30}
   }
   homeCar=upload(pieces.subarray(0,end));homeCar.panes=upload(pieces.subarray(start));
@@ -7479,16 +7495,21 @@ const carSkinGL=` vec3 alb=C*C,emit=vec3(0.);float metal=0.,rough=.55,coat=0.,sp
    // Real pigments top out well below white, which keeps hue under the softbox.
    alb*=.46/max(.46,max(alb.r,max(alb.g,alb.b)));
    rough=s<3.5?.62:.40;metal=s<3.5?0.:.55;spark=s<3.5?0.:1.;
+   if(s>3.5){
+    // Aluminium flakes lie flat: bright face on, dark at an angle. Tinted lacquer deepens with path length.
+    alb*=mix(.50,1.22,pow(nv,.85));
+    if(s>5.5)alb=pow(max(alb,vec3(.0005)),vec3(1.+.30/max(.42,sqrt(1.-.44*(1.-nv*nv)))-.30));
+   }
    if(s>4.5){
     // Interference pigment: hue travels toward the edges.
     float t=pow(1.-nv,1.35);
     vec3 shift=.5+.5*cos(6.2832*(vec3(.02,.36,.68)+t*.95+.12*L.y));
-    alb=mix(alb,(alb+.12*smoothstep(.01,.15,max(alb.r,max(alb.g,alb.b))))*(.35+1.5*shift),.62*smoothstep(.10,.80,t));
+    alb=mix(alb,(alb+.12*smoothstep(.01,.15,max(alb.r,max(alb.g,alb.b))))*(.35+1.5*shift),.36*smoothstep(.10,.80,t));
    }
    if(s>5.5){
     // Orange peel: the faint ripple left when clear coat levels out.
     coat=1.;spark=.62;vec2 w0=uv*170.;float k0=noise(w0),k1=1.-smoothstep(.0008,.004,foot);
-    nc=normalize(n+(T*(noise(w0+vec2(.5,0.))-k0)+U*(noise(w0+vec2(0.,.5))-k0))*.10*k1);
+    nc=normalize(n+(T*(noise(w0+vec2(.5,0.))-k0)+U*(noise(w0+vec2(0.,.5))-k0))*.035*k1);
    }
    if(s>6.5&&s<7.5&&wet>.01){
     float lod=1.-smoothstep(.006,.022,foot);
@@ -7505,7 +7526,7 @@ const carSkinGL=` vec3 alb=C*C,emit=vec3(0.);float metal=0.,rough=.55,coat=0.,sp
  else if(M>3.1&&M<3.4){
   vec2 w=uv*88.;float tw=step(2.,mod(floor(w.x)+floor(w.y),4.)),vis=1.-smoothstep(.0016,.0075,foot);
   float fib=.5+.5*sin((tw>.5?fract(w.x):fract(w.y))*3.1416);
-  alb=vec3(.010,.011,.013)*mix(1.,.5+fib,vis);rough=mix(.4,tw>.5?.30:.46,vis);metal=.3;coat=.8;
+  alb=vec3(.010,.011,.013)*mix(1.,.5+fib,vis);rough=mix(.46,tw>.5?.36:.52,vis);metal=.12;coat=.38;
  }else if(M<3.5){metal=.92;rough=.27;alb=max(alb,vec3(.012));}
  else if(M<4.5){
   rough=.80;alb=max(alb*1.1,vec3(.008));
@@ -7533,7 +7554,11 @@ const carSkinGL=` vec3 alb=C*C,emit=vec3(0.);float metal=0.,rough=.55,coat=0.,sp
    }
   }
  }else if(M<5.5){alb*=.5;emit=C*C*.5*lamp;}
- else if(M<12.5&&M>11.5){alb=C*C*.35;rough=.12;coat=1.;emit=C*C*vec3(2.6,.30,.24)*lamp;}
+ else if(M<12.5&&M>11.5){
+  // Red lens over a moulded prism plate. The bent ray makes the prisms shift as the eye moves.
+  vec3 bent=refract(-v,n,.67);vec2 pr=(L.xy+bent.xy*.022)*vec2(115.,115.),pf=abs(fract(pr)-.5);
+  float prism=mix(.55+1.1*smoothstep(.5,.0,pf.x+pf.y),1.,smoothstep(.002,.008,foot));
+  alb=C*C*.22;rough=.10;coat=1.;emit=C*C*vec3(2.6,.26,.20)*lamp*prism;}
  else if(M<13.5&&M>12.5){
   // Look through the lens: bend the ray, then sample the garage and the ribbed reflector behind it.
   vec3 bent=refract(-v,n,.66);float ribs=.5+.5*sin((L.x+bent.x*.09)*420.),ring=.5+.5*sin(length(L.xy+bent.xy*.07-vec2(.64*sign(L.x),.6))*260.);
@@ -7588,7 +7613,7 @@ vec3 street(vec3 r){
 // The skin asks for a studio. On the road, the answer is the street and sky around the car.
 vec3 studio(vec3 p,vec3 r,float rough,float gi){
  vec3 w=turn*r,e=street(w);e*=e;
- e*=1.35+2.4*smoothstep(.35,.9,luma(e));
+ float shine=luma(e);e*=2.5*shine/((.38+shine)*(1.+.42*shine));
  vec3 sky=horizon();sky*=sky*mix(.62,.5,night);
  e=mix(e,mix(sky*.16,sky,smoothstep(-.45,.55,w.y)),smoothstep(.10,.62,rough));
  // Street lamps slide along the panels as the car passes beneath them.
@@ -7627,16 +7652,16 @@ void main(){
   // Road film climbs from the sills, chips gather on the nose, scuffs follow contact.
   float brk=.55*noise(L.xz*31.+L.y*17.)+.45*noise(L.zy*83.+L.x*29.);
   float rim=smoothstep(5.5,19.,curv)*smoothstep(.62-.34*ageing.x,.83-.27*ageing.x,brk)*ageing.x;
-  vec3 cc=floor(L*96.);float chip=step(.985-.05*ageing.x,hash(cc.xy+cc.z*3.17))*smoothstep(1.35,2.3,L.z)*(1.-smoothstep(.62,.88,L.y))*smoothstep(.15,.4,ageing.x);
+  vec3 cc=floor(L*230.);float chip=step(.990-.03*ageing.x,hash(cc.xy+cc.z*3.17))*smoothstep(1.35,2.3,L.z)*(1.-smoothstep(.62,.88,L.y))*smoothstep(.15,.4,ageing.x);
   float streak=noise(vec2(L.z*2.6+L.y*1.1,L.y*46.))*noise(L.zy*vec2(1.7,5.));
   float scuff=smoothstep(.62-.5*ageing.x,.80-.4*ageing.x,streak)*ageing.x*smoothstep(.55,.95,abs(L.x));
-  float bare=clamp((rim*.85+chip*.8+scuff*.7)*(1.-smoothstep(13.,26.,z)),0.,1.);
+  float bare=clamp((rim*.85+chip*.2+scuff*.7)*(1.-smoothstep(13.,26.,z)),0.,1.);
   float film=clamp((1.-smoothstep(.20,.62,L.y+.12*brk))*.9*ageing.y*(.36+.9*brk)+.10*ageing.y*brk,0.,.8);
   alb=mix(mix(alb,vec3(.22,.23,.25),bare),mix(vec3(.055,.044,.034),vec3(.022,.025,.03),night),film);
   float worn=max(film,bare*.8);coat*=1.-.9*worn;spark*=1.-worn;rough=mix(rough,.8,film);
  }
  vec3 nw=turn*n,S=normalize(sun+vec3(0.,.48,0.));
- float sh=mirrored?1.:lighting(wp,nw),occ=mix(.10,1.,smoothstep(.0,.85,open));
+ float sh=mirrored?1.:lighting(wp,nw),occ=mix(paint?.30:.10,1.,smoothstep(.0,.85,open));
  vec3 warm=mix(mix(vec3(1.,.632,.318),vec3(1.,.934,.834),day),vec3(.378,.58,1.),night);
  vec3 fill=mix(mix(vec3(.399,.456,.555),vec3(.537,.591,.653),day),vec3(.174,.235,.365),night);
  if(harbor>.5){warm=mix(vec3(1.,.736,.456),vec3(.453,.672,1.),night);fill=mix(vec3(.419,.522,.628),vec3(.2,.29,.437),night);}
@@ -7656,7 +7681,8 @@ void main(){
  float a4=min(br.x*br.x,exp2(-9.28*nv))*br.x+br.y;vec2 ab=vec2(-1.04,1.04)*a4+br.zw;
  vec3 col=alb*(1.-metal)*fall+alb*metal*smoothstep(.12,.40,rough)*fall*.9;
  vec3 seenBy=studio(P,r,rough,1.);
- col+=seenBy*(f0*ab.x+ab.y)*occ;
+ // Under the lacquer the flakes give only a soft sheen; the sharp picture belongs to the coat.
+ col+=seenBy*(f0*ab.x+ab.y*(1.-.8*coat))*occ*(1.-.35*spark);
  vec3 l=sun*turn,h=normalize(l+v);
  col+=ggx(n,v,l,f0,max(rough,.12))*key*.5;
  if(turned>.5){
@@ -7673,12 +7699,12 @@ void main(){
   vec2 tilt=vec2(hash(cell.yz+pick*91.),hash(cell.zx+pick*57.))-.5;
   vec3 nf=normalize(n+(T*tilt.x+U*tilt.y)*.62);
   float glint=pow(max(0.,dot(nf,h)),70.);
-  col+=mix(alb,vec3(1.),.35)*(key*glint*1.5+seenBy*.16)*smoothstep(.45,1.,pick)*spark*occ*(.35+.65*nv);
+  col+=mix(alb,vec3(1.),.35)*(key*glint*.8+seenBy*.16)*smoothstep(.45,1.,pick)*spark*occ*(.35+.65*nv);
  }
  if(coat>.0){
-  float cv=max(.0,dot(nc,v)),Fc=(.055+.945*pow(1.-cv,5.))*coat;
-  col=col*(1.-Fc)+studio(P,reflect(-v,nc),.02,1.)*Fc*mix(.35,1.,occ)*1.9;
-  col+=coat*ggx(nc,v,l,vec3(.042),.085)*key*.7;
+  float cv=max(.0,dot(nc,v)),Fc=(.060+.62*pow(1.-cv,5.))*coat;
+  col=col*(1.-Fc)+studio(P,reflect(-v,nc),.02,1.)*Fc*mix(.35,1.,occ)*mix(2.0,1.0,smoothstep(.06,.4,Fc));
+  col+=coat*ggx(nc,v,l,vec3(.042),.055)*key*.6;
  }
  if(beacon[0].w>.5&&z<62.)for(int i=0;i<3;i++){
   vec4 q=beacon[i];if(q.w<.5)break;
@@ -7688,7 +7714,7 @@ void main(){
   col+=lampC*(1.1/(1.+.16*len*len))*occ*(alb*wrap*1.9+(f0+coat*.05)*pow(max(0.,dot(nc,q2)),60.)*8.);
  }
  col+=emit;
- if(glazed>.5){float F=.05+.95*pow(1.-nv,5.);alpha=clamp(.42+.58*F+.35*luma(seenBy*F),0.,1.);}
+ if(glazed>.5){float F=.05+.95*pow(1.-nv,5.);alpha=clamp((M>2.1?.05:.40)+.58*F+.35*luma(seenBy*F),0.,1.);}
  lin=col;
  }
  vec3 c=sqrt(max(vec3(0.),lin));
@@ -7863,7 +7889,7 @@ uniform vec4 hub;uniform float clock,wet,pane,flip,lamp,heat,prop,spun;
  }
  col+=emit*(st>10.5&&st<11.5?.8:1.)+(wipe<.5?vec3(1.,.72,.42)*seam*(paint?1.5:.3):vec3(.9)*seam);
  float a=far;
- if(pane>.5&&st>11.5)a=1.;else if(pane>.5){float F=.05+.95*pow(1.-nv,5.);a=clamp(.40+.6*F+.3*luma3(studio(P,r,.02,gi)*F),0.,1.);}
+ if(pane>.5&&st>11.5)a=1.;else if(pane>.5){float F=.05+.95*pow(1.-nv,5.);a=clamp((M>2.1?.05:.40)+.6*F+.3*luma3(studio(P,r,.02,gi)*F),0.,1.);}
  gl_FragColor=vec4(film(col),a);
 }`;
 const showRoomFS=`precision highp float;varying vec2 q;
