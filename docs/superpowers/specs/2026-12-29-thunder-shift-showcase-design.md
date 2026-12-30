@@ -175,3 +175,30 @@ Phase 2 of `games/thunder-shift/THUNDER_SHIFT.md`: the whole loop, four story ca
 - **Screen.** Clock from 3:40 a.m., lap, best lap per car, speed, small round map. M shows the whole loop, L the lights, C the views, Space the handbrake, Shift the boost. The frame rate moved to the pause screen.
 - **Saved.** `cfg.oldMarket` (best laps) and `cfg.storyCar`; garage choices come back on leaving.
 - **Stand-ins.** All four car bodies, all sounds, people, dogs and scooters.
+
+## Varuna Bay, the city
+
+Phase 3 of `games/thunder-shift/THUNDER_SHIFT.md`: all roads, six zones, twelve story places, loading in blocks. Finished when the car can go from the East toll plaza to the lighthouse and on to the city line with no loading screen, holes or floating objects. Missions, traffic, police and saving follow in later phases. Old Market's own mode and every older mode are unchanged.
+
+- **Plan of the roads** (`net`, `buildNet`). Thirteen roads as lists of points two metres apart, with height, bend and bank. `outside(x,z)` tells how far a place lies outside everything a car can use; junctions, yards and solid things are all part of that one answer, so walls, ground and houses follow the same line. The plan's z axis runs the other way round from the engine's.
+
+| Road | Plan | Built |
+|---|---|---|
+| Freight Highway | 6.3 km | 6.61 km, with 220 m past the toll plaza |
+| Cloud Pass to the tea stall | 4.2 km, nine hairpins, 260 m | 3.98 km, nine hairpins, 250 m; city line at 4.27 km, the road ends at 4.61 km |
+| Neon Mile | 1.8 km | 1.87 km |
+| Ring Road | 1.7 km | 1.75 km |
+| Sea Link | 2.3 km | 2.54 km |
+| Breakwater Road | 1.7 km | 1.69 km |
+| Old Market loop | 2.1 km | 2.10 km, the same stretches as in Phase 2 |
+| Mill Road, Dock Road, Bay Street, Garage Lane | two lanes | .77, 1.16, .38 and .50 km |
+| Kitchen Lane, the underpass | not given | .20 and .06 km, so that both places can be driven to |
+
+- **Blocks** (`tiles`, `makeTile`, `stream`). About 500 pieces, 60 m of road each with the houses on both sides, instead of squares of 250 m: a piece then belongs to one road and is ready sooner. Helper threads build them from the page's own script (`helperSource`), the nearest and those on the way ahead first; one finished part per frame goes to the graphics card. Radius 215, 300 or 370 m by graphics level. Behind it stands a simple copy of the whole city (`buildFar`) with its lamps. Without helper threads the page builds the pieces itself.
+- **Drawing order.** Near pieces from front to back, then the simple land, so hidden ground costs nothing. The land beyond 560 m is drawn first with its own depth range.
+- **Weather by place** (`skies`, `weather`). Fog, rain and wind differ by zone: clear bay, thick cloud from 62 to 226 m on the pass, dry above it. No rain falls under the railway bridge or the toll roof.
+- **The way ahead** (`way`, `extend`, `choose`). One line in the car's lane, always 900 m long. Steering before a junction picks the next road on that side; a place chosen on the large map picks the roads by itself (`costTo`). A car that turns round keeps to its side of the middle barrier until the next junction.
+- **Walls** (`cityWalls`, `solid`, `midway`). Yard objects such as containers, lorries and tables are boxes listed in `buildYards`. A test builds the pieces and looks for ground under every metre of road and for anything standing on a road without a box.
+- **Rescue.** Sea, behind a wall or stuck: back on the last road within two seconds.
+- **Map.** The large map with the twelve places came earlier than planned (Phase 4), because choosing a road needs it. It marks the way but gives no mission.
+- **Stand-ins.** The opening span of the bridge does not move. Trucks, scooters, parked cars and people do not move. The car park roof on Neon Mile cannot be driven on. The highway ends in the dark behind blocks after the toll plaza, and the pass behind blocks after the city line. All sounds are worked out in code.

@@ -63,6 +63,28 @@ Every sound is worked out in code when the street opens (`voices`, `engineLoop`,
 
 Fonts on the signs, all under the [SIL Open Font License 1.1](https://openfontlicense.org): Baloo Bhai 2, Hind Vadodara, Anton, Lobster, Oswald, Tilt Neon. Only the drawn pictures are in the game, not the font files.
 
+## Varuna Bay, the whole city (Phase 3)
+
+Built with the parts above and these further [Poly Haven](https://polyhaven.com) assets, licence [CC0](https://polyhaven.com/license), scaled down into one more picture (`marketData.c`, `marketData.cg`).
+
+| Used for | Poly Haven asset | Author |
+|---|---|---|
+| Rock beside Cloud Pass | Cliff Side | James Ray Cock, Jenelle van Heerden, Dario Barresi |
+| Breakwater and shore stones | Coast Land Rocks 01 | Rob Tuytel, Rico Cilliers |
+| Loose stones | Gray Rocks | Dimitrios Savva |
+| Open ground and hills | Aerial Grass Rock | Rob Tuytel |
+| Shipping containers | Container Side | Dimitrios Savva |
+| Halls, stalls, steel sheets | Box Profile Metal Sheet | Amal Kumar |
+| Bridge, retaining walls | Concrete Slab Wall 02 | Amal Kumar |
+| Works and depot walls | Factory Wall | Rob Tuytel |
+| Roadside trees (*picture*) | Island Tree 01, Island Tree 02 | Rob Tuytel, Rico Cilliers |
+| Bushes (*picture*) | Searsia Lucida | James Ray Cock, Jenelle van Heerden |
+| Ferns (*picture*) | Fern 02 | Rob Tuytel, Rico Cilliers |
+
+Made for this game in code: all roads, hills, the sea, palms, the Sea Link bridge, cranes, the container ship, lorries, the lighthouse, the toll plaza, the tea stall, towers, hoardings and road signs. The company names on them (Marsh Freight, Bluewave Line and the others) are invented; no real brand is shown.
+
+Sounds of the places (bridge hum, waves, wind on the pass, ship horn, train, dogs, cranes, distant horns) are worked out in code (`placeSound`). No recording is used.
+
 ## The rest of the game
 
 | What | Source | Licence |
