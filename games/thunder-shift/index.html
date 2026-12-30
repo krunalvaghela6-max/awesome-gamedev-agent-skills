@@ -1409,7 +1409,7 @@ function roadsideCliff(r,clearance){
   ox+=cos(t)*R*.93;oz+=sin(t)*R*.93;butte(k,k*1.1,.9,seed+j*7,soft?6:8,soft?3:4,[[0,.9],[.4,1],[.75,.8],[1,.35],[1.02,0]],tint,.8+.4*r(),.8);[ox,oz]=p
  }
 }
-function terrain(q,r,d){
+function terrain(room,r,d){
  if(soft){
   const h=d*(.55+.78*r()),w=h*1.635;tube([0,-14,0],[(r()-.38)*w*.25,h-14,0],w*.667,route===1?0xad5e39:0x384554,9,8,w*(.149+.23*r()));return
  }
@@ -1418,7 +1418,7 @@ function terrain(q,r,d){
  if(route===1){
   const h=d*(.62+.62*r()),R=h*(.75+.85*r()),a=.34+.12*r();
   butte(R,h,18,seed,30,10,[[0,1.25],[.2,1.02],[a,.80],[a+.015,.755],[a+.26,.70],[a+.28,.61],[.86,.55],[.93,.53],[.985,.47],[1,.30],[1.004,0]],[0xb07452,0xa86647,0xba8460][floor(r()*3)],.7+.5*r(),1.15)
- }else hill(d*2.3,d*.75,seed)
+ }else{const R=min(d*2.3,room-6);if(R>20)hill(R,min(d*.75,R*.42),seed)} // never across the road
 }
 // A rounded, eroded hill with scrub on it.
 function hill(R,h,seed){
@@ -1535,7 +1535,7 @@ function makeTrack(id){
  frame();if(route===1)quad([-1200,-13,-1200],[1700,-13,-1200],[1700,-13,1700],[-1200,-13,1700],0x164554,10);
  for(let i=0;i<93;i++){
   let a=i*T/93,d=(route===1?615:420)+112*r();frame(217+cos(a)*d,0,45+sin(a)*d,a);
-  if(route===1||route===2&&i%9===0)terrain({},r,r()*82+29);
+  if(route===1||route===2&&i%9===0)terrain(clearance(),r,r()*82+29);
   else if(route===2||i%3!==0){
    let h=route===0?30+37*r()**2+(i%11===0?25:0):24+r()*86;
    tower(11+r()*23,h,11+r()*22,r);
