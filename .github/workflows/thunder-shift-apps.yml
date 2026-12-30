@@ -35,15 +35,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34]
-        page: [new]
-        try: [1, 2, 3, 4, 5, 6]
+        api: [30, 34]
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          cd games/thunder-shift
-          node -e "const fs=require('fs');fs.writeFileSync('index.html',fs.readFileSync('index.html','utf8').replace(/^\/\*RUN\*\//m,()=>fs.readFileSync('apps/test/trail.js','utf8')+'/*RUN*/'))"
-          grep -c 'window.cured=' index.html
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -69,9 +63,9 @@ jobs:
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
             { tail -40 emulator.log; exit 1; }
       - timeout-minutes: 12
-        run: ROUNDS=6 PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node games/thunder-shift/apps/test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-${{ matrix.api }}-${{ matrix.page }}-${{ matrix.try }}
+          name: android-${{ matrix.api }}
           path: games/thunder-shift/apps/dist/*.png

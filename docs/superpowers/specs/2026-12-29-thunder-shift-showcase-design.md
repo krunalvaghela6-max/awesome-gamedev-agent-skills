@@ -114,4 +114,8 @@ Tests: `tests/web/thunder-shift-car-detail.test.mjs`.
 - **One game, two thin apps** in `games/thunder-shift/apps`: an APK around Android's WebView and an EXE around Edge WebView2. Both carry the page inside and need no internet. Its README covers building, signing and testing.
 - **Old browsers.** The page avoids syntax newer than Chrome 83, so a phone from 2020 with an old WebView starts it.
 - **Title as a picture.** The logo with its soft shadow is drawn once per screen size and copied after that. The Android 14 emulator's browser lost the word THUNDER when it was drawn in every frame.
+- **A canvas that dies.** The Android 14 emulator's browser sometimes swaps in a canvas on which nothing shows,
+  with no error: buttons over a black world. The game reads one pixel after a change, then ever more rarely,
+  and asks for a new canvas in the same frame when it is transparent. The emulator test now measures the
+  brightness of the world itself, because the buttons alone looked fine.
 - **Limit.** Checked on Windows Server 2025 and on Android 11 and 14 emulators, all without a graphics chip. Speed on real phones and computers is not measured.

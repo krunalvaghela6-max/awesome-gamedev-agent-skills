@@ -2,7 +2,7 @@
 // Needs a test build (THUNDER_DEBUG=1 ../build.sh android), adb and Node 22.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, renameSync } from 'node:fs';
+import { mkdtempSync, readdirSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -68,6 +68,12 @@ const world = () => run(`new Promise(done=>{
     if(light>25||performance.now()>end)done({light,frames,hidden:from.hidden,size:from.width+'x'+from.height,lost:gl&&gl.isContextLost(),error:gl&&gl.getError()});
     else requestAnimationFrame(look)
   })()})`, 40000);
+async function bright(where) {
+  const seen = await world();
+  if (seen?.light > 25) return say(`ok: ${where} shows its world (brightness ${seen.light})`);
+  await shot('failed');
+  throw new Error(`FAILED: ${where} is black: ${JSON.stringify(seen)}`);
+}
 async function reach(start, what, seconds = 180) {
   const until = Date.now() + seconds * 1000;
   let now = null, before;
@@ -105,26 +111,9 @@ adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confi
 adb('install', '-r', dist + 'ThunderShift.apk');
 adb('logcat', '-c');
 
-if (process.env.ROUNDS) for (let i = 1; i <= process.env.ROUNDS; i++) {
-  await open('round ' + i);
-  say(`HOME ${i} ` + JSON.stringify(await world()) + ' cured ' + await run('JSON.stringify(cured)'));
-  await tap(.087, .89);
-  await reach('A or D', 'race ' + i);
-  await sleep(6000);
-  say(`ROUND ${i} ` + JSON.stringify(await world()) + ' cured ' + await run('JSON.stringify(cured)'));
-  await sleep(14000);
-  say(`LATER ${i} ` + JSON.stringify(await world()) + ' cured ' + await run('JSON.stringify(cured)'));
-  adb('shell', 'am', 'force-stop', app);
-}
-if (process.env.ROUNDS) process.exit(0);
 await open('the game starts');
 say(await run("[navigator.userAgent,innerWidth,innerHeight,devicePixelRatio,localStorage.getItem('apextide.offline.4').match(/\"gfx\":{[^}]*}/)].join(' | ')"));
-say('world ' + JSON.stringify(await world()));
-if (process.env.STARTS) for (let i = 1; i <= process.env.STARTS; i++) {
-  adb('shell', 'am', 'force-stop', app);
-  await open('start ' + i);
-  say(`world ${i} ` + JSON.stringify(await world()));
-}
+await bright('home');
 await sleep(5000);
 await shot('home');
 await sleep(10000);
@@ -132,10 +121,9 @@ await shot('home2');
 
 await tap(.087, .89); // PURSUIT
 await reach('A or D', 'a tap starts a race');
-say('world ' + JSON.stringify(await world()));
+await bright('the race');
 await sleep(12000);
-say('world ' + JSON.stringify(await world()));
-if (process.env.LOOK) say(await run(`probe(${JSON.stringify(readFileSync(new URL('look.js', import.meta.url), 'utf8'))})`, 60000));
+await bright('the race a little later');
 await shot('race');
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
 await reach('pause', 'the back button pauses the race');
@@ -154,6 +142,7 @@ say('ok: a photo lands in the gallery');
 
 adb('shell', 'am', 'force-stop', app);
 await open('the game starts again');
+await bright('home after a new start');
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
 for (let i = 0; inFront(); i++) { assert.ok(i < 15, 'back on the home screen closes the game'); await sleep(2000); }
 say('ok: back on the home screen closes the game');
