@@ -92,16 +92,31 @@ for (const [name, width, height] of [['landscape', 844, 390], ['portrait', 390, 
   });
 }
 
-test('no rock, wall or low branch stands in the road on any map', async t => {
+test('no rock, wall, low branch or street furniture stands in the road on any map', async t => {
   const { run } = await garage(t);
   await run('(tick=()=>{},0)');
   // Every corner and edge middle between 0.35 and 2.6 m above the road, against the centre line.
   const hits = await run(`[0,1,2,3].map(id=>{cfg.route=id;build();const cells=new Map(),first=road(0,0),near=[];
     for(let s=0;s<6000;s+=2){const q=road(s,0);if(s>400&&Math.hypot(q.x-first.x,q.z-first.z)<3)break;const k=(q.x>>4)+','+(q.z>>4);(cells.get(k)||cells.set(k,[]).get(k)).push([q.x,q.y,q.z,s])}
-    let n=0,where=0;for(const {b} of sectors)for(let i=0;i<b.length;i+=30){const m=b[i+9];if(!(m>8.5&&m<9.5||m===18||m===8))continue;
+    let n=0,where=0;for(const {b,near:side} of sectors)for(let i=0;i<b.length;i+=30){const m=b[i+9];if(!(side||m>8.5&&m<9.5||m===18||m===8))continue;
       for(const w of [[1,0,0],[0,1,0],[0,0,1],[.5,.5,0],[0,.5,.5],[.5,0,.5]]){const [x,y,z]=[0,1,2].map(k=>b[i+k]*w[0]+b[i+10+k]*w[1]+b[i+20+k]*w[2]);let d=99,h=0,at=0;
         for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)for(const t of cells.get(((x>>4)+a)+','+((z>>4)+c))||[]){const e=Math.hypot(t[0]-x,t[2]-z);if(e<d&&Math.abs(y-t[1])<9){d=e;h=y-t[1];at=t[3]}}
         if(d<8.4&&h>.35&&h<2.6){n++;where=at}}}
     return n?id+': '+n+' near '+where+' m':''}).join('')`);
   assert.equal(hits, '');
+});
+
+test('every map has roadside life, drawn only when it is close enough to see', async t => {
+  const { run } = await garage(t);
+  await run('(tick=()=>{},0)');
+  const maps = await run(`[0,1,2,3].map(id=>{cfg.route=id;cfg.quality=0;build();me.s=600;camera(.02);paintWorld();
+    const side=sectors.filter(s=>s.near),seen=side.filter(s=>s.gap<92);
+    return {id,pieces:side.length,far:side.filter(s=>s.gap>=92&&visible.includes(s)).length,close:seen.filter(s=>visible.includes(s)).length,
+      triangles:side.reduce((n,s)=>n+s.b.length/30,0)|0}})`);
+  for (const m of maps) {
+    assert.ok(m.pieces >= 20, JSON.stringify(m));
+    assert.ok(m.triangles > 9000, JSON.stringify(m));
+    assert.ok(m.close >= 1, JSON.stringify(m));
+    assert.equal(m.far, 0, JSON.stringify(m));
+  }
 });

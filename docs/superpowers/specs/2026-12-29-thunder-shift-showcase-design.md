@@ -118,6 +118,17 @@ Tests: `tests/web/thunder-shift-car-detail.test.mjs`.
 - **Car bodies.** Nose and tail turn the corner and meet the sides without a step. Lamps, vents and grilles are laid on that surface (`lay`). The rear bumper rises toward the wheels, so the tyres show. Splitter, exhausts and light lines have believable sizes, the plate is white, and tail lamps light the road only in the dark.
 - **Cost.** Triangles per frame against the version before: 9 to 14% fewer at noon, about the same otherwise, 7% more in the canyon at dusk and night. At the lowest level a frame took 3% (Sunset Bay, dusk) to 6% (Neon Port, night) longer in software rendering, so its resolution went from .56 to .54.
 
+## Roadside life, road wear and film colour
+
+OpenMontage was the guide for this round. It makes videos, not game graphics, so nothing of its code or models is in the game (its licence is AGPL-3.0, and its free model kits are cartoon-like). Used from it: the quality rules for 3D worlds (large, middle and small detail; no big object that reads as a bare box; many kinds of things) and its colour grading tool, run on real game frames to choose a look.
+
+- **Things at the roadside** (`dress`). Parked cars, vans and lorries, containers, cafe tables under parasols, benches, bins, bus shelters, newspaper boxes, road signs, power lines, cacti, boulders, boats and quay cranes. Each claims its place (`claim`), so nothing stands inside a house or on the road.
+- **Side streets** at the crossings of Iron Harbor are asphalt with kerbs and parking bays.
+- **Road wear.** Repaired patches, black tyre marks, drains at the kerb and leaves at the edge, in the road shader. Off at the lowest level.
+- **Lacquer.** The colour no longer turns green or violet at the edges, white stays white, flakes fade with distance, and panels reflect a clean sweep of sky above a dark road.
+- **Film colour** (`filmPrint`). Blacks a little lifted, whites a little held back, warm by day and at dusk, neutral at night. Chosen from six graded versions of the same frames.
+- **Cost.** Roadside things are drawn within 92, 150 or 230 m depending on the level, and are left out of far shadows and reflections. Triangles per frame rise by 2 to 17%. At the lowest level a frame took 1 to 4% longer in software rendering, so its resolution went from .54 to .53. Not measured on a real phone.
+
 ## Android and Windows apps
 
 - **One game, two thin apps** in `games/thunder-shift/apps`: an APK around Android's WebView and an EXE around Edge WebView2. Both carry the page inside and need no internet. Its README covers building, signing and testing.
