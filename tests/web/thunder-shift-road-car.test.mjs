@@ -1,4 +1,4 @@
-// The car on the road must be the car in the showcase: same materials, everywhere it is driven or shown.
+// The player's car must keep its full materials everywhere it is driven or shown.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { garage, until } from './thunder-shift-page.mjs';
@@ -9,13 +9,7 @@ const frame = `(()=>{if(pending){pending.fn();pending=null}log.length=0;while(gl
 const race = `(launch(),state='race',countTime=0,[...Array(40)].forEach(()=>update(1/30)),0)`;
 const whole = { log: ['body', 'glass'], err: 0 };
 
-test('showcase and road compile the same material text', async t => {
-  const { run } = await garage(t);
-  assert.ok(await run('carSkinGL.length>4000&&showFS.includes(carSkinGL)&&roadCarFS.includes(carSkinGL)'));
-  assert.ok(await run('showFS.includes(carToolGL)&&roadCarFS.includes(carToolGL)'));
-});
-
-test('home, garage, race, story and result all draw the showcase car', async t => {
+test('home, garage, race, story and result all draw the detailed car', async t => {
   const { run, errors } = await garage(t);
   await run(setup);
   assert.deepEqual(await run(frame), { ...whole, state: 'garage' });

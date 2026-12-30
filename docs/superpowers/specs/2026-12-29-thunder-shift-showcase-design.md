@@ -1,5 +1,10 @@
 # Thunder Shift showcase design
 
+> **The showcase film was removed on 2026-12-30** at the owner's request: its Garage button, V key,
+> chapters, code panel and sounds. The first five sections below describe it for the record.
+> The car materials it introduced stay in the game, and everything from "The same car on the road"
+> onward still applies.
+
 ## Intent
 
 A roughly 49 second film, opened from the Garage, that takes the player's own car apart
