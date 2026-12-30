@@ -1008,11 +1008,11 @@ function downtown(){
     tube([.22,y+.073,front-1.36],[5.7,y+3.02,front-1.36],.085,0x292022,3,4)
    }
    box(w*.17,h+.82,0,w*.246,1.977,4.242,0x666467,16);
-   // Striped awnings over some of the shop windows.
+   // Striped awnings over some of the shop windows, hung below the name of the shop.
    const ar=rgen(i*31+q*7+5),cloth=[0x7c2a22,0x274a3c,0x28415f,0x8a6a2e][floor(ar()*4)];
    for(const [x,n] of [[-.26,.17],[0,.32],[.26,.17]])if(ar()<.6){
     const m=n>.2?10:6,at=(k,o,y)=>[x*w+(k/m-.5)*n*w,y,front-o];
-    for(let k=0;k<m;k++){const c=k%2?0xd9d3c4:cloth;quad(at(k,.5,3.72),at(k+1,.5,3.72),at(k+1,1.75,3.02),at(k,1.75,3.02),c);quad(at(k,1.75,3.02),at(k+1,1.75,3.02),at(k+1,1.76,2.80),at(k,1.76,2.80),c)}
+    for(let k=0;k<m;k++){const c=k%2?0xd9d3c4:cloth;quad(at(k,.4,3.06),at(k+1,.4,3.06),at(k+1,1.55,2.62),at(k,1.55,2.62),c);quad(at(k,1.55,2.62),at(k+1,1.55,2.62),at(k+1,1.56,2.42),at(k,1.56,2.42),c)}
    }
    if(rand()>.48)tube([0,h,2.19],[0,h+5.32,2.19],.061,0x252827,3,5)
   }
