@@ -1,6 +1,7 @@
 // What the Android and Windows apps (games/thunder-shift/apps) rely on in the page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { garage } from './thunder-shift-page.mjs';
 
 const app = `(()=>{let full=true;window.saved=[];window.ThunderShell={isFull:()=>full,toggleFull(){full=!full},
@@ -42,4 +43,11 @@ test('in a browser the photo stays an ordinary download', async t => {
   await page.waitForFunction(() => !document.getElementById('capture').hidden);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
   assert.match(download.suggestedFilename(), /^Thunder-Shift-.+\.png$/);
+});
+
+test('the page avoids what the browser of a 2020 phone cannot read', () => {
+  // An old Android WebView (83) stops at the first unknown operator and stays on the loading screen.
+  const source = readFileSync(new URL('../../games/thunder-shift/index.html', import.meta.url), 'utf8');
+  for (const late of [/\?\?=/, /\|\|=/, /&&=/, /\.at\(/, /\.replaceAll\(/, /structuredClone/, /Object\.hasOwn/, /[;{]inset:/])
+    assert.doesNotMatch(source, late);
 });
