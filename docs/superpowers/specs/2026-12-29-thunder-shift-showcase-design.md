@@ -153,3 +153,25 @@ Phase 1 of `games/thunder-shift/THUNDER_SHIFT.md`: one street at night in rain, 
 - **Camera.** 62 degrees slow, 78 at top speed.
 - **Cost.** Small parts stop being drawn at 46 m, middle ones at 80 m (`byGrade`). In software rendering a frame took 10 to 35% less time than Sunset Bay in rain, depending on the level. Real graphics chips have not been measured; the street shows its own frame rate at the top left.
 - **Stand-ins.** The storm-grey car is the Marut GT body until the owner supplies a model. People, dogs and scooters are built in code. Sounds are the older ones.
+
+## Old Market, driving
+
+Phase 2 of `games/thunder-shift/THUNDER_SHIFT.md`: the whole loop, four story cars, physics, camera and engine sound. Finished when one lap is fun without rivals and each car feels different. It replaces the 315 m street of Phase 1; every older mode is unchanged.
+
+- **Loop** (`lap`, `marketLay`, `marketPath`). 2100 m, 60 places of 35 m, filled by 20 different stretches (`tileSet`): gate, covered bazaar, red shutter before the third corner, railway bridge, bends and corners. A stretch is built once and drawn at several places with other wall colours, lit windows and road marks. The plan's z axis runs the other way round from the engine's.
+- **Opening.** `marketOpen(car)` builds the loop in steps and shows how far it is; nothing else is drawn meanwhile. Without a car it shows the car screen first. `marketFree` drops it when the graphics chip is lost.
+- **Cars** (`storyCars`, `carStep`). One rigid body on four tyres that share grip between turning and driving, with load transfer, gears and body movement. Only the list differs between cars. Bodies 12 to 14 are used nowhere else; `size` draws a car smaller, `plain` leaves out racing parts.
+
+| Car | Top speed | 0 to 100 | Easy lap | Character |
+|---|---|---|---|---|
+| Monsoon | 330 km/h | 3.1 s | 59 s | four driven wheels, little lean, sharp |
+| Silver coupe | 255 km/h | 5.2 s | 66 s | rear wheels, steps out under gas or handbrake |
+| Blue hatchback | 185 km/h | 8.5 s | 75 s | front wheels, light, runs wide |
+| Delivery van | 150 km/h | 12.5 s | 83 s | tall, leans most, slow gears |
+
+- **Help** (`marketDrive`). Easy follows `raceLine`, a smooth line worked out once, and slows for bends by itself; the player's steering moves the car off that line, and gas or brake keys always win. The other levels keep the older settings. Walls take speed but never stop the car for good; a car that stays stuck is put back in its lane.
+- **Camera** (`marketCamera`). 62 degrees slow, 78 fast. Five views; the bonnet view shows the real bonnet and drops on the lens. No view leaves the street.
+- **Sound** (`voices`, `engineLoop`, `marketSound`). Four loops per car, each with gas and lift-off, blended by engine speed and load; gear changes per car; tyres on wet stone, deeper water, rain on the roof, a street echo. `puddle` repeats the shader's water on the processor, so the rush comes where water is drawn.
+- **Screen.** Clock from 3:40 a.m., lap, best lap per car, speed, small round map. M shows the whole loop, L the lights, C the views, Space the handbrake, Shift the boost. The frame rate moved to the pause screen.
+- **Saved.** `cfg.oldMarket` (best laps) and `cfg.storyCar`; garage choices come back on leaving.
+- **Stand-ins.** All four car bodies, all sounds, people, dogs and scooters.

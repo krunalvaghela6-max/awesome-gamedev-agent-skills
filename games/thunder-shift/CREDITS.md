@@ -2,7 +2,7 @@
 
 Every model, texture, font and sound in Thunder Shift, with its source and licence.
 
-## Old Market (Phase 1 of `THUNDER_SHIFT.md`)
+## Old Market (Phases 1 and 2 of `THUNDER_SHIFT.md`)
 
 All scans and models below are from [Poly Haven](https://polyhaven.com), licence [CC0](https://polyhaven.com/license): free for any use, no credit needed. They were downloaded as 1K files, scaled down and packed into five pictures inside `index.html` (`marketData`).
 
@@ -53,7 +53,13 @@ Models marked *picture* were photographed from the front (colour, slope and glas
 
 ### Made for this game
 
-Shop signs and posters (invented shops, drawn in code), manhole covers, houses, balconies, lamps, wires, scooters, people, dogs, the tea stall and the storm-grey stand-in car. No real brand, logo or person is shown.
+Shop signs and posters (invented shops, drawn in code), manhole covers, houses, balconies, lamps, wires, scooters, people, dogs, the tea stall, the market stalls, the gate and the railway bridge. No real brand, logo or person is shown.
+
+The four story cars are stand-ins until models are supplied. Their shapes are drawn in code for this game: the Monsoon uses the body of the game's own Marut GT; the silver coupe, the blue hatchback and Biscuit's delivery van are new. None copies a real car.
+
+### Sounds
+
+Every sound is worked out in code when the street opens (`voices`, `engineLoop`, `streetSound`): the four engines, gear changes, tyres, puddles, rain, wind, echo, pads and radio hiss. No recording is used, so there is no licence to follow. They are stand-ins for recorded engines.
 
 Fonts on the signs, all under the [SIL Open Font License 1.1](https://openfontlicense.org): Baloo Bhai 2, Hind Vadodara, Anton, Lobster, Oswald, Tilt Neon. Only the drawn pictures are in the game, not the font files.
 
