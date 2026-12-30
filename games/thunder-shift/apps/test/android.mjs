@@ -125,7 +125,13 @@ await bright('the race');
 await sleep(12000);
 await bright('the race a little later');
 await shot('race');
+// A phone rests between two frames. This emulator needs seconds for each and never rests, and Android 11
+// throws a key press away when the app has not answered within five. So the page now leaves pauses.
+await run('{const next=requestAnimationFrame;window.requestAnimationFrame=draw=>setTimeout(()=>next(draw),2500)}');
+await sleep(8000);
+const pressed = Date.now();
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+say(`the press took ${Date.now() - pressed} ms`);
 await reach('pause', 'the back button pauses the race');
 await shot('pause');
 
