@@ -114,6 +114,20 @@ adb('logcat', '-c');
 
 await open('the game starts');
 say(await run("[navigator.userAgent,innerWidth,innerHeight,devicePixelRatio,localStorage.getItem('apextide.offline.4').match(/\"gfx\":{[^}]*}/)].join(' | ')"));
+if (process.env.COMPARE) {
+  await run("probe('window.painted=0;paintWorld=(f=>()=>{painted++;f()})(paintWorld);window.reads=0;canvasLives=(f=>()=>{if(window.watchOff)return true;reads++;return f()})(canvasLives);0')");
+  for (let i = 0; i < 12; i++) {
+    const off = i % 2 === (i >> 2) % 2;
+    await run(`probe('watchOff=${off};menu("home");menu("pursuit");painted=reads=0')`.replace("watchOff", "window.watchOff"), 40000);
+    quiet(() => adb('logcat', '-c'));
+    const begin = Date.now();
+    await sleep(16000);
+    const seen = await run("probe('[state,painted,reads].join()')", 40000), took = (Date.now() - begin) / 1000;
+    const slow = quiet(() => adb('logcat', '-d')).split('\n').map(l => Number(l.match(/Davey! duration=(\d+)ms/)?.[1])).filter(Boolean).sort((a, b) => a - b);
+    say(`COMPARE ${off ? 'off' : 'on '} ${seen} in ${took.toFixed(1)} s; screen updates ${slow.length}, middle ${slow[slow.length >> 1]} ms, longest ${slow.at(-1)} ms`);
+  }
+  process.exit(0);
+}
 await bright('home');
 await sleep(5000);
 await shot('home');
