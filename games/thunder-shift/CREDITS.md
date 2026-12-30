@@ -1,0 +1,68 @@
+# Credits
+
+Every model, texture, font and sound in Thunder Shift, with its source and licence.
+
+## Old Market (Phase 1 of `THUNDER_SHIFT.md`)
+
+All scans and models below are from [Poly Haven](https://polyhaven.com), licence [CC0](https://polyhaven.com/license): free for any use, no credit needed. They were downloaded as 1K files, scaled down and packed into five pictures inside `index.html` (`marketData`).
+
+### Scanned surfaces
+
+| Used for | Poly Haven asset | Author |
+|---|---|---|
+| Painted plaster walls (tinted per house) | Blue Plaster Weathered | Amal Kumar |
+| Red plaster walls | Red Plaster Weathered | Amal Kumar |
+| Yellow plaster walls | Yellow Plaster | Rob Tuytel |
+| Peeling walls | Peeling Painted Wall | Dimitrios Savva |
+| Broken plaster over brick | Damaged Plaster | Amal Kumar |
+| Ochre walls | Rough Plaster Broken | Rob Tuytel |
+| Mossy walls | Worn Mossy Plasterwall | Amal Kumar |
+| Plain old walls | Worn Plaster Wall | Dimitrios Savva |
+| Pale brick | Worn Brick Wall | Amal Kumar |
+| Dark brick | Brick Wall 10 | Dimitrios Savva |
+| Ledges, kerbs, lintels | Dirty Concrete | Rob Tuytel |
+| Tin roofs and sheds | Worn Corrugated Iron | Jenelle van Heerden, Dimitrios Savva |
+| Roller shutters | Painted Metal Shutter | Dario Barresi, Rico Cilliers, Charlotte Baglioni |
+| Rusted shutters | Rusted Shutter | Dimitrios Savva |
+| Wood | Weathered Brown Planks | Dimitrios Savva, Rico Cilliers |
+| Pavement | Concrete Pavement | Charlotte Baglioni |
+| Road | Asphalt 02 | Rob Tuytel |
+
+### Models
+
+Models marked *picture* were photographed from the front (colour, slope and glass) and set into the walls as flat cards.
+
+| Used for | Poly Haven asset | Author |
+|---|---|---|
+| Windows and doors (*picture*) | Modular Urban Apartments Facade | James Ray Cock |
+| Windows, doors, wide shutter, vent (*picture*) | Modular Factory Facade | James Ray Cock |
+| Narrow shutter (*picture*) | Rollershutter Door | MP |
+| Small shutter (*picture*) | Rollershutter Window 02 | MP |
+| Air conditioners | Exterior Aircon Unit | Monsta3D |
+| Street cabinets | Utility Box 02 | James Ray Cock |
+| Cars under covers | Covered Car | MP |
+| Plastic chairs | Plastic Monobloc Chair 01 | Kuutti Siitonen |
+| Cartons | Cardboard Box 01 | Rahul Chaudhary |
+| Rubbish bags | Trashbag | Benny Weimer |
+| Bins | Metal Trash Can | GurJas Studios |
+| Gas cylinders | Small LPG Tank | Ulan Cabanilla |
+| Barrels | Barrel 03 | Serhii Khromov |
+| Sacks | Cement Bag | PierreB3D |
+| Tyres | Old Tyre | MP |
+| Lamps over doors | Industrial Wall Lamp | Kuutti Siitonen |
+
+### Made for this game
+
+Shop signs and posters (invented shops, drawn in code), manhole covers, houses, balconies, lamps, wires, scooters, people, dogs, the tea stall and the storm-grey stand-in car. No real brand, logo or person is shown.
+
+Fonts on the signs, all under the [SIL Open Font License 1.1](https://openfontlicense.org): Baloo Bhai 2, Hind Vadodara, Anton, Lobster, Oswald, Tilt Neon. Only the drawn pictures are in the game, not the font files.
+
+## The rest of the game
+
+| What | Source | Licence |
+|---|---|---|
+| Barlow Condensed Bold | The Barlow Project Authors, <https://github.com/jpt/barlow> | SIL Open Font License 1.1 |
+| DM Sans Bold | The DM Sans Project Authors, <https://github.com/googlefonts/dm-fonts> | SIL Open Font License 1.1 |
+| Cars, tracks, shaders, effects | Written in code for this game | Same as this repository |
+| Engine, tyre, rain and music sounds | Made in code while the game runs, no recordings | Same as this repository |
+| Pictures `dusk`, `noon`, `midnight`, `cityscape`, `asphalt`, `aggregate`, `cliff`, `paddock`, `garage`, `harbor` and the small sheets `scanA`, `scanB`, `night`, `sunset`, `city` | Came with the first version of the game | **Not recorded.** Confirm the source or replace them before a public release |

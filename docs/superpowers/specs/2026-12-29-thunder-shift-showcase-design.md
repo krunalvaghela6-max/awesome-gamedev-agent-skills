@@ -139,3 +139,17 @@ OpenMontage was the guide for this round. It makes videos, not game graphics, so
   and asks for a new canvas in the same frame when it is transparent. The emulator test now measures the
   brightness of the world itself, because the buttons alone looked fine.
 - **Limit.** Checked on Windows Server 2025 and on Android 11 and 14 emulators, all without a graphics chip. Speed on real phones and computers is not measured.
+
+## Old Market, the look test
+
+Phase 1 of `games/thunder-shift/THUNDER_SHIFT.md`: one street at night in rain, one car, full reflections. The game keeps its own engine; every older mode is unchanged.
+
+- **Where.** Home screen, button OLD MARKET, or the address with `#old-market`. It is route 4 inside the engine but not one of `courses`, and `cfg` gets the old choices back on leaving. `save()` never stores the street.
+- **Street** (`marketPath`, `oldMarket`). 315 m along z with two bends that hide the far end. It joins its own start, so driving never stops. Fourteen house designs from one kit (`house`), an open tea stall, narrow alleys, nine lamps 35 m apart.
+- **Pictures** (`marketData`). Seventeen scanned surfaces, fifteen photographed windows, doors and shutters, and drawn signs in five WebP sheets, 1.9 MB. Sources are in `CREDITS.md`.
+- **Light** (`bakeStreet`). At start, every corner of the street collects the light of the lamps near it, with shadows from houses, awnings and balconies, plus its main direction, so scanned relief still catches the light. The car gets the eight nearest lamps live (`lampsNear`).
+- **Wet ground** (`marketFS`). A second drawing of the street from below the road is sharp in puddles and drawn out into streaks on rough stone. The fastest level keeps it at a small size; only the emergency step drops it.
+- **Air** (`mistFS`). Halos at lamps, steam from drains, drops landing near the car, and storm cloud lit by the town instead of a moon.
+- **Camera.** 62 degrees slow, 78 at top speed.
+- **Cost.** Small parts stop being drawn at 46 m, middle ones at 80 m (`byGrade`). In software rendering a frame took 10 to 35% less time than Sunset Bay in rain, depending on the level. Real graphics chips have not been measured; the street shows its own frame rate at the top left.
+- **Stand-ins.** The storm-grey car is the Marut GT body until the owner supplies a model. People, dogs and scooters are built in code. Sounds are the older ones.
