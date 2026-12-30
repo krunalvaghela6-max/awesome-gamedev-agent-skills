@@ -3,7 +3,11 @@
 set -euo pipefail
 dist=$(cd "$(dirname "$0")/../dist" && pwd)
 app=com.thundershift.game
-shot() { adb exec-out screencap -p > "$dist/$1.png"; }
+# Saves a picture of the screen, and prints a small copy so that the log alone tells what happened.
+shot() {
+  adb exec-out screencap -p > "$dist/$1.png"
+  if command -v convert > /dev/null; then echo "PICTURE $1 $(convert "$dist/$1.png" -resize 800x800 -quality 70 jpg:- | base64 -w0)"; fi
+}
 front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q "$app"; }
 adb install -r "$dist/ThunderShift.apk"
 adb logcat -c

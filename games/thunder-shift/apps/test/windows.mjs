@@ -7,8 +7,10 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9333 --enable-unsafe-swiftshader' };
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 const powershell = code => execFileSync('powershell', ['-NoProfile', '-Command', code], { encoding: 'utf8' }).trim();
-const shot = name => powershell(`Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.SystemInformation]::VirtualScreen;
-$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('${dist}${name}.png')`);
+// Saves a picture of the screen, and prints a small copy so that the log alone tells what happened.
+const shot = name => console.log(`PICTURE ${name} ` + powershell(`Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.SystemInformation]::VirtualScreen;
+$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('${dist}${name}.png');
+$s=New-Object Drawing.Bitmap $i,([int](640)),([int](640*$b.Height/$b.Width));$m=New-Object IO.MemoryStream;$s.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg);[Convert]::ToBase64String($m.ToArray())`));
 
 async function start() {
   const app = spawn(dist + 'ThunderShift.exe', { env });
@@ -18,7 +20,12 @@ async function start() {
     await sleep(1000);
     try { page = (await (await fetch('http://127.0.0.1:9333/json/list')).json()).find(p => p.type === 'page' && p.url.startsWith('https://thundershift')); } catch {}
   }
-  if (!page) { shot('failed'); throw new Error('the game page never opened; exit code ' + app.exitCode); }
+  if (!page) {
+    shot('failed');
+    console.log(powershell("Get-Process | ? {$_.Name -match 'webview|Thunder'} | select Name,Id,MainWindowTitle | ft -auto | out-string; Get-ItemProperty 'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\*' | select name,pv | ft | out-string"));
+    console.log(await fetch('http://127.0.0.1:9333/json/list').then(r => r.text(), String));
+    throw new Error('the game page never opened; exit code ' + app.exitCode);
+  }
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise(done => socket.addEventListener('open', done));
   let id = 0;

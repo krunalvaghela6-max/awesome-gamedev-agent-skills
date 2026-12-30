@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: thunder-shift-apps-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -44,7 +48,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -q --no-install-recommends aapt zipalign apksigner dalvik-exchange
+          sudo apt-get install -y -q --no-install-recommends imagemagick aapt zipalign apksigner dalvik-exchange
       - name: Build with a throwaway key
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass throwaway -alias thundershift -keyalg RSA -validity 2 -dname CN=Test
@@ -52,12 +56,15 @@ jobs:
       - name: Start an emulator
         run: |
           sudo chmod 666 /dev/kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           image="system-images;android-${{ matrix.api }};google_apis;x86_64"
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_5
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
+            { tail -30 emulator.log; exit 1; }
       - run: PATH="$ANDROID_HOME/platform-tools:$PATH" games/thunder-shift/apps/test/android.sh
       - uses: actions/upload-artifact@v4
         if: always()
