@@ -10,6 +10,7 @@
   "objective": "Cross the Sea Link",
   "rivals": ["zero"],
   "teach": [
+    {"on": "time", "seconds": 0.8, "until": "gas", "hand": true, "keys": "Hold W for gas", "touch": "Hold Gas to drive"},
     {"on": "time", "seconds": 2.5, "until": "steer", "keys": "A and D steer", "touch": "Hold an arrow to steer"},
     {"on": "time", "seconds": 9, "until": "boost", "keys": "Hold Shift for boost", "touch": "Hold Boost"}
   ],

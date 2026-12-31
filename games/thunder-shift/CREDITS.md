@@ -121,6 +121,10 @@ Nothing was taken from elsewhere. The night traffic, the phones and their light,
 
 Nothing was taken from elsewhere. The three ramps, the sound desk and the pages are worked out in code. Pip's line about the jump is a computer voice like the others. `find-skills` was only used to look for guidance.
 
+## Open world (1.0.15)
+
+Nothing was taken from elsewhere. Driving off the road, the height of the ground and the marks on the map are worked out in code.
+
 ## The rest of the game
 
 | What | Source | Licence |

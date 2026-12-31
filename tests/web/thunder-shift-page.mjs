@@ -20,7 +20,7 @@ before(async () => {
 });
 after(() => browser?.close());
 
-export async function garage(t, { width = 640, height = 360, init, measured = false } = {}) {
+export async function garage(t, { width = 640, height = 360, init, measured = false, help = true } = {}) {
   const context = await browser.newContext({ viewport: { width, height } });
   t.after(() => context.close());
   const page = await context.newPage();
@@ -37,6 +37,8 @@ export async function garage(t, { width = 640, height = 360, init, measured = fa
   const run = code => page.evaluate(c => window.probe(c), code);
   // The first start times this machine. Tests need the same graphics level everywhere instead.
   if (!measured) await run('(cfg.gfx=null,pace.step=pace.top,scaleRes=1)');
+  // Since 1.0.15 the player drives alone. Most tests drive with the help that Setup offers.
+  if (help) await run('(cfg.helper=1,cfg.auto=true)');
   await run("(cfg.quality=0,renderSizes(),menu('garage'))");
   await page.waitForFunction(() => window.probe("hits.length>0&&state==='garage'"));
   return { page, run, errors };

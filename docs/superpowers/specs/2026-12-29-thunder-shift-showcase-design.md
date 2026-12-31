@@ -360,3 +360,15 @@ After the plan was complete the game was checked against the game skills in this
 - **Subtitles.** Off, On, or Large (1.4 times).
 - **Play again.** Every finished mission can be driven again from the pause menu. The story is put aside meanwhile (`tale.back`): nothing is paid, nothing moves on, and money, car, clock and place are as before afterwards, also when the game is closed in the middle. "Story from the start" is now called Start over.
 - **Three ramps.** On Neon Mile (one) and Freight Highway (two), in the lane next to the middle of the road, only in free driving. The place of each is data (`ramps` in `data/world.json`). Easy driving never drives onto one by itself; whoever chooses that lane flies 38 m from a slow start and about 70 m at 160 km/h. The longest jump is kept, and Pip has something to say from 30 m on. Traffic changes lanes before a ramp.
+
+## Open world and driving by hand: version 1.0.15
+
+Asked for: go anywhere on the map, and no automatic driving. `tests/web/thunder-shift-open-world.test.mjs` checks both.
+
+- **The player drives.** "Auto driving" and "Auto gas" start off, and older saves lose them once (`cfg.handOn`). Both can be switched on again in Setup. "Steering assist" still catches slides but no longer turns the wheel along the road unless Auto gas is on. The first two missions begin with a hint for the gas (`"hand": true` in their `teach`).
+- **Free drive.** A new button on the home screen opens the city at once, without a mission first. The next mission waits in its light.
+- **Off the road.** In free driving (`wild`, not in missions, races or scenes) the edge of the road is no wall any more. What stops the car is what stands there: the houses (their boxes come from the helper thread that places them), trees, lamp posts, people, parked trucks, billboards, rails, the sea wall and the water. The wheels follow the drawn slope beside each road. Soft ground has 80 % of the grip and brakes a little. The car is only put back when it is stuck for four seconds.
+- **The highway rail** has an opening of 26 m every 260 m on each side.
+- **The map.** Any spot can be touched: the way there is shown, a second touch removes the mark. A spot in the water moves to the closest road. The coast on the large map is now drawn with all its points; before it was cut too coarsely.
+- **Found on the way.** The box of a house had lost its angle (`s` was overwritten by the distance along the road), so trees could be planted inside houses. Trees now keep clear. The layout of the houses is unchanged.
+- **What stays closed.** The hills north of the highway (only Cloud Pass itself), the bridge, the houses of Old Market and all interiors. The blocks far behind the roads are simple boxes with windows; they were made to be seen from the road.
