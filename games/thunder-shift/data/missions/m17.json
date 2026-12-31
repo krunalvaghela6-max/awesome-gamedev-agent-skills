@@ -10,14 +10,41 @@
   "objective": "Win. In a food van.",
   "distance": 2700,
   "rivals": ["racer_1", "racer_2", "racer_3", "racer_4"],
+  "scenes": {
+    "van_keys": {
+      "car": {"place": "biscuit_kitchen", "forward": 3.2, "side": -1.5, "back": true, "turn": -6, "lights": false},
+      "people": [{"who": "biscuit", "place": "biscuit_kitchen", "at": [1.15, 1.0], "turn": -150}, {"who": "veer", "place": "biscuit_kitchen", "at": [0.55, -0.35], "turn": 22}],
+      "shots": [
+        {"place": "biscuit_kitchen", "from": [4.2, 1.5, -7.4], "to": [3.2, 1.45, -6.2], "look": [-0.6, 1.1, 2.5], "lens": 1.5, "seconds": 5, "lines": []},
+        {"place": "biscuit_kitchen", "from": [2.9, 1.72, 1.9], "to": [2.7, 1.7, 1.6], "look": [0.45, 1.32, -0.5], "lens": 1.7, "sounds": [[5.6, "key"]], "lines": [{"id": "m17_01", "at": 0.8}]},
+        {"place": "biscuit_kitchen", "from": [-3.4, 0.7, -5.6], "to": [-3.0, 0.8, -5.0], "look": [-1.4, 1.0, 1.6], "lens": 1.5, "seconds": 5.4, "sounds": [[0.7, "car_door"], [2.1, "start"]], "lights": true, "lines": []}
+      ]
+    },
+    "finish_line": {
+      "car": {"place": {"road": "neon", "at": 1812}, "forward": 6, "side": 5.6, "turn": 3},
+      "asleep": true,
+      "people": [{"who": "biscuit", "place": {"road": "neon", "at": 1812}, "at": [10.6, 9.5, 0.14], "turn": -110, "pose": "cheer", "shots": [0]}, {"who": "tick", "place": {"road": "neon", "at": 1812}, "at": [10.9, 12.2, 0.14], "turn": -125, "pose": "cheer", "shots": [0]}, {"who": "tock", "place": {"road": "neon", "at": 1812}, "at": [10.7, 14.2, 0.14], "turn": -135, "pose": "cheer", "shots": [0]}, {"who": "neon", "place": {"road": "neon", "at": 1812}, "at": [11.1, 6.8, 0.14], "turn": -80, "pose": "cheer", "shots": [0]}, {"who": "professor", "place": {"road": "neon", "at": 1812}, "at": [10.8, 4.4, 0.14], "turn": -60, "pose": "cheer", "shots": [0]}, {"who": "duchess", "place": {"road": "neon", "at": 1812}, "at": [10.6, 2.2, 0.14], "turn": -45, "pose": "cheer", "shots": [0]}, {"who": "biscuit", "place": {"road": "neon", "at": 1812}, "at": [10.6, 9.5, 0.14], "turn": -110, "pose": null, "shots": [1, 2]}, {"who": "tick", "place": {"road": "neon", "at": 1812}, "at": [10.9, 12.2, 0.14], "turn": -125, "pose": null, "shots": [1, 2]}, {"who": "tock", "place": {"road": "neon", "at": 1812}, "at": [10.7, 14.2, 0.14], "turn": -135, "pose": null, "shots": [1, 2]}, {"who": "neon", "place": {"road": "neon", "at": 1812}, "at": [11.1, 6.8, 0.14], "turn": -80, "pose": null, "shots": [1, 2]}, {"who": "professor", "place": {"road": "neon", "at": 1812}, "at": [10.8, 4.4, 0.14], "turn": -60, "pose": null, "shots": [1, 2]}, {"who": "duchess", "place": {"road": "neon", "at": 1812}, "at": [9.1, 8.0, 0.14], "turn": -100, "pose": null, "shots": [1, 2]}, {"who": "veer", "place": {"road": "neon", "at": 1812}, "at": [7.75, 7.7, 0.14], "turn": 95, "pose": null, "shots": [1, 2]}],
+      "shots": [
+        {"place": {"road": "neon", "at": 1812}, "from": [3.4, 1.35, 20.5], "to": [4.0, 1.45, 19.4], "look": [8.9, 1.15, 8.0], "lens": 1.6, "seconds": 5.2, "sounds": [[0.2, "cheer"]], "bed": {"sea": 0.1}, "lines": []},
+        {"place": {"road": "neon", "at": 1812}, "from": [6.5, 1.95, 4.6], "to": [6.7, 1.9, 4.9], "look": [9.7, 1.35, 10.0], "lens": 1.5, "sounds": [[0.2, "car_door"]], "bed": {"sea": 0.12}, "lines": [{"id": "m17_05", "at": 1.3}]},
+        {"place": {"road": "neon", "at": 1812}, "from": [10.35, 1.68, 5.5], "to": [10.25, 1.66, 5.7], "look": [8.1, 1.3, 8.8], "lens": 1.5, "bed": {"sea": 0.12}, "lines": [{"id": "m17_06", "at": 0.5}]}
+      ]
+    }
+  },
+  "ready": true,
+  "course": {"road": "kitchen", "at": 155, "dir": -1, "length": 2620, "back": 40, "via": [{"road": "loop", "at": 1400}, {"road": "bay", "at": 200}, {"road": "neon", "at": 900}], "marks": {"last_corner": {"road": "neon", "at": 36}}},
+  "grid": {"player": 4, "cols": 2, "first": 4, "row": 8, "stagger": 3, "wide": 1.5},
+  "before": "van_keys",
+  "field": {"pace": 0.76, "top": 113},
+  "crowd": [{"who": "tock", "at": 2610.0, "x": 10.6, "turn": -120, "up": 0.14}, {"who": "tick", "at": 2612.6, "x": 11.2, "turn": -95, "up": 0.14}, {"who": "biscuit", "at": 2615.2, "x": 10.6, "turn": -90, "up": 0.14}, {"who": "neon", "at": 2617.8, "x": 11.2, "turn": -75, "up": 0.14}, {"who": "professor", "at": 2620.4, "x": 10.6, "turn": -100, "up": 0.14}, {"who": "duchess", "at": 2623.0, "x": 11.2, "turn": -80, "up": 0.14}],
   "win": {"position": 1},
   "voice": [
     {"id": "m17_01", "on": "scene", "scene": "van_keys"},
     {"id": "m17_02", "on": "grid"},
     {"id": "m17_03", "on": "after", "line": "m17_02"},
     {"id": "m17_04", "on": "event", "name": "last_corner"},
-    {"id": "m17_05", "on": "after_race"},
-    {"id": "m17_06", "on": "after", "line": "m17_05"}
+    {"id": "m17_05", "on": "scene", "scene": "finish_line"},
+    {"id": "m17_06", "on": "scene", "scene": "finish_line"}
   ],
-  "after": {"unlocks": ["m18"]}
+  "after": {"scenes": ["finish_line"], "unlocks": ["m18"]}
 }

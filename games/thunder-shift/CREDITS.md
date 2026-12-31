@@ -105,6 +105,10 @@ Nothing was taken from elsewhere. The cars of Duchess, Hammer and Marsh's driver
 
 Nothing was taken from elsewhere. The cars of Neon and the Professor, the drift, the camera poles, the fire, lightning and thunder, the burned garage and the drawn room of the scene `marsh_watches` (`tempest`) are worked out in code.
 
+## Chapter 4 (Phase 8)
+
+Nothing was taken from elsewhere. Dawn, the flood, Bash's lock-up, the inside of the lighthouse, the cloth, the car of Badge, the new figures, the piano, the cheer, the steps, doors, stick and starter are worked out in code. Static's voice is Tara's own computer voice, made lower in the page.
+
 ## The rest of the game
 
 | What | Source | Licence |

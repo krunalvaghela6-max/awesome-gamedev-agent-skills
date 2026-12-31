@@ -6,10 +6,32 @@
   "clock": "05:40",
   "playerCar": "monsoon",
   "start": {"x": 1200, "z": 560},
-  "route": ["sealink_north", "depot"],
+  "route": ["sealink_north", "marsh_depot"],
   "objective": "Drive",
   "distance": 2300,
-  "win": {"arrive": "depot"},
+  "scenes": {
+    "under_the_cover": {
+      "dawn": 0.8,
+      "asleep": true,
+      "car": {"place": {"road": "sealink", "at": 64}, "forward": 0, "side": -22.2, "turn": 90, "lights": false},
+      "cloth": {"shot": 1, "at": 2.2, "seconds": 6.0},
+      "people": [{"who": "bash", "place": {"road": "sealink", "at": 64}, "at": [-25.1, -2.35], "turn": 70, "shots": [1, 2]}, {"who": "bash", "place": {"road": "sealink", "at": 64}, "at": [-19.3, 1.15], "turn": 8, "shots": [3]}, {"who": "bash", "place": {"road": "sealink", "at": 64}, "at": [-18.6, 1.7], "turn": 90, "shots": [4], "walk": {"shot": 4, "at": 0.4, "speed": 1.05}}, {"who": "veer", "place": {"road": "sealink", "at": 64}, "at": [-19.0, 2.5], "turn": -120, "shots": [1, 2]}, {"who": "veer", "place": {"road": "sealink", "at": 64}, "at": [-19.1, 2.35], "turn": 188, "shots": [3]}, {"who": "veer", "place": {"road": "sealink", "at": 64}, "at": [-20.4, 3.55], "turn": 100, "shots": [4]}],
+      "shots": [
+        {"place": {"road": "sealink", "at": 64}, "from": [-6.4, 1.7, -11.5], "to": [-7.4, 1.6, -10.2], "look": [-19.0, 1.7, 1.0], "lens": 1.5, "seconds": 5.5, "sounds": [[0.2, "wave"]], "bed": {"sea": 0.3, "wind": 0.1}, "lines": []},
+        {"place": {"road": "sealink", "at": 64}, "from": [-17.9, 1.35, -2.6], "to": [-18.1, 1.2, -2.3], "look": [-22.6, 0.85, 0.25], "lens": 1.5, "seconds": 9.4, "sounds": [[2.2, "cloth"]], "bed": {"sea": 0.14}, "lines": [{"id": "m18_01", "at": 0.6}]},
+        {"place": {"road": "sealink", "at": 64}, "from": [-18.0, 1.85, 3.35], "to": [-18.2, 1.8, 3.2], "look": [-22.6, 0.95, 0.4], "lens": 1.6, "seconds": 4, "bed": {"sea": 0.14}, "lines": [{"id": "m18_02", "at": 0.6}]},
+        {"place": {"road": "sealink", "at": 64}, "from": [-20.5, 1.45, 3.6], "to": [-20.4, 1.45, 3.5], "look": [-18.4, 1.35, 0.9], "lens": 1.7, "sounds": [[4.6, "key"]], "bed": {"sea": 0.14}, "lines": [{"id": "m18_03", "at": 0.6}]},
+        {"place": {"road": "sealink", "at": 64}, "from": [-25.6, 1.5, 3.1], "to": [-25.3, 1.5, 2.9], "look": [-16.5, 1.2, 1.0], "lens": 1.6, "seconds": 8.0, "steps": [0.4, 0.66, 11, "gravel"], "bed": {"sea": [0.14, 0.22]}, "lines": [{"id": "m18_04", "at": 1.0}]},
+        {"place": {"road": "sealink", "at": 64}, "from": [-17.1, 0.62, -1.5], "to": [-16.4, 0.68, -2.0], "look": [-20.4, 0.66, 0.0], "lens": 1.7, "seconds": 6.0, "sounds": [[0.4, "car_door"], [1.7, "start"]], "start": 2.3, "bed": {"sea": 0.18}, "lines": []}
+      ]
+    }
+  },
+  "ready": true,
+  "from": {"road": "sealink", "at": 70, "dir": 1},
+  "before": "under_the_cover",
+  "dawn": 1,
+  "music": "piano",
+  "win": {"arrive": "marsh_depot"},
   "voice": [
     {"id": "m18_01", "on": "scene", "scene": "under_the_cover"},
     {"id": "m18_02", "on": "scene", "scene": "under_the_cover"},

@@ -11,6 +11,10 @@
   "distance": 6300,
   "rivals": ["badge"],
   "police": 3,
+  "ready": true,
+  "course": {"road": "highway", "at": 6310, "dir": -1, "length": 6190, "back": 60, "via": [{"road": "highway", "at": 200}]},
+  "grid": {"player": 1, "cols": 2, "first": 4, "stagger": 6, "wide": 1.8},
+  "hunt": {"at": 20, "heat": 1, "car": "fast", "keen": 0.24},
   "win": {"position": 1},
   "voice": [
     {"id": "m20_01", "on": "grid"},

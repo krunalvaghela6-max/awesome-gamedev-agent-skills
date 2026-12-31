@@ -290,3 +290,26 @@ Phase 7 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 12 to 16, drift scor
 - **Repaired on the way.** In front of the container pier there was land where the sea belongs. The container ship lies 28 m farther along the quay, and one piece of the kerb is missing, where the car goes through. No rain falls inside the garage in scenes.
 - **Changed numbers.** Mission 15 is 9.0 km instead of 7.8, because the built loop is longer; his 3:30 stay. Mission 14 is 9.9 km instead of 9.7, 16 is 2.8 km instead of 3.0. Two of the cameras stand on the Neon Mile only 100 m apart, because the car needs the rest of the road to be fast again after the ring road.
 - **Stand-ins.** The cars of Neon, the Professor and Marsh's drivers, all people (no moving faces or hands), the drawn room, fire, thunder and all sounds, the computer voices. Night traffic is still missing.
+
+## Chapter 4, Monsoon
+
+The rain has stopped. The streets stand under water, the sky is grey. `dawn.js` keeps the light and the water, `foley.js` the sounds of things. Missions, places, lines and pictures of the scenes are data as before.
+
+| Mission | What | Won | Lost |
+|---|---|---|---|
+| 17 Borrowed Keys | 2.6 km from Biscuit's kitchen to the end of the Neon Mile, in the food van against four racers | first place | second or worse. Without Boost the van loses |
+| 18 What Bash Kept | the Sea Link at 5:40, no clock, no opponent | arrive | cannot be lost |
+| 19 Head On | 4:00 against Inspector D'Souza alone, any road | the four minutes are over | four seconds at a standstill beside her |
+| 20 Badge, No. 2 | 6.2 km from the toll plaza to the harbour gate; after 20 s three police cars come, for the player only | before Badge | behind Badge, or arrested. A computer driver who only holds Boost won 22 of 27 first tries, without Boost 1 of 8 |
+| 21 Static | 3.3 km from the kitchen to the lighthouse in 2:15, three cars that push | arrive | time, or the car is at 0 % |
+
+- **Dawn and flood.** `dawn` and `flood` in the chapter: two numbers that the road, the sky, the sea, the mist and the cars read. Mission 18 asks for full daylight. Puddles are deeper and hold the wheels a little, at most about 1.5 m/s of speed per second at 144 km/h. Every other chapter and mode has both at 0 and looks as before.
+- **The reveal.** It has to work with closed eyes: a car door, gravel, the sea, an iron door that shuts the sea out, 22 steps on iron while the hiss of a radio grows, three on wood, a line in Static's voice that turns into another voice halfway, the click of the radio, a chair, a stick, a dragged foot. The test `who Static is can be heard with closed eyes` holds this order, and that the words on the screen say "Static" until the voice has changed.
+- **The disguise.** Tara's own recording, four semitones lower with the radio in front of it, made in the page while the game runs (`foley.shifted`). In mission 21 it slips once on the road (`mask: slips`) and comes off in the tower (`mask: off`).
+- **Scenes.** `van_keys`, `finish_line` (the six beaten ones on the pavement), `under_the_cover`, `siren_off`, `m21_key`. New words for shots: `path` and `looks` (a camera that walks), `sounds`, `steps`, `bed`, `siren`, `start`. New for people: `pose`, `walk`, `shots`. A figure is always seen from behind, from the side or far away.
+- **The cloth.** A sheet laid over the real shape of Monsoon, read from her body, and pulled off along her length.
+- **New places.** Bash's lock-up on a small quay beside the first metres of the Sea Link, and the inside of the lighthouse, which stands by itself under the rock where nobody drives.
+- **Police that keep up.** `hunt` and `chief` in a mission: they know where the player is, and drive faster while they are far. Chases outside these missions are unchanged. In a race a patrol car that holds the player at a crawl for a second and a half gives way for three seconds (`ease`).
+- **Fair play.** As in chapter 3, 17, 20 and 21 get a little easier after each lost try, up to the fourth.
+- **Changed numbers.** Mission 17 is 2.6 km instead of 2.7, 20 is 6.2 km instead of 6.3. The four racers in 17 drive at 76 % and at most 113 km/h, or nobody could beat them with a van.
+- **Stand-ins.** The car of Badge, all people (no moving faces or hands), the crowd's cheer, the piano, all sounds, the computer voices. Night traffic is still missing.
