@@ -125,6 +125,10 @@ Nothing was taken from elsewhere. The three ramps, the sound desk and the pages 
 
 Nothing was taken from elsewhere. Driving off the road, the height of the ground and the marks on the map are worked out in code.
 
+## One world and the large map (1.0.16)
+
+Nothing was taken from elsewhere: the picture of the land is computed from the game's own coast, hills and houses, no map service or satellite photo is used. `find-skills` was only used to look for guidance.
+
 ## The rest of the game
 
 | What | Source | Licence |

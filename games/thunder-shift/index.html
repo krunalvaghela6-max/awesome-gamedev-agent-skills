@@ -11435,6 +11435,8 @@ function farDraw(S,u,mode){
  for(const p of f.parts){
   const d=hypot(p.ball[0]-cam.x,p.ball[2]-cam.z),r=p.ball[3];let on=mode===1?d+r>560:mode===2?p.kind==='bg'&&d-r<(cfg.quality?330:200)||p.kind==='road'&&d-r<330:d-r<604;
   if(on&&p.i>=0&&tiles[p.i].up)on=false;if(on&&mode===2&&p.kind==='road'&&d<120)on=false;
+  // Houses and streets the haze has swallowed altogether.
+  if(on&&mode===1&&(p.kind==='bg'||p.kind==='road')&&airShow[3]*(d-r)>4)on=false;
   if(on)on=inSight(p.ball[0],p.ball[1],p.ball[2],r);
   if(on){if(a>=0&&b===p.from)b=p.from+p.n;else{flush();a=p.from;b=p.from+p.n}}else flush()
  }
@@ -11720,7 +11722,7 @@ const lines=o=>{if(!o.above){o.above=[];const n=Math.ceil(o.len/9);for(let i=0;i
 const wide=o=>o.id==='highway'?3:o.L>1?2:1;
 // Everything that does not move, once for each view; a drag or zoom moves this picture until it is drawn anew.
 function still(){
- const V=A.pic,z=min((devicePixelRatio||1),2),w=W*1.4,h=H*1.4;
+ const V=A.pic,w=W*1.4,z=min(devicePixelRatio||1,2,3600/max(w,H*1.4)),h=H*1.4;
  if(V){const f=A.k/V.k,sx=abs(A.cx-V.cx)*A.k,sz=abs(A.cz-V.cz)*A.k,cover=w*f/2-sx>=W/2-1&&h*f/2-sz>=H/2-1;if(V.w===w&&V.h===h&&V.lots===!!wild.lots&&cover&&(abs(f-1)<.004||(f>.6&&f<1.7&&(A.fingers.size||performance.now()-A.moved<130)))){if(abs(f-1)>=.004)dirty=true;return V}}
  const t0=performance.now(),c=V&&V.w===w&&V.h===h?V.c:document.createElement('canvas');c.width=round(w*z);c.height=round(h*z);const o=c.getContext('2d'),k=A.k,cx=A.cx,cz=A.cz,X=x=>w/2+(x-cx)*k,Y=y=>h/2-(y-cz)*k,inX=w/2/k,inZ=h/2/k;
  o.setTransform(z,0,0,z,0,0);o.fillStyle='#10242e';o.fillRect(0,0,w,h);o.lineJoin=o.lineCap='round';
@@ -11729,8 +11731,10 @@ function still(){
  land();o.strokeStyle='#e9dfc055';o.lineWidth=max(1,5*k);o.stroke();
  // Shadows first, then the roofs.
  if(k>.045){const L=blocks(),far=k<.16,poly=(b,dx,dz)=>{const x=X(b[0]+dx),y=Y(b[1]+dz),u=b[2]*k,v=b[3]*k,p=b[4]*k,q=b[5]*k;o.moveTo(x+u+p,y+v-q);o.lineTo(x-u+p,y-v-q);o.lineTo(x-u-p,y-v+q);o.lineTo(x+u-p,y+v+q);o.closePath()},see=b=>abs(b[0]-cx)<inX+b[6]&&abs(b[1]-cz)<inZ+b[6];
-  if(!far){o.beginPath();for(const l of L)for(const b of l)if(see(b))poly(b,3.5,-4.5);o.fillStyle='#0a0c0c70';o.fill()}
-  L.forEach((l,i)=>{o.beginPath();for(const b of l)if(see(b))poly(b,0,0);o.fillStyle=roofs[i];o.fill();if(k>.55){o.strokeStyle='#e9e0cc3c';o.lineWidth=1;o.stroke()}})}
+  // Small bundles: one path with thousands of roofs in it is many times slower.
+  const paint=(l,dx,dz,edge)=>{let n=0;o.beginPath();for(const b of l)if(see(b)){poly(b,dx,dz);if(++n===24){o.fill();if(edge)o.stroke();o.beginPath();n=0}}if(n){o.fill();if(edge)o.stroke()}};
+  if(!far){o.fillStyle='#0a0c0c70';for(const l of L)paint(l,3.5,-4.5)}
+  o.strokeStyle='#e9e0cc3c';o.lineWidth=1;L.forEach((l,i)=>{o.fillStyle=roofs[i];paint(l,0,0,k>.55)})}
  const R=Object.values(roam.net.roads).sort((a,b)=>wide(a)-wide(b)),path_=r=>{o.beginPath();lines(r).forEach((p,i)=>i?o.lineTo(X(p[0]),Y(p[1])):o.moveTo(X(p[0]),Y(p[1])))},size=r=>max([0,2.1,3,3.8][wide(r)]*clamp(A.k/.13,.62,1),r.half*2*k);
  for(const r of R){path_(r);o.strokeStyle='#15130fd0';o.lineWidth=size(r)+max(1.6,3*k);o.stroke()}
  for(const r of R){path_(r);o.strokeStyle=['','#cfc8b8','#f1e8d2','#f0b95a'][wide(r)];o.lineWidth=size(r);o.stroke();if(r.L>1&&k>.4){path_(r);o.strokeStyle='#7a6f5c';o.lineWidth=max(1,.5*k);o.stroke()}}
@@ -11761,7 +11765,7 @@ function draw(){
  const p=route(),z=clamp(min(W,H)*.030,11,15),on=(a,b,m=30)=>a>-m&&a<W+m&&b>-m&&b<H+m;
  if(p&&p.pts.length>1){const l=p.pts.filter(q=>!q[2]).map(q=>uv(q[0],q[1])),x=max(4,8*A.k);g.lineJoin=g.lineCap='round';pathDraw(l,'#06212c',x+3.5);pathDraw(l,'#35c8ff',x);const e=p.pts[p.pts.length-1];if(e[2]){g.setLineDash([2,x*1.7]);pathDraw([l[l.length-1],uv(e[0],e[1])],'#35c8ff',x*.8);g.setLineDash([])}}
  // Districts in large letters, then the twelve places, each name on a free side of its dot.
- const taken=[],put=(s,x,y,F,al)=>{g.font='700 '+F+'px Panel,sans-serif';const n=g.measureText(s).width,L=x-(al==='right'?n:al==='center'?n/2:0);return [L-2,y-F*.6,L+n+2,y+F*.6]},free=b=>b[0]>4&&b[2]<W-4&&taken.every(o=>o[2]<b[0]||o[0]>b[2]||o[3]<b[1]||o[1]>b[3]);
+ const own=uv(me.X,me.Z),taken=[[own[0]-15,own[1]-15,own[0]+15,own[1]+15]],put=(s,x,y,F,al)=>{g.font='700 '+F+'px Panel,sans-serif';const n=g.measureText(s).width,L=x-(al==='right'?n:al==='center'?n/2:0);return [L-2,y-F*.6,L+n+2,y+F*.6]},free=b=>b[0]>4&&b[2]<W-4&&taken.every(o=>o[2]<b[0]||o[0]>b[2]||o[3]<b[1]||o[1]>b[3]);
  const P=roam.places.map((q,i)=>{const e=roam.goalAt(q),o=roam.spot(roam.net.roads[e.r],e.s,e.x);return [q,i,...uv(o.x,o.z)]});for(const [,,a,b] of P)taken.push([a-6,b-6,a+6,b+6]);
  districts().forEach((q,i)=>{const r=roam.net.roads[q.road],F=clamp(z*1.18*(A.k/.12)**.25,13,22);if(!q.mid){let x=0,y=0,n=0;for(const o of lines(r)){x+=o[0];y+=o[1];n++}q.mid=[x/n,y/n]}const [a,b]=uv(...q.mid);if(!on(a,b))return;const o=put(q.name,a,b,F,'center');taken.push(o);halo(q.name.toUpperCase(),a,b,F,G&&G.name===q.name?'#35c8ff':'#fff6df');hit('dist'+i,a,b,max(60,F*q.name.length*.7),40)});
  for(const [q,i,a,b] of P){if(!on(a,b))continue;const act=G&&G.name===q.name;dot(a,b,act?7:5.4,'#17110a');dot(a,b,act?5.4:3.9,act?'#35c8ff':gold);const F=z,t=[[10,0,'left'],[-10,0,'right'],[8,F*1.2,'left'],[-8,F*1.2,'right'],[8,-F*1.2,'left'],[-8,-F*1.2,'right'],[0,F*1.5,'center'],[0,-F*1.5,'center']].find(t=>free(put(q.name,a+t[0],b+t[1],F,t[2])));if(t){taken.push(put(q.name,a+t[0],b+t[1],F,t[2]));halo(q.name,a+t[0],b+t[1],F,act?'#9be6ff':milk,t[2])}hit('goal'+i,a,b,44,40)}

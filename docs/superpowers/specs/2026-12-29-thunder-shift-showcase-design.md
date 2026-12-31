@@ -372,3 +372,16 @@ Asked for: go anywhere on the map, and no automatic driving. `tests/web/thunder-
 - **The map.** Any spot can be touched: the way there is shown, a second touch removes the mark. A spot in the water moves to the closest road. The coast on the large map is now drawn with all its points; before it was cut too coarsely.
 - **Found on the way.** The box of a house had lost its angle (`s` was overwritten by the distance along the road), so trees could be planted inside houses. Trees now keep clear. The layout of the houses is unchanged.
 - **What stays closed.** The hills north of the highway (only Cloud Pass itself), the bridge, the houses of Old Market and all interiors. The blocks far behind the roads are simple boxes with windows; they were made to be seen from the road.
+
+## One world and the large map: version 1.0.16
+
+Asked for: all maps as one world, a very realistic map, mark a place and see on the map where to drive. `tests/web/thunder-shift-one-world.test.mjs` checks it.
+
+- **One world.** The four old circuits lie in Varuna Bay now, as districts with houses, lamps, wet roads and their own look: Sunset Bay (palms, small hotels), Copper Pass (trees, boulders), Neon Port (towers), Iron Harbor (sheds, containers). They keep the shape of the circuit, with softer hills and flat junctions. Eight new roads join them to the city: Beach Road, Shore Lane, Copper Road, Tower Lane, Port Road, Dockside Lane, Iron Road, Harbor Lane (these names are new; the plan has none for them). Old Market was part of the city before. In missions nobody is led over the new roads, so their courses are unchanged.
+- **The large map** (`atlas`). The land is painted once by the helper thread as a picture from above: sea by depth, shore, meadows, woods, hills lit from the north-west, town. Over it come the roof and shadow of every house from the real layout, the roads by rank and their names. Drag, wheel or two fingers move and grow it; + and - and "where am I" are buttons; keys: arrows, +, -, Enter, Esc. The drive waits while it is open.
+- **Marks.** A touch on any spot, place or district sets the mark. The map stays, shows the way and its length, and DRIVE closes it. `districts` in `data/world.json` holds the six district names.
+- **On the way.** A small card at the top names the next turn, its distance and its road, or says "Turn round" when the other direction is more than 400 m shorter. A marker stands over the goal, the round map shows the line in the same blue. None of it in missions.
+- **Home screen.** FREE DRIVE is now OPEN WORLD. The separate Old Market laps stay as MARKET LAPS. PURSUIT and OUTRUN still run on the old separate circuits.
+- **Changed numbers.** The second hill of Freight Highway (6 000 m road, from 4 300 m) ends at 5 200 m instead of 5 760 m, because Iron Road joins at 5 411 m.
+- **Repaired.** A mark was lost silently when the player steered near a junction (since 1.0.15); it stays now until it is reached or removed. The camera climbed over the car at kerbs and on slopes in free driving. A covered parked car could stand in a junction.
+- **Speed.** Houses and streets the haze has swallowed are no longer drawn: 17 to 29 % fewer triangles in the wide views, with no visible difference in the pictures compared.
