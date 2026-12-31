@@ -21,7 +21,7 @@ export function seconds(b) {
 }
 
 export function build() {
-  const { cast, lines } = json('voice.json'), { places, chapters, credits, drivers, police } = json('world.json'), voices = {}, missing = [];
+  const { cast, lines } = json('voice.json'), { places, chapters, credits, drivers, police, bay } = json('world.json'), voices = {}, missing = [];
   const missions = readdirSync(here('../data/missions')).filter(f => f.endsWith('.json')).sort().map(f => json('missions/' + f));
   const spoken = lines.map(({ id, speaker, text, effect }) => {
     const f = here(`../audio/voice/${id}.mp3`);
@@ -31,7 +31,7 @@ export function build() {
   });
   const names = Object.fromEntries(Object.entries(cast).map(([k, v]) => [k, v.name]));
   const safe = o => JSON.stringify(o).replace(/<\//g, '<\\/');
-  return { missing, story: safe({ places, chapters, credits, drivers, police, cast: names, missions, lines: spoken }), voices: safe(voices) };
+  return { missing, story: safe({ places, chapters, credits, drivers, police, bay, cast: names, missions, lines: spoken }), voices: safe(voices) };
 }
 
 export const page = here('../index.html');

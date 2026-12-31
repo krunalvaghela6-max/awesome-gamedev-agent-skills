@@ -333,4 +333,18 @@ Phase 9 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 22 to 25, the cyclon
 - **Clock.** In 22 to 25 it follows the way, not the seconds, so it is 3:40 at the city line for a slow and a fast driver.
 - **Fair play.** As before, everything gets a little easier after each lost try, up to the fourth.
 - **Changed numbers.** The jump asks for 200 km/h, and 4 km/h less after each lost try.
-- **Stand-ins.** The cars of Zero and Marsh, the ship, all people (no moving faces or hands), all sounds and the music, the computer voices. Night traffic is still missing.
+- **Stand-ins.** The cars of Zero and Marsh, the ship, all people (no moving faces or hands), all sounds and the music, the computer voices. Night traffic came with Phase 10.
+
+## The finish: voice notes, street races, upgrades, traffic
+
+Phase 10, the last one: finished when the whole game can be played from the first drive to the city line without an error on High and Low. Everything here is data in the `bay` part of `data/world.json`; `bay.js` holds the rules. `tests/web/thunder-shift-finish.test.mjs` checks it.
+
+- **Money.** A mission pays 200 and 40 more for each one after it, once. An arrest costs a tenth of the money, at least 100 and at most 1 500, never more than there is.
+- **Upgrades.** Three levels each for engine (power +6, +12, +18 %), tyres (grip +3, +6, +9 %), brakes (+8, +16, +25 %) and Boost (burns 10, 20, 30 % slower and fills faster). They belong to the driver, not to the car, and the other drivers' cars never get them. All twelve cost 24 400.
+- **Street races.** Old Market, Harbour, Freight Highway, Cloud Pass, Neon Mile, Sea Link, each at a golden light on the road and as often as one likes, after mission 2. First gets the prize, second half, third a quarter. The rivals drive cars like the player's, a little weaker (0.85). From 3:00 to 3:40 the prize is double and there are no police; outside it, and all night after mission 25, a patrol joins after 16 seconds.
+- **Voice notes.** Eight phones lie at the edge of the road and give a blue light. Driving past slowly is enough. They can be heard again from the pause menu. The last one is there only after mission 21.
+- **Traffic.** 20, 28 or 36 cars near the player on Low, Medium and High, 8 on Cloud Pass, none in missions, races or the cyclone. They keep their lane and their speed; a car that is hit becomes a real body and stays behind. Easy driving stays behind a slow car and passes when the other lane is free. It can be switched off in Settings.
+- **Pages.** Upgrades, races and voice notes hang in the pause menu, and fit an upright phone. A gamepad starts a street race with Y, the keyboard with Enter.
+- **Changed numbers.** The Harbour phone lies at the fence of the pavement and the one of the car park in front of the car park on Neon Mile, because the roof cannot be driven on. The race on Sea Link runs on to Neon Mile, 3.7 km.
+- **Not used.** Pip's line for a long jump: there is no jump in free driving.
+- **Stand-ins that stay.** All cars, people (no moving faces or hands), sounds and music are made in code, the voices are computer voices, the four traffic cars are simple shapes.

@@ -40,6 +40,11 @@ for (const [n, name] of [[0, 'first'], [1, 'second'], [2, 'third'], [3, 'fourth'
   assert.deepEqual(await read(run, `[tale.m.n>${n}||tale.phase==='won',pages]`), [true, 0]); assert.deepEqual(errors, []);
 });
 
+test('mission 23: one truck after the other in the same night, as it is played', { timeout: 160000 }, async t => {
+  const o = await begin(t, 23), { run, errors } = o; await run(play(200, `(${OPEN},tale.m.n>0||tale.phase==='lost')`, BOOST)); assert.equal(await run('tale.m.n'), 1);
+  await run(play(200, `(${OPEN},tale.m.n>1||tale.phase==='lost')`, BOOST)); assert.equal(await run('tale.m.n'), 2, 'the second truck, right after the first'); assert.deepEqual(errors, []);
+});
+
 const CHASE = brake => `(()=>{const c=race.cars[0],f=c?me.s-c.s:0;return {boost:me.nitro>5&&!finale.flown,brake:${brake}}})()`;
 test('mission 24: over the gap, then one long press of the brake stops Marsh, and the last drive follows', { timeout: 160000 }, async t => {
   const o = await begin(t, 24), { run, errors } = o;

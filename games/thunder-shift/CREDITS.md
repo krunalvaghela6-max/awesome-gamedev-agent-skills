@@ -113,6 +113,10 @@ Nothing was taken from elsewhere. Dawn, the flood, Bash's lock-up, the inside of
 
 Nothing was taken from elsewhere. The cyclone, the power cuts, the trucks and their boxes, the ship, the raised bridge, the jump, the car of Gideon Marsh, the painted wall, the credits, and the two new pieces of music are worked out in code.
 
+## The finish (Phase 10)
+
+Nothing was taken from elsewhere. The night traffic, the phones and their light, the street races, the upgrades and their pages (`bay`) are worked out in code. The eight messages are computer voices like the others.
+
 ## The rest of the game
 
 | What | Source | Licence |
