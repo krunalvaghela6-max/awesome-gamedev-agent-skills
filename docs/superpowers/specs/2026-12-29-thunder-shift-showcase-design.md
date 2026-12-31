@@ -346,5 +346,6 @@ Phase 10, the last one: finished when the whole game can be played from the firs
 - **Traffic.** 20, 28 or 36 cars near the player on Low, Medium and High, 8 on Cloud Pass, none in missions, races or the cyclone. They keep their lane and their speed; a car that is hit becomes a real body and stays behind. Easy driving stays behind a slow car and passes when the other lane is free. It can be switched off in Settings.
 - **Pages.** Upgrades, races and voice notes hang in the pause menu, and fit an upright phone. A gamepad starts a street race with Y, the keyboard with Enter.
 - **Changed numbers.** The Harbour phone lies at the fence of the pavement and the one of the car park in front of the car park on Neon Mile, because the roof cannot be driven on. The race on Sea Link runs on to Neon Mile, 3.7 km.
+- **Repaired.** In mission 23 the second truck never counted as stopped when it was played right after the first; the floodlights of the dock cranes ended in a hard line on the road.
 - **Not used.** Pip's line for a long jump: there is no jump in free driving.
 - **Stand-ins that stay.** All cars, people (no moving faces or hands), sounds and music are made in code, the voices are computer voices, the four traffic cars are simple shapes.

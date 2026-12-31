@@ -8974,6 +8974,8 @@ function lampAt(r,l){const [c,p,d]=lampLook(r);if(l.twin){onRoad(r,l.s,0,r.id===
 // Lamps of the neighbouring pieces light this one too.
 function borrow(own){
  const near=[];for(const r of Object.values(net.roads)){const [c,p,d]=lampLook(r);for(const l of lampsOf(r)){const q=spot(r,l.s,l.x);if(own(r,l.s)||hypot(q.x-O[0],q.z-O[2])>78)continue;for(const e of l.twin?[-1,1]:[0]){const x=l.twin?l.arm*e:l.x-l.q*1.84,o=spot(r,l.s,x);near.push({x:o.x-O[0],y:o.y+(l.twin?l.h+.2:l.h+.2)-O[1],z:o.z-O[2],c:c.map(v=>v*(l.twin?p*.62:p)),R:d,soft:.14,down:1,n:[0,0,0],next:1})}}}
+ // And the two floodlights under each crane that stands over the road.
+ const b=net.roads.breakwater;if(b)for(const s of CRANES)if(!own(b,s))for(const q of [-1,1]){const o=spot(b,s,q*4.6);if(hypot(o.x-O[0],o.z-O[2])<78)near.push({x:o.x-O[0],y:o.y+11.2-O[1],z:o.z-O[2],c:flood.map(v=>v*120),R:30,soft:.5,down:1,n:[0,0,0],next:1})}
  return near
 }
 // ---- Junctions: the ground is cut out of small squares along one smooth line, so corners are round ----------------
