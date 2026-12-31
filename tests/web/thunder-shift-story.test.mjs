@@ -44,7 +44,7 @@ test('the 26 mission files are complete and fit together', () => {
     if (at < 2 && at > 0) assert.ok(!who.includes('static'), `${m.id} keeps the secret`);
     if (m.ready) {
       if (m.type === 'timed_drive') assert.ok(places.has(m.route[0]) && places.has(m.route[m.route.length - 1]));
-      else assert.ok(m.course || m.from, `${m.id} has a line to drive or a place to begin`);
+      else for (const part of m.stages || [m]) { assert.ok(part.course || part.from, `${m.id} ${part.name} has a line to drive or a place to begin`); if (part.say) assert.ok(part.say.every(i => m.voice.some(v => v.id === i)), `${m.id} ${part.name}: its lines`); }
       for (const s of m.after.scenes || []) {
         const c = m.scenes[s], spots = [q => [q.from, q.look], q => [...q.path, ...q.looks]], said = m.voice.filter(v => v.scene === s).map(v => v.id), lines = c.shots.flatMap(q => q.lines.map(l => l.id)); assert.deepEqual(lines, said, `${s}: its lines, in order`);
         if (c.still) assert.ok(voice.lines.some(l => l.id === c.message)); else assert.ok(c.shots.every(q => q.drawn === 'room' ? c.room && q.seconds > 0 : (typeof q.place === 'object' ? /^[a-z_]+$/.test(q.place.road) && q.place.at > 0 : places.has(q.place) || q.place === 'lamp_room') && spots[q.path ? 1 : 0](q).every(p => p.length === 3 && p.every(Number.isFinite)) && q.lens > 0));
