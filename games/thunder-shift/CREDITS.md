@@ -97,6 +97,10 @@ The words are from `THUNDER_SHIFT.md`. The voices are computer voices from the m
 
 Nothing was taken from elsewhere. The music (`song`), all other cars and the police (`crew`, `law`), the lorry, the food box, the picture of the phone with the two hands (`still`), the crash, the splash and the siren are worked out in code. The tune of the prologue and all rhythms were written for this game.
 
+## Chapter 2 (Phase 6)
+
+Nothing was taken from elsewhere. The cars of Duchess, Hammer and Marsh's drivers, the people in the scenes, the lorry and the rules of the five missions (`crew`, `night`) are worked out in code.
+
 ## The rest of the game
 
 | What | Source | Licence |

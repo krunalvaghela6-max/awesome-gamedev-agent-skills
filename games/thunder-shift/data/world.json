@@ -33,6 +33,11 @@
   "tock": {"name": "Tock", "body": 13, "colour": "#e9e6dc", "stripe": 2, "base": "hatch", "power": 1.12, "tops": 1.05, "pace": 0.96, "elastic": 0.5, "nerve": 0.3, "voice": "silver", "dot": "#b8d8ff"},
   "zero": {"name": "Zero", "body": 11, "colour": "#101214", "base": "monsoon", "power": 1.0, "tops": 1.0, "pace": 1, "bare": 1, "nerve": 0, "dot": "#8a8a90"},
   "truck": {"name": "A truck without lights", "kind": "lorry", "base": "van"},
+  "duchess": {"name": "Duchess", "body": 15, "colour": "#0f3a26", "base": "silver", "kit": "rally", "power": 1.32, "tops": 0.985, "grip": 1.05, "pace": 1.0, "habit": "early", "nerve": 0, "dot": "#4fae7c"},
+  "hammer": {"name": "Hammer", "body": 16, "colour": "#08090a", "base": "silver", "kit": "steel", "power": 1.6, "tops": 1.03, "pace": 1, "nerve": 0, "dot": "#c8ccd0"},
+  "ram_1": {"name": "Marsh’s driver", "body": 13, "colour": "#1c1f22", "base": "silver", "kit": "bar", "power": 1.9, "tops": 1.22, "mass": 1.15, "pace": 1, "nerve": 0, "dot": "#e0483a"},
+  "ram_2": {"name": "Marsh’s driver", "body": 8, "colour": "#15171a", "base": "silver", "kit": "bar", "power": 1.9, "tops": 1.22, "mass": 1.15, "pace": 1, "nerve": 0, "dot": "#e0483a"},
+  "ram_3": {"name": "Marsh’s driver", "body": 13, "colour": "#23262a", "base": "silver", "kit": "bar", "power": 1.9, "tops": 1.22, "mass": 1.15, "pace": 1, "nerve": 0, "dot": "#e0483a"},
   "patrol": {"name": "Police", "body": 13, "colour": "#e8eaea", "base": "silver", "cop": 1, "power": 1.0, "tops": 1.0, "pace": 0.96},
   "interceptor": {"name": "Police interceptor", "body": 8, "colour": "#15181c", "base": "silver", "cop": 1, "power": 1.5, "tops": 1.14, "grip": 1.06, "pace": 0.95},
   "dsouza": {"name": "Inspector D’Souza", "body": 8, "colour": "#e8eaea", "base": "silver", "cop": 1, "power": 1.7, "tops": 1.2, "grip": 1.1, "pace": 1.0, "nerve": 0}

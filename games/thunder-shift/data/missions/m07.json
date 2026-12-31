@@ -8,13 +8,30 @@
   "start": {"x": -2300, "z": 1500},
   "route": ["container_pier", "checkpoint"],
   "objective": "Stay 25 to 80 m behind the truck",
-  "distance": 1900,
+  "distance": 1860,
+  "teach": [
+    {"on": "event", "name": "truck_moves", "until": "brake", "keys": "S brakes: drop back a little", "touch": "Hold Brake to drop back"},
+    {"on": "time", "seconds": 22, "until": "boost", "keys": "Hold Shift to catch up", "touch": "Hold Boost to catch up"}
+  ],
+  "scenes": {
+    "empty_post": {
+      "car": {"place": "checkpoint", "forward": -13, "side": 6, "lights": false},
+      "shots": [
+        {"place": "checkpoint", "from": [2.5, 1.5, -26], "to": [4.2, 1.6, -20], "look": [13, 2.2, 1], "lens": 1.5, "seconds": 4.2, "lines": []},
+        {"place": "checkpoint", "from": [14.9, 1.85, -0.5], "to": [15.75, 1.68, -0.95], "look": [17.2, 0.95, -1.3], "lens": 1.5, "lines": [{"id": "m07_04", "at": 0.7}]}
+      ]
+    }
+  },
+  "ready": true,
+  "course": {"road": "breakwater", "at": 946, "dir": -1, "length": 1860, "back": 30, "via": [{"road": "breakwater", "at": 400}, {"road": "highway", "at": 300}, {"road": "highway", "at": 1300}]},
+  "grid": {"player": 0, "cols": 1, "first": 0, "quiet": true},
+  "truck": {"driver": "truck", "at": 52, "speed": [[0, 34], [90, 52], [330, 24], [400, 62], [640, 38], [800, 18], [900, 30], [960, 74], [1180, 82], [1330, 30], [1390, 86], [1620, 48], [1690, 70]], "help": 0.26, "hold": 40},
   "win": {"follow": "truck", "near": 25, "far": 80},
   "voice": [
     {"id": "m07_01", "on": "start"},
     {"id": "m07_02", "on": "event", "name": "truck_moves"},
-    {"id": "m07_03", "on": "too_close"},
-    {"id": "m07_04", "on": "win"}
+    {"id": "m07_03", "on": "event", "name": "too_close"},
+    {"id": "m07_04", "on": "scene", "scene": "empty_post"}
   ],
-  "after": {"unlocks": ["m08"]}
+  "after": {"scenes": ["empty_post"], "unlocks": ["m08"]}
 }

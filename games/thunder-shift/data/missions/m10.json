@@ -8,9 +8,17 @@
   "start": {"x": -1550, "z": 950},
   "route": ["harbour_gate", "toll_plaza"],
   "objective": "Reach the East toll plaza",
-  "distance": 6300,
+  "distance": 6200,
   "rivals": ["ram_1", "ram_2", "ram_3"],
   "lose": "wrecked",
+  "teach": [
+    {"on": "time", "seconds": 5, "until": "steer", "keys": "A and D: move away from the red arrow", "touch": "Red arrow: steer away from it"},
+    {"on": "time", "seconds": 14, "until": "boost", "keys": "Hold Shift to pull away", "touch": "Hold Boost to pull away"}
+  ],
+  "ready": true,
+  "course": {"road": "highway", "at": 110, "dir": 1, "length": 6200, "back": 60, "via": [{"road": "highway", "at": 6000}]},
+  "grid": {"player": 0, "cols": 1, "first": 0, "row": 17, "quiet": true},
+  "ram": {"first": 1.6, "calm": 5, "every": 2.6, "rest": 3.5, "push": 8, "cost": 0.13, "more": 0.1, "goal": "the toll plaza"},
   "win": {"arrive": "toll_plaza"},
   "voice": [
     {"id": "m10_01", "on": "event", "name": "first_hit"},

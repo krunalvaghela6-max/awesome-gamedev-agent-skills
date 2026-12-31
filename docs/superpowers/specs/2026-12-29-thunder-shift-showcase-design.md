@@ -245,3 +245,24 @@ Phase 5 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 0 to 6, rivals, poli
 - **Changed numbers.** m00: 3.3 km, and Monsoon rolls at 112 km/h from the first second. m03: 3.9 km. m04 to m06: rival speeds as in `world.json`. Police: speeding is noticed above 105 km/h in the streets, 165 on wide roads.
 - **Not there yet.** The light night traffic of the plan (20 to 40 ordinary cars near the player, four models). The streets hold rivals and police only.
 - **Stand-ins.** All cars of rivals and police, the lorry, the hands and the bench in the message, the people at the garage and in the kitchen, all sounds, the computer voices.
+
+## Chapter 2, Trucks Without Lights
+
+Phase 6 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 7 to 11, fog, trucks, the drag race. Finished when all five can be won and lost correctly. `tests/web/thunder-shift-chapter2.test.mjs` wins and loses each of them. Chapter 1, free driving and the old modes are unchanged.
+
+- **Special rules** (`night`). All five run on built roads with the race engine of Phase 5. The mission file says what is different: `truck`, `ram`, `drag`, `fog`, `soft`.
+
+| Mission | Built | How it is won | How it is lost |
+|---|---|---|---|
+| 7 Follow the Dark | 1.86 km, a lorry without lamps with its own table of speeds | stay 25 to 80 m behind it, to the empty checkpoint | nearer than 25 m or farther than 80 m for a few seconds |
+| 8 The Tea Stall at the Top | 3.95 km up Cloud Pass | at the top within 3:00; a player who only steers needs about 2:26 | time runs out |
+| 9 Duchess, No. 6 | 3.92 km down in thick fog | first at the highway; she brakes early for bends | second. A driver who presses nothing loses once, then wins |
+| 10 Marsh's Drivers | 6.2 km, three cars that ram | arrive; a red arrow says from where, moving aside avoids it | the car is at 0 % |
+| 11 Hammer, No. 5 | best of three over the straight, gears by hand | change gear in the green and use boost | two runs lost |
+
+- **Fair play.** After a lost try everything is a little softer, up to the fourth. With easy driving the car keeps behind the truck, but reacts late, so brake and boost still matter. Rams never come together. Veer never rams back.
+- **Gears.** Space, or the button Gear in place of Handbrake. The green lies between 86 and 98.5 % of the red line. A clean change is quick and pushes for 0.9 s; at the limit the car changes by itself, slowly.
+- **Scenes.** `empty_post`, the checkpoint with nobody in it; `summit`, Duchess with her flask; `m11_key`, Hammer says what the trucks carry while one passes.
+- **Repaired on the way.** The light at the foot of Cloud Pass was only noticed from the pass itself; now also from the highway beside it.
+- **Changed numbers.** Lengths: 1.86, 3.95, 3.92 and 6.2 km instead of 1.9, 4.2, 4.2 and 6.3. Speeds and strength of Duchess, Hammer and the rams as in `world.json`.
+- **Stand-ins.** The cars of Duchess, Hammer and Marsh's drivers, the lorry, all people (no moving faces or hands), all sounds, the computer voices. Night traffic is still missing.

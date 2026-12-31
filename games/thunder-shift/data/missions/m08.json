@@ -8,13 +8,27 @@
   "start": {"x": 300, "z": -990},
   "route": ["pass_foot", "tea_stall"],
   "objective": "Reach the summit in 3:00",
-  "distance": 4200,
+  "distance": 3950,
   "limit": 180,
+  "scenes": {
+    "summit": {
+      "car": {"place": "tea_stall", "forward": -3.4, "side": -5.2, "turn": 28, "lights": false},
+      "cars": [{"driver": "duchess", "place": "tea_stall", "at": [-6.2, 3.4], "turn": 200, "lights": 0}],
+      "people": [{"who": "duchess", "place": "tea_stall", "at": [-8.3, 1.2], "turn": -88}],
+      "shots": [
+        {"place": "tea_stall", "from": [1.6, 1.7, -9.5], "to": [0.6, 1.6, -7.2], "look": [-8, 1.2, 1.5], "lens": 1.6, "seconds": 3.6, "lines": []},
+        {"place": "tea_stall", "from": [-6.0, 1.55, -1.2], "to": [-6.35, 1.5, -0.75], "look": [-8.4, 1.25, 1.4], "lens": 1.7, "lines": [{"id": "m08_03", "at": 0.6}]}
+      ]
+    }
+  },
+  "ready": true,
+  "course": {"road": "pass", "at": 22, "dir": 1, "length": 3950, "back": 8, "goal": "the summit", "via": [{"road": "pass", "at": 3976}], "marks": {"hairpin:1": {"road": "pass", "at": 352}}},
+  "grid": {"player": 0, "cols": 1, "first": 0},
   "win": {"arrive": "tea_stall", "seconds": 180},
   "voice": [
     {"id": "m08_01", "on": "start"},
-    {"id": "m08_02", "on": "hairpin", "number": 1},
-    {"id": "m08_03", "on": "win"}
+    {"id": "m08_02", "on": "event", "name": "hairpin:1"},
+    {"id": "m08_03", "on": "scene", "scene": "summit"}
   ],
-  "after": {"unlocks": ["m09"]}
+  "after": {"scenes": ["summit"], "unlocks": ["m09"]}
 }
