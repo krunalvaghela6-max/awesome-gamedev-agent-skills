@@ -129,6 +129,10 @@ Nothing was taken from elsewhere. Driving off the road, the height of the ground
 
 Nothing was taken from elsewhere: the picture of the land is computed from the game's own coast, hills and houses, no map service or satellite photo is used. `find-skills` was only used to look for guidance.
 
+## PURSUIT and OUTRUN in the city (1.0.17)
+
+No new files from others. The mode, its lights and its screens are drawn by the page's own code.
+
 ## The rest of the game
 
 | What | Source | Licence |

@@ -381,7 +381,22 @@ Asked for: all maps as one world, a very realistic map, mark a place and see on 
 - **The large map** (`atlas`). The land is painted once by the helper thread as a picture from above: sea by depth, shore, meadows, woods, hills lit from the north-west, town. Over it come the roof and shadow of every house from the real layout, the roads by rank and their names. Drag, wheel or two fingers move and grow it; + and - and "where am I" are buttons; keys: arrows, +, -, Enter, Esc. The drive waits while it is open.
 - **Marks.** A touch on any spot, place or district sets the mark. The map stays, shows the way and its length, and DRIVE closes it. `districts` in `data/world.json` holds the six district names.
 - **On the way.** A small card at the top names the next turn, its distance and its road, or says "Turn round" when the other direction is more than 400 m shorter. A marker stands over the goal, the round map shows the line in the same blue. None of it in missions.
-- **Home screen.** FREE DRIVE is now OPEN WORLD. The separate Old Market laps stay as MARKET LAPS. PURSUIT and OUTRUN still run on the old separate circuits.
+- **Home screen.** FREE DRIVE is now OPEN WORLD. The separate Old Market laps stay as MARKET LAPS. PURSUIT and OUTRUN still ran on the old separate circuits in this version (see 1.0.17).
 - **Changed numbers.** The second hill of Freight Highway (6 000 m road, from 4 300 m) ends at 5 200 m instead of 5 760 m, because Iron Road joins at 5 411 m.
 - **Repaired.** A mark was lost silently when the player steered near a junction (since 1.0.15); it stays now until it is reached or removed. The camera climbed over the car at kerbs and on slopes in free driving. A covered parked car could stand in a junction.
 - **Speed.** Houses and streets the haze has swallowed are no longer drawn: 17 to 29 % fewer triangles in the wide views, with no visible difference in the pictures compared.
+
+## PURSUIT and OUTRUN in the open city: version 1.0.17
+
+Asked for: join PURSUIT and OUTRUN to the open world. `tests/web/thunder-shift-runs.test.mjs` checks it. The code is one part (`spree`), all places, times and points are data (`runs` in `data/world.json`).
+
+- **Both are free driving with a purpose.** Every road, yard and shortcut of Varuna Bay may be used. The map, the blue line and the turn card of 1.0.16 lead to the exit or the next checkpoint, a blue column of light stands over it. The police are those of the story, with roadblocks and spikes. Story light, street races and phones are hidden meanwhile.
+- **PURSUIT.** Reach the exit in time. Six runs of 1.8 to 4.3 km: Old Market to the toll plaza, Neon Mile to the depot, Sunset Bay to the lighthouse, Neon Port to Cloud Pass, Toll plaza to Iron Harbor, Copper Pass to the highway. The best time of each run and level is kept. NEXT RUN goes on to the following one.
+- **OUTRUN.** 44 checkpoints lie over the whole city; the next one is chosen at random among those 450 to 1 050 m away by road (or the closest to that), never one of the last nine (at the end of a dead end an older one may come again). Each gives time by its distance, a little less every time. Score: one point a metre, 250 a checkpoint, 400 a wrecked patrol car, 50 a near miss.
+- **Levels.** Rookie, Pro and Expert (Setup, Patrols) change the time, the number of patrols and the highest heat (3, 4, 5).
+- **Takedowns.** A patrol car takes damage when the player brings the speed, much more with Boost. Two or three hard hits wreck it: it spins out, smokes and stays behind, Boost is refilled a little. Only here; in the story the police cannot be wrecked.
+- **The end** is the exit, the clock, or an arrest (four seconds standing still beside a patrol car). There is no damage meter in the city.
+- **Money.** Both pay a little into the purse of the city (250 to 500 for an escape). Missions, clock and place of the story are not touched.
+- **Where.** The two buttons on the home screen, or RACES in the pause menu of free driving. Setup, Place still offers the four closed circuits with the old rules (roadblock gaps, pick-ups, EMP, damage), and the garage starts them as TRACK PURSUIT and TRACK OUTRUN, because the garage cars belong to the circuits.
+- **Repaired.** Easy driving could stay behind a wrecked car for ever; it now pushes past. It also braked too late for a slower car in a bend; it now looks along the road instead of straight ahead (24 stretches of 70 seconds: never more than two light touches). On an upright phone the prizes of the street races lay under "After mission 2".
+- **Speed.** Same places, 1.0.16 against 1.0.17: no measurable difference in any of the four views, at Low and High.
