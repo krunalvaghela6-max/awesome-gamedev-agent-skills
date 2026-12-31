@@ -8,8 +8,12 @@
   "start": {"x": -705, "z": 0},
   "route": ["old_market", "neon_west", "neon_east", "ring_road", "highway", "old_market"],
   "objective": "Beat his ghost: 3:30",
-  "distance": 7800,
+  "distance": 9000,
   "rivals": ["professor"],
+  "ready": true,
+  "course": {"road": "loop", "at": 10, "dir": 1, "length": 8960, "back": 30, "via": [{"road": "bay", "at": 200}, {"road": "neon", "at": 900}, {"road": "ring", "at": 900}, {"road": "highway", "at": 4000}, {"road": "mill", "at": 300}, {"road": "loop", "at": 300}]},
+  "grid": {"player": 0, "cols": 2, "first": 4, "stagger": 0, "wide": 1.5},
+  "ghost": {"wait": 2.4},
   "win": {"ghost": 210},
   "voice": [
     {"id": "m15_01", "on": "start"},

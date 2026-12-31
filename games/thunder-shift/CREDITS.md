@@ -101,6 +101,10 @@ Nothing was taken from elsewhere. The music (`song`), all other cars and the pol
 
 Nothing was taken from elsewhere. The cars of Duchess, Hammer and Marsh's drivers, the people in the scenes, the lorry and the rules of the five missions (`crew`, `night`) are worked out in code.
 
+## Chapter 3 (Phase 7)
+
+Nothing was taken from elsewhere. The cars of Neon and the Professor, the drift, the camera poles, the fire, lightning and thunder, the burned garage and the drawn room of the scene `marsh_watches` (`tempest`) are worked out in code.
+
 ## The rest of the game
 
 | What | Source | Licence |

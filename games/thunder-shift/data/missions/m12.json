@@ -10,6 +10,23 @@
   "objective": "50,000 drift points in 2:30",
   "distance": 3600,
   "limit": 150,
+  "teach": [
+    {"on": "time", "seconds": 3, "until": "gear", "keys": "Hold Space to drift", "touch": "Hold Drift to slide"},
+    {"on": "time", "seconds": 11, "until": "steer", "keys": "A and D: swing the car to the other side", "touch": "Arrows swing the car to the other side"},
+    {"on": "time", "seconds": 24, "until": "boost", "keys": "Shift keeps the speed up in a drift", "touch": "Boost keeps the speed up in a drift"}
+  ],
+  "scenes": {
+    "marsh_watches": {
+      "room": true,
+      "shots": [
+        {"drawn": "room", "seconds": 7.6, "lines": [{"id": "m12_04", "at": 2.6}]}
+      ]
+    }
+  },
+  "ready": true,
+  "course": {"road": "neon", "at": 46, "dir": 1, "length": 7200, "back": 30, "via": [{"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}, {"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}, {"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}, {"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}]},
+  "grid": {"player": 0, "cols": 1, "first": 0},
+  "drift": {"rate": 13, "viewers": [2960000, 3410000]},
   "win": {"points": 50000, "seconds": 150},
   "voice": [
     {"id": "m12_01", "on": "start"},
@@ -17,5 +34,5 @@
     {"id": "m12_03", "on": "finish"},
     {"id": "m12_04", "on": "scene", "scene": "marsh_watches"}
   ],
-  "after": {"unlocks": ["m13"]}
+  "after": {"scenes": ["marsh_watches"], "unlocks": ["m13"]}
 }

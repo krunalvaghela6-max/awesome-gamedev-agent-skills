@@ -266,3 +266,27 @@ Phase 6 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 7 to 11, fog, trucks
 - **Repaired on the way.** The light at the foot of Cloud Pass was only noticed from the pass itself; now also from the highway beside it.
 - **Changed numbers.** Lengths: 1.86, 3.95, 3.92 and 6.2 km instead of 1.9, 4.2, 4.2 and 6.3. Speeds and strength of Duchess, Hammer and the rams as in `world.json`.
 - **Stand-ins.** The cars of Duchess, Hammer and Marsh's drivers, the lorry, all people (no moving faces or hands), all sounds, the computer voices. Night traffic is still missing.
+
+## Chapter 3, Burned
+
+Phase 7 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 12 to 16, drift scoring, the garage fire. Finished when the garage stays burned in free driving after mission 16. `tests/web/thunder-shift-chapter3.test.mjs` wins and loses each mission and looks at the garage afterwards. Everything before is unchanged.
+
+- **Special rules** (`tempest`). The mission file says what is different: `drift`, `battle`, `gates`, `ghost`, `fire`, `leap`, `before`.
+
+| Mission | Built | How it is won | How it is lost |
+|---|---|---|---|
+| 12 Go Live | the bay road up and down, 2:30 | 50,000 points: hold Drift and steer from side to side | time runs out |
+| 13 Neon, No. 4 | three rounds of 60 s, Neon a few metres ahead | more points in two rounds | two rounds lost; whoever only holds Drift loses at first |
+| 14 Blind Spot | 9.9 km, six camera poles | past each at over 200 km/h, within 5:00 | one camera too slow, or time. No camera ever flashes |
+| 15 The Professor, No. 3 | 9.0 km round the city, 3:30 | faster than the ghost's 3:30; he passes after 46 s without a sound and touches nobody | his time is up |
+| 16 Burned | 2.8 km from the garage to the pier, four cars that push from behind | arrive; the last metres are a film: across the yard, a jump out, the car goes into the bay | the car is at 0 % |
+
+- **The drift.** While Drift is held in 12 and 13 the car follows the road and its nose hangs up to 38 degrees to the side. Steering swings it over. The tyres of the driving model take over when the button is let go. Points are speed times angle; a chain counts up to four times and breaks at a wall, a car, or after 1.2 s without a drift. Outside these two missions the button is the handbrake as before.
+- **The fire.** Seen in a rear mirror that appears for this mission in landscape, and as light on the lane. A scene comes before the drive (`before`); a second try starts at the wheel.
+- **The garage.** One tile of the city has a second state. It is chosen from the save, so it also holds after a restart of the game. Playing mission 16 again shows the garage whole.
+- **Lightning.** In this chapter, every 9 to 24 s, with thunder worked out in code. Much weaker when the device asks for less motion.
+- **Scenes.** `marsh_watches`, a drawn room where a man from behind watches pictures that were kept from the player's own drive; `neon_video`, the bridge as it was that night, as a reflection in a window and then as film; `bash_confesses`; `pier`.
+- **Fair play.** After a lost try 12 and 13 give more points, 14 asks for 5 km/h less, the ghost takes 2 s longer, the pushes cost less, up to the fourth.
+- **Repaired on the way.** In front of the container pier there was land where the sea belongs. The container ship lies 28 m farther along the quay, and one piece of the kerb is missing, where the car goes through. No rain falls inside the garage in scenes.
+- **Changed numbers.** Mission 15 is 9.0 km instead of 7.8, because the built loop is longer; his 3:30 stay. Mission 14 is 9.9 km instead of 9.7, 16 is 2.8 km instead of 3.0. Two of the cameras stand on the Neon Mile only 100 m apart, because the car needs the rest of the road to be fast again after the ring road.
+- **Stand-ins.** The cars of Neon, the Professor and Marsh's drivers, all people (no moving faces or hands), the drawn room, fire, thunder and all sounds, the computer voices. Night traffic is still missing.

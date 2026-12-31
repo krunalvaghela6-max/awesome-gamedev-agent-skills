@@ -10,6 +10,35 @@
   "objective": "Reach the pier",
   "distance": 3000,
   "rivals": ["marsh_1", "marsh_2", "marsh_3", "marsh_4"],
+  "scenes": {
+    "bash_confesses": {
+      "bare": true,
+      "car": {"place": "bash_garage", "forward": 9.5, "side": -3.2, "back": true, "turn": 8, "lights": false},
+      "people": [{"who": "bash", "place": "bash_garage", "at": [4.25, 23.6], "turn": 90}, {"who": "veer", "place": "bash_garage", "at": [1.2, 21.2], "turn": 52}],
+      "sweep": [9.5, 12.2, 14.6, 16.6, 18.2],
+      "shots": [
+        {"place": "bash_garage", "from": [5.4, 1.62, 18.9], "to": [5.2, 1.6, 19.3], "look": [2.8, 1.25, 22.5], "lens": 1.5, "lines": [{"id": "m16_key_01", "at": 1.2}, {"id": "m16_key_02", "at": 4.0}]},
+        {"place": "bash_garage", "from": [2.3, 1.55, 25.2], "to": [2.45, 1.55, 25.0], "look": [4.6, 1.45, 23.2], "lens": 1.9, "lines": [{"id": "m16_key_03", "at": 0.6}, {"id": "m16_key_04", "at": 2.6}]},
+        {"place": "bash_garage", "from": [2.05, 1.6, 25.9], "to": [1.95, 1.6, 25.6], "look": [1.4, 1.35, 19.0], "lens": 1.7, "lines": [{"id": "m16_key_05", "at": 0.5}]}
+      ]
+    },
+    "pier": {
+      "bubbles": [36, 0, 44],
+      "car": {"place": {"road": "breakwater", "at": 926}, "forward": -40, "side": 0, "lights": false},
+      "people": [{"who": "veer", "place": {"road": "breakwater", "at": 926}, "at": [34.6, 30.9], "turn": 8}],
+      "shots": [
+        {"place": {"road": "breakwater", "at": 926}, "from": [31.0, 1.05, 23.6], "to": [31.5, 1.15, 24.6], "look": [35.6, 0.9, 36], "lens": 1.55, "seconds": 4.0, "lines": []},
+        {"place": {"road": "breakwater", "at": 926}, "from": [32.6, 2.7, 26.4], "to": [32.9, 2.9, 27.2], "look": [35.7, -1.2, 42], "lens": 1.5, "lines": [{"id": "m16_04", "at": 1.0}]}
+      ]
+    }
+  },
+  "ready": true,
+  "course": {"road": "garage", "at": 440, "dir": -1, "length": 3000, "back": 50, "careful": 1, "via": [{"road": "dock", "at": 300}, {"road": "breakwater", "at": 500}], "marks": {}},
+  "grid": {"player": 0, "cols": 1, "first": 0, "row": 9, "quiet": true},
+  "ram": {"first": 1.0, "calm": 3, "every": 2.6, "rest": 3, "push": 9, "near": 30, "long": 7, "gap": 13, "cost": 0.13, "more": 0.12, "goal": "the pier"},
+  "before": "bash_confesses",
+  "leap": {"road": "breakwater", "at": 896, "side": 34, "edge": 958.4, "x": 35},
+  "fire": {"at": 1.6, "place": "bash_garage"},
   "win": {"arrive": "container_pier"},
   "voice": [
     {"id": "m16_key_01", "on": "scene", "scene": "bash_confesses"},
@@ -22,5 +51,5 @@
     {"id": "m16_03", "on": "left_metres", "metres": 200},
     {"id": "m16_04", "on": "scene", "scene": "pier"}
   ],
-  "after": {"burned": true, "unlocks": ["m17"]}
+  "after": {"scenes": ["pier"], "burned": true, "car": "blue_hatchback", "at": "biscuit_kitchen", "unlocks": ["m17"]}
 }

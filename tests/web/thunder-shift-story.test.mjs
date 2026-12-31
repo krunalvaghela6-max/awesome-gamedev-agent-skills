@@ -47,7 +47,7 @@ test('the 26 mission files are complete and fit together', () => {
       else assert.ok(m.course || m.from, `${m.id} has a line to drive or a place to begin`);
       for (const s of m.after.scenes || []) {
         const c = m.scenes[s], said = m.voice.filter(v => v.scene === s).map(v => v.id), lines = c.shots.flatMap(q => q.lines.map(l => l.id)); assert.deepEqual(lines, said, `${s}: its lines, in order`);
-        if (c.still) assert.ok(voice.lines.some(l => l.id === c.message)); else assert.ok(c.shots.every(q => (typeof q.place === 'object' ? /^[a-z_]+$/.test(q.place.road) && q.place.at > 0 : places.has(q.place)) && q.from.length === 3 && q.look.length === 3 && q.lens > 0));
+        if (c.still) assert.ok(voice.lines.some(l => l.id === c.message)); else assert.ok(c.shots.every(q => q.drawn === 'room' ? c.room && q.seconds > 0 : (typeof q.place === 'object' ? /^[a-z_]+$/.test(q.place.road) && q.place.at > 0 : places.has(q.place)) && q.from.length === 3 && q.look.length === 3 && q.lens > 0));
       }
       for (const id of m.rivals || []) assert.ok(world.drivers[id], `${id} can drive`);
     }

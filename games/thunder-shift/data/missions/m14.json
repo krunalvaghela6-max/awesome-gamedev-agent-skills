@@ -8,7 +8,15 @@
   "start": {"x": -1550, "z": 950},
   "route": ["highway", "highway", "highway", "neon_mile", "neon_mile", "sea_link"],
   "objective": "Pass six cameras at over 200 km/h",
+  "distance": 9700,
   "limit": 300,
+  "teach": [
+    {"on": "time", "seconds": 7, "until": "boost", "keys": "Shift before every camera: over 200 km/h", "touch": "Boost before every camera: over 200 km/h"}
+  ],
+  "ready": true,
+  "course": {"road": "breakwater", "at": 52, "dir": -1, "length": 9900, "back": 30, "via": [{"road": "highway", "at": 300}, {"road": "highway", "at": 5000}, {"road": "ring", "at": 900}, {"road": "neon", "at": 1500}, {"road": "sealink", "at": 300}, {"road": "sealink", "at": 1200}]},
+  "grid": {"player": 0, "cols": 1, "first": 0},
+  "gates": [{"road": "highway", "at": 1500}, {"road": "highway", "at": 2900}, {"road": "highway", "at": 4700}, {"road": "neon", "at": 1390}, {"road": "neon", "at": 1290}, {"road": "sealink", "at": 760}],
   "win": {"cameras": 6, "speed": 200, "seconds": 300},
   "voice": [
     {"id": "m14_01", "on": "start"},
