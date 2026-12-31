@@ -10582,7 +10582,7 @@ function marketClock(now){
  market.count++;if(now-market.from>=500){market.fps=market.count*1000/(now-market.from);market.from=now;market.count=0}
 }
 function marketStart(){
- clearInput();gfxStart();resetGrid();state='race';countTime=0;elapsed=0;market.fps=market.from=0;market.page=null;market.line=0;market.lapNo=-1;market.lapFrom=0;market.last=0;market.shown=time;market.lights=1;
+ wild.reset(); clearInput();gfxStart();resetGrid();state='race';countTime=0;elapsed=0;market.fps=market.from=0;market.page=null;market.line=0;market.lapNo=-1;market.lapFrom=0;market.last=0;market.shown=time;market.lights=1;
  if(roam.on)roam.start();else{raceLine();marketPut(-13)}camera(0);syncScreen()
 }
 // ---- Camera: 62 degrees slow, 78 degrees fast, always between the houses ------------------------------------------
@@ -11454,7 +11454,7 @@ const niceName=()=>{const r=under.r;if(!r)return '';if(wild.off&&wild.edge>12)re
 const map_={};
 // The small round map: roads round the car, the line ahead, and the places of the story.
 function cityMap(x,y,r,whole=false){
- const c=lineAt(me.s,me.x),turn=whole?0:me.a??c.a,k=whole?r/3560:r/(210+me.speed*2.4),X=whole?300:me.X,Z=whole?-90:me.Z,co=cos(turn),si=sin(turn),uv=(px,pz)=>{const dx=px-X,dz=pz-Z;return [x+(dx*co-dz*si)*k,y-(dx*si+dz*co)*k]},reach=r/k+80;if(whole)map_.at=(a,b)=>[X+(a-x)/k,Z-(b-y)/k];
+ const c=lineAt(me.s,me.x),turn=whole?0:me.a??c.a,k=whole?r/3560:r/(210+me.speed*2.4),X=whole?300:me.X,Z=whole?-90:me.Z,co=cos(turn),si=sin(turn),uv=(px,pz)=>{const dx=px-X,dz=pz-Z;return [x+(dx*co-dz*si)*k,y-(dx*si+dz*co)*k]},reach=r/k+80;if(whole)map_.spot=(a,b)=>[X+(a-x)/k,Z-(b-y)/k];
  const rx=whole?min(r*1.30,W*.5-5):r;
  g.save();if(whole){ttl=0;shape(x-rx,y-r*.98,rx*2,r*1.96,'#07090cf0',.02);g.beginPath();g.rect(x-rx,y-r*.98,rx*2,r*1.96)}else{dot(x,y,r,'#07090cb0');g.beginPath();g.arc(x,y,r,0,T)}g.clip();
  if(whole){const land=coastLine();for(const l of land)pathFill(l.map(p=>uv(p[0],p[1])),'#1b1d1cff')}
@@ -11488,7 +11488,7 @@ function goalLine(){
 }
 // A touch on the open map: a mark at that spot, or on the road closest to it where there is water or rock.
 function mark(x,y){
- if(!map_.at)return false;const [X,Z]=map_.at(x,y);if(abs(X)>3400||abs(Z)>3400)return false;const n=wild.nearest(X,Z),dry=wild.stand(X,Z),p=dry?{x:X,z:Z}:spot(n.r,n.s),g=way.goal;
+ if(!map_.spot)return false;const [X,Z]=map_.spot(x,y);if(abs(X)>3400||abs(Z)>3400)return false;const n=wild.nearest(X,Z),dry=wild.stand(X,Z),p=dry?{x:X,z:Z}:spot(n.r,n.s),g=way.goal;
  if(g&&g.X!==undefined&&hypot(g.X-X,g.Z-Z)<90){setGoal(null);notify('Mark removed',1.4);return true}
  setGoal({name:'Your mark',r:n.r.id,s:n.s,x:0,X:p.x,Z:p.z});market.map=false;notify('To your mark, near '+n.r.name,2.2);return true
 }
@@ -11620,6 +11620,8 @@ function gather(dt){
 }
 // The closest road, however far away it is.
 function nearest(x,z){let best=1e12,R=null,at=0;for(const r of Object.values(cityKit.net.roads))for(let i=0;i<r.p.length;i+=3){const q=r.p[i],d=(q.x-x)*(q.x-x)+(q.z-z)*(q.z-z);if(d<best){best=d;R=r;at=i}}return {r:R,s:at*R.step,d:sqrt(best)}}
+// A mission begins on its road: nothing of the open land is left over.
+const reset=()=>{W.free=W.off=W.set=false;W.edge=0};
 const allowed=()=>tale.on&&roam.on&&!tale.m&&!tale.scene&&!race.on&&!roam.way.fixed&&!!W.lots;
 // Can the car stand here?
 const stand=(x,z)=>roam.outside(x,z,null,true)<=0||(()=>{const f=W.free;W.free=true;const d=field(x,z);W.free=f;return d<-1.6})();
@@ -11648,7 +11650,7 @@ function view(q,dt){
 }
 // Soft earth: a little less grip and a little drag.
 function drag(c,dt){if(!W.off)return;c.u*=exp(-dt*(.05+.10*clamp((W.edge-1)/6)));const h=-W.nose;c.u-=9.81*sin(h)*dt}
-return Object.assign(W,{ground,field,view,know,tick,follow,drag,nearest,stand,grip:()=>W.off?.80:1})
+return Object.assign(W,{ground,field,view,know,tick,follow,drag,nearest,stand,reset,grip:()=>W.off?.80:1})
 })();
 // ===== Chapter 4: grey dawn after the storm, flooded streets ============================================================
 // The rain has stopped. How light it is and how high the water stands comes from the chapter, or from one mission of it.
