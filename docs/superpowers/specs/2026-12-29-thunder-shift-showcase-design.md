@@ -313,3 +313,24 @@ The rain has stopped. The streets stand under water, the sky is grey. `dawn.js` 
 - **Fair play.** As in chapter 3, 17, 20 and 21 get a little easier after each lost try, up to the fourth.
 - **Changed numbers.** Mission 17 is 2.6 km instead of 2.7, 20 is 6.2 km instead of 6.3. The four racers in 17 drive at 76 % and at most 113 km/h, or nobody could beat them with a van.
 - **Stand-ins.** The car of Badge, all people (no moving faces or hands), the crowd's cheer, the piano, all sounds, the computer voices. Night traffic is still missing.
+
+## Chapter 5, The Last Shift, and the ending
+
+Phase 9 of `games/thunder-shift/THUNDER_SHIFT.md`: missions 22 to 25, the cyclone, five trucks, the bridge jump, the credits. Finished when 22 to 24 play as one night with no menu between them. `tests/web/thunder-shift-chapter5.test.mjs` wins and loses them and watches that no menu opens. `last.js` (`finale`) holds the rules, `gale.js` (`squall`) the weather.
+
+| Mission | Built | How it is won | How it is lost |
+|---|---|---|---|
+| 22 Zero, No. 1 | 17.2 km, Old Market, Cloud Pass, Sea Link, without a break | first at the place where Tara fell | second. Without Boost the race is lost |
+| 23 Eight Names, One Road | five trucks on five roads | 1, 2 and 5: stay right behind until the rivals block the road. 3: push from the right while Hammer leans on it. 4: brake in front of it | a truck gets away |
+| 24 The Bridge Again | 5.6 km from the docks, a gap of 30 m in the bridge | over the gap at 200 km/h or more, then get in front of Marsh and hold the brake | slower than that, too far behind, or Marsh reaches the end |
+| 25 Forty Minutes | 6.3 km to the city line, the credits over the road | arrive | cannot be lost |
+
+- **One night.** `stages` in a mission file: each has its own road, clock, target and lines. From one to the next, and from 22 to 24, the picture only goes dark for a moment. The game remembers the last stage (`tale.save.stage`), so nobody drives 17 km twice.
+- **The cyclone.** Low fast clouds, spray across the long bridge, gusts from the other side, and power cuts: lamps and windows go dark for 6 to 10 s and come back with one blink. Mission 25 is the one clear night, with a moon.
+- **The jump.** The road before the gap is lifted, the camera moves behind and to the side, the fall is a little slower than life. Marsh lands hard and can only do 146 km/h afterwards.
+- **Marsh.** While the player brakes in front of him his car loses strength and does not get it back. A long press of the brake is enough, whoever only follows loses him.
+- **The wall.** After mission 25 the eight names under the bridge are painted over and only the rule is left. The cars of Zero, Badge, the Professor, Neon, Hammer, Duchess, Tick and Biscuit can be chosen, and police are on the road all night.
+- **Clock.** In 22 to 25 it follows the way, not the seconds, so it is 3:40 at the city line for a slow and a fast driver.
+- **Fair play.** As before, everything gets a little easier after each lost try, up to the fourth.
+- **Changed numbers.** The jump asks for 200 km/h, and 4 km/h less after each lost try.
+- **Stand-ins.** The cars of Zero and Marsh, the ship, all people (no moving faces or hands), all sounds and the music, the computer voices. Night traffic is still missing.

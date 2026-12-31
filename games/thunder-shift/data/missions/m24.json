@@ -10,6 +10,25 @@
   "objective": "Stop Gideon Marsh",
   "distance": 5600,
   "rivals": ["marsh"],
+  "scenes": {
+    "marsh_stops": {
+      "car": {"place": {"road": "sealink", "at": 2380}, "forward": 15, "side": 2.6, "turn": -82, "lights": true},
+      "cars": [{"driver": "marsh", "place": {"road": "sealink", "at": 2380}, "at": [3.6, 1.5], "turn": 6, "lights": 1}, {"driver": "dsouza", "place": {"road": "sealink", "at": 2380}, "at": [-3.2, 96], "turn": 180, "lights": 1, "siren": true, "drive": [4.4, 17]}],
+      "people": [{"who": "marsh", "place": {"road": "sealink", "at": 2380}, "at": [1.7, 1.1], "turn": -20, "shots": [2]}, {"who": "dsouza", "place": {"road": "sealink", "at": 2380}, "at": [-0.2, 6.2], "turn": 165, "shots": [2]}],
+      "shots": [
+        {"place": {"road": "sealink", "at": 2380}, "from": [-6.6, 1.0, 8.5], "to": [-5.4, 1.0, 7.4], "look": [3.0, 0.9, 13], "lens": 1.5, "seconds": 4.4, "bed": {"sea": 0.18, "wind": 0.26}, "lines": []},
+        {"place": {"road": "sealink", "at": 2380}, "from": [5.4, 1.7, -7], "to": [4.8, 1.7, -6], "look": [-1.6, 1.1, 44], "lens": 1.7, "seconds": 4.6, "bed": {"sea": 0.16, "wind": 0.24}, "lines": []},
+        {"place": {"road": "sealink", "at": 2380}, "from": [4.2, 1.7, -3.4], "to": [3.8, 1.7, -2.8], "look": [0.3, 1.35, 4.6], "lens": 1.6, "bed": {"sea": 0.16, "wind": 0.22}, "lines": [{"id": "m24_06", "at": 0.8}]}
+      ]
+    }
+  },
+  "ready": true,
+  "music": "night",
+  "stages": [{"name": "The Bridge Again", "clock": "03:34", "course": {"road": "dock", "at": 1150, "dir": -1, "length": 5600, "careful": 1, "via": [{"road": "loop", "at": 1500}, {"road": "bay", "at": 200}, {"road": "neon", "at": 600}, {"road": "sealink", "at": 1200}], "marks": {"sea_link_in_sight": {"road": "neon", "at": 620}, "stage_2": {"road": "neon", "at": 800}}}, "grid": {"player": 1, "cols": 1, "first": 3, "row": 26, "rolling": 16}}, {"name": "The Bridge Again", "word": "The bridge", "mark": "stage_2", "clock": "03:36", "say": ["m24_05", "m24_04"], "course": {"road": "neon", "at": 790, "dir": 1, "length": 2650, "careful": 1, "via": [{"road": "sealink", "at": 1200}], "marks": {"sea_link_in_sight": {"road": "neon", "at": 860}}}, "grid": {"player": 1, "cols": 1, "first": 3, "row": 40, "rolling": 24}}],
+  "tempo": 32,
+  "until": "03:39",
+  "jump": {"road": "sealink", "at": 1215, "to": 1245, "speed": 200, "warn": 520},
+  "chase": {"lead": [48, 95], "top": 262, "run": 1300, "lost": 330, "limp": 146, "guard": 1.3, "wear": 0.17},
   "win": {"jump": 200, "block": "marsh"},
   "voice": [
     {"id": "m24_01", "on": "start"},
@@ -19,5 +38,5 @@
     {"id": "m24_05", "on": "event", "name": "before_the_jump"},
     {"id": "m24_06", "on": "scene", "scene": "marsh_stops"}
   ],
-  "after": {"unlocks": ["m25"]}
+  "after": {"scenes": ["marsh_stops"], "patrols": true, "next": "m25", "unlocks": ["m25"]}
 }

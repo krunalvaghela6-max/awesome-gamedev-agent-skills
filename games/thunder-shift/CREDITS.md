@@ -109,6 +109,10 @@ Nothing was taken from elsewhere. The cars of Neon and the Professor, the drift,
 
 Nothing was taken from elsewhere. Dawn, the flood, Bash's lock-up, the inside of the lighthouse, the cloth, the car of Badge, the new figures, the piano, the cheer, the steps, doors, stick and starter are worked out in code. Static's voice is Tara's own computer voice, made lower in the page.
 
+## Chapter 5 and the ending (Phase 9)
+
+Nothing was taken from elsewhere. The cyclone, the power cuts, the trucks and their boxes, the ship, the raised bridge, the jump, the car of Gideon Marsh, the painted wall, the credits, and the two new pieces of music are worked out in code.
+
 ## The rest of the game
 
 | What | Source | Licence |

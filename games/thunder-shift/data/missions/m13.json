@@ -31,7 +31,7 @@
   "course": {"road": "neon", "at": 60, "dir": 1, "length": 9000, "back": 40, "via": [{"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}, {"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}, {"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}, {"road": "neon", "at": 900}, {"road": "neon", "turn": "neonring"}, {"road": "neon", "turn": "bayneon"}]},
   "grid": {"player": 1, "cols": 2, "first": 3, "stagger": 8, "wide": 2.4},
   "drift": {"rate": 13},
-  "battle": {"from": [{"road": "neon", "at": 74, "nth": 1}, {"road": "neon", "at": 1720, "nth": 2}, {"road": "neon", "at": 90, "nth": 3}], "skill": [0.56, 0.7, 0.8]},
+  "battle": {"from": [{"road": "neon", "at": 74, "nth": 1}, {"road": "neon", "at": 1720, "nth": 2}, {"road": "neon", "at": 90, "nth": 2}], "skill": [0.56, 0.7, 0.8]},
   "win": {"rounds": 2, "of": 3, "seconds": 60},
   "voice": [
     {"id": "m13_01", "on": "start"},

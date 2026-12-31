@@ -8,6 +8,24 @@
   "start": {"x": 1300, "z": 1850},
   "route": ["neon_mile", "old_market", "highway", "breakwater", "cloud_pass"],
   "objective": "Stop all five trucks",
+  "distance": 6330,
+  "scenes": {
+    "open_doors": {
+      "car": {"place": "tea_stall", "forward": -34, "side": 2.0, "lights": true},
+      "cars": [{"driver": "open_truck", "place": "tea_stall", "at": [0.6, -14], "turn": 3, "lights": 0}, {"driver": "duchess", "place": "tea_stall", "at": [0.4, 1.5], "turn": 82, "lights": 1}, {"driver": "hammer", "place": "tea_stall", "at": [-2.1, -27.5], "turn": 14, "lights": 1}],
+      "people": [{"who": "hammer", "place": "tea_stall", "at": [1.9, -23.6], "turn": -20}, {"who": "veer", "place": "tea_stall", "at": [3.0, -25.4], "turn": -28}],
+      "shine": [["tea_stall", [0.6, 2.0, -22.3], 2.2, 0.55, 0.5, 0.4]],
+      "shots": [
+        {"place": "tea_stall", "from": [4.4, 1.5, -32], "to": [3.4, 1.6, -29.5], "look": [0.7, 2.1, -21], "lens": 1.45, "seconds": 6.4, "sounds": [[0.5, "iron_door"]], "bed": {"wind": 0.34}, "lines": [{"id": "m23_09", "at": 1.7}]},
+        {"place": "tea_stall", "from": [-1.0, 1.75, -26], "to": [-0.5, 1.8, -25], "look": [0.8, 2.2, -20], "lens": 1.7, "seconds": 4.2, "bed": {"wind": 0.3}, "lines": []}
+      ]
+    }
+  },
+  "ready": true,
+  "music": "night",
+  "stages": [{"name": "Neon Mile", "clock": "03:16", "objective": "Stay right behind it. Neon waits at the end.", "say": ["m23_01"], "course": {"road": "neon", "at": 1840, "dir": -1, "length": 1700, "via": [{"road": "neon", "at": 300}], "careful": 1}, "grid": {"player": 0, "cols": 1, "first": 0, "row": 9, "rolling": 18}, "job": {"no": 1, "of": 5, "kind": "herd", "driver": "marsh_truck", "ahead": 75, "speed": 96, "rolling": 16, "stop": {"road": "neon", "at": 330}, "near": 40, "lost": 190, "goal": "Neon", "help": "Stay close behind it, so that it cannot turn round before Neon.", "friends": [{"driver": "neon", "road": "neon", "at": 314, "x": -5.0, "turn": 84, "solid": 1}], "events": [], "rest": 2.6}}, {"name": "Old Market", "clock": "03:19", "objective": "Stay right behind it. The kitchen lane is a dead end.", "say": ["m23_02"], "course": {"road": "loop", "at": 800, "dir": 1, "length": 930, "via": [{"road": "kitchen", "at": 100}], "careful": 1, "marks": {"truck_2": {"road": "loop", "at": 830}}}, "grid": {"player": 0, "cols": 1, "first": 0, "row": 9, "rolling": 18}, "job": {"no": 2, "of": 5, "kind": "herd", "driver": "marsh_truck", "ahead": 45, "speed": 54, "rolling": 16, "stop": {"road": "kitchen", "at": 172}, "near": 30, "lost": 190, "goal": "the kitchen", "help": "Stay close behind it all the way into the kitchen lane.", "friends": [{"driver": "food_van", "road": "bay", "at": 13, "turn": 90, "solid": 1}, {"driver": "food_van", "road": "loop", "at": 1600, "turn": 84, "solid": 1}, {"driver": "biscuit", "road": "loop", "at": 1606, "turn": 100, "solid": 1}], "events": [], "rest": 2.6}}, {"name": "Freight Highway", "clock": "03:23", "objective": "Hammer leans on its left side. Push it from the right.", "say": ["m23_03", "m23_07"], "course": {"road": "highway", "at": 1000, "dir": 1, "length": 2300, "careful": 1, "marks": {"truck_3": {"road": "highway", "at": 1030}}}, "grid": {"player": 0, "cols": 1, "first": 0, "row": 9, "rolling": 18}, "job": {"no": 3, "of": 5, "kind": "lean", "driver": "marsh_truck", "ahead": 40, "speed": 80, "rolling": 16, "stop": {"road": "highway", "at": 3180}, "near": 0, "lost": 190, "goal": "", "help": "Come up on its right side and steer into it, again and again.", "friends": [{"driver": "hammer", "along": [-3.1, 0.5]}], "events": ["third_stopped"], "rest": 2.6, "cost": 0.2, "lean": 0.11}}, {"name": "Breakwater", "clock": "03:27", "objective": "Tick and Tock hold its sides. Brake in front of it.", "say": ["m23_04", "m23_05", "m23_08"], "course": {"road": "breakwater", "at": 150, "dir": 1, "length": 1500, "careful": 1, "marks": {"truck_4": {"road": "breakwater", "at": 180}}}, "grid": {"player": 0, "cols": 1, "first": 0, "row": 9, "rolling": 18}, "job": {"no": 4, "of": 5, "kind": "brake", "driver": "marsh_truck", "ahead": -38, "speed": 62, "rolling": 16, "stop": {"road": "breakwater", "at": 1560}, "near": 0, "lost": 190, "goal": "", "help": "Stay in front of it and brake, until it stands.", "friends": [{"driver": "tick", "along": [-2.75, -1.5]}, {"driver": "tock", "along": [2.75, -1.5]}], "events": ["fourth_stopped"], "rest": 2.6, "weave": 0.6}}, {"name": "Cloud Pass", "clock": "03:31", "objective": "Stay right behind it. Duchess waits in the fog.", "say": ["m23_06"], "course": {"road": "pass", "at": 2700, "dir": 1, "length": 1290, "careful": 1, "marks": {"truck_5": {"road": "pass", "at": 2730}}}, "grid": {"player": 0, "cols": 1, "first": 0, "row": 9, "rolling": 18}, "job": {"no": 5, "of": 5, "kind": "herd", "driver": "marsh_truck", "ahead": 50, "speed": 70, "rolling": 16, "stop": {"road": "pass", "at": 3930}, "near": 34, "lost": 190, "goal": "Duchess", "help": "Stay close behind it, however thick the fog is.", "friends": [{"driver": "duchess", "road": "pass", "at": 3944, "x": 0.3, "turn": 78, "solid": 1}], "events": [], "rest": 2.6}}],
+  "tempo": 17,
+  "until": "03:34",
   "win": {"trucks": 5},
   "voice": [
     {"id": "m23_01", "on": "start"},
@@ -18,7 +36,7 @@
     {"id": "m23_06", "on": "event", "name": "truck_5"},
     {"id": "m23_07", "on": "event", "name": "third_stopped"},
     {"id": "m23_08", "on": "event", "name": "fourth_stopped"},
-    {"id": "m23_09", "on": "win"}
+    {"id": "m23_09", "on": "scene", "scene": "open_doors"}
   ],
-  "after": {"unlocks": ["m24"]}
+  "after": {"scenes": ["open_doors"], "next": "m24", "unlocks": ["m24"]}
 }
