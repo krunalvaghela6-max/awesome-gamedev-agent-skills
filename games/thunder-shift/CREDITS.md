@@ -117,6 +117,10 @@ Nothing was taken from elsewhere. The cyclone, the power cuts, the trucks and th
 
 Nothing was taken from elsewhere. The night traffic, the phones and their light, the street races, the upgrades and their pages (`bay`) are worked out in code. The eight messages are computer voices like the others.
 
+## Care (1.0.14)
+
+Nothing was taken from elsewhere. The three ramps, the sound desk and the pages are worked out in code. Pip's line about the jump is a computer voice like the others. `find-skills` was only used to look for guidance.
+
 ## The rest of the game
 
 | What | Source | Licence |

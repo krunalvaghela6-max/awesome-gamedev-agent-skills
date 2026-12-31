@@ -347,5 +347,16 @@ Phase 10, the last one: finished when the whole game can be played from the firs
 - **Pages.** Upgrades, races and voice notes hang in the pause menu, and fit an upright phone. A gamepad starts a street race with Y, the keyboard with Enter.
 - **Changed numbers.** The Harbour phone lies at the fence of the pavement and the one of the car park in front of the car park on Neon Mile, because the roof cannot be driven on. The race on Sea Link runs on to Neon Mile, 3.7 km.
 - **Repaired.** In mission 23 the second truck never counted as stopped when it was played right after the first; the floodlights of the dock cranes ended in a hard line on the road.
-- **Not used.** Pip's line for a long jump: there is no jump in free driving.
+- **Not used then.** Pip's line for a long jump: free driving got its jumps with 1.0.14.
 - **Stand-ins that stay.** All cars, people (no moving faces or hands), sounds and music are made in code, the voices are computer voices, the four traffic cars are simple shapes.
+
+## Care: version 1.0.14
+
+After the plan was complete the game was checked against the game skills in this repository (game feel, audio, saving, interface, playtest) and six gaps were closed. `tests/web/thunder-shift-care.test.mjs` checks them.
+
+- **Two copies of the save.** The spare one (`apextide.offline.4.spare`) follows after every finished mission and otherwise at most once a minute, without the ghost laps. A save that cannot be read is replaced by it and kept aside as `.damaged`; a single damaged value falls back to its default.
+- **Sound levels.** All sounds, music, voices, engine and effects: 100, 75, 50, 25 % or off. Every sound now runs through one desk (`bus`), with a limiter at the end.
+- **Shakes and flashes.** Full or Soft. Until it is touched the setting of the phone or computer counts.
+- **Subtitles.** Off, On, or Large (1.4 times).
+- **Play again.** Every finished mission can be driven again from the pause menu. The story is put aside meanwhile (`tale.back`): nothing is paid, nothing moves on, and money, car, clock and place are as before afterwards, also when the game is closed in the middle. "Story from the start" is now called Start over.
+- **Three ramps.** On Neon Mile (one) and Freight Highway (two), in the lane next to the middle of the road, only in free driving. The place of each is data (`ramps` in `data/world.json`). Easy driving never drives onto one by itself; whoever chooses that lane flies 38 m from a slow start and about 70 m at 160 km/h. The longest jump is kept, and Pip has something to say from 30 m on. Traffic changes lanes before a ramp.
