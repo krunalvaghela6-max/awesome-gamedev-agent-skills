@@ -39,7 +39,7 @@ test('the city opens at the toll plaza and draws at every level', async t => {
   assert.equal(at.road, 'highway');
   assert.ok(at.pieces >= 5 && at.far);
   assert.equal(at.places, 12, 'twelve places of the story');
-  assert.equal(at.roads, 'bay,board,breakwater,dock,garage,highway,kitchen,loop,mill,neon,pass,ring,sealink');
+  assert.equal(at.roads, 'bay,board,breakwater,copper,copperPort,dock,garage,highway,iron,ironRing,kitchen,loop,mill,neon,pass,port,portIron,ring,sealink,sunset,sunsetBay,toCopper,toIron,toPort,toSunset');
   for (const [road, s] of [['highway', 6300], ['sealink', 900]]) for (const level of [0, 1, 2]) {
     const err = await run(`(async()=>{roam.putOn(roam.net.roads['${road}'],${s},1,20);for(let i=0;i<300;i++){roam.tick(.05);if(!roam.wantedLeft())break;await new Promise(f=>setTimeout(f,10))}
       cfg.quality=${level};scaleRes=.4;renderSizes();while(gl.getError());time+=.02;camera(.02);paintWorld();drawHUD();const e=gl.getError();cfg.quality=0;return e})()`);
@@ -109,11 +109,12 @@ test('a car in the sea or stuck stands on a road again within two seconds', asyn
 test('the large map shows all places and leads to the one that is touched', async t => {
   const { page, run } = await garage(t);
   await enter(page, run);
-  await run('(roam.putOn(roam.net.roads.loop,300,1,5),market.map=true,drawHUD(),0)');
+  await run('(roam.putOn(roam.net.roads.loop,300,1,5),market.map=true,drawHUD(),atlas.all(),drawHUD(),0)');
   assert.equal(await run("hits.filter(h=>h.id.startsWith('goal')).length"), 12);
   await press(page, run, 'goal9');
   assert.equal(await run('roam.way.goal.name'), 'Where Tara fell');
-  assert.equal(await run('!!market.map'), false, 'the map closes');
+  assert.equal(await run('!!market.map'), true, 'the map stays and shows the way');
+  await run('(drawHUD(),0)'); await press(page, run, 'mapGo'); assert.equal(await run('!!market.map'), false, 'the map closes');
   // The line ahead now leaves the loop towards the bridge.
   const next = await run('(roam.tick(.05),roam.way.turns.map(t=>t.list[t.i].a.r.id).join())');
   assert.match(next, /bay|dock|mill/);

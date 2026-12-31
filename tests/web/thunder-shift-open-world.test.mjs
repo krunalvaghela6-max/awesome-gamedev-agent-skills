@@ -29,11 +29,11 @@ test('nothing drives by itself: no steering help, no gas, also for a player with
   assert.deepEqual(await read(run, '[cfg.helper,cfg.auto]'), [1, true]); assert.deepEqual(errors, []);
 });
 
-test('the car leaves the road, stands on the ground there, and is not put back', { timeout: 90000 }, async t => {
+test('the car leaves the road, stands on the ground there, and is not put back', { timeout: 120000 }, async t => {
   const { run, errors } = await roam(t);
-  for (const [id, side] of [['mill', 1], ['ring', -1], ['dock', 1], ['highway', 1]]) {
-    // The first place with 24 free metres beside the road.
-    const o = await read(run, `(()=>{const r=roam.net.roads['${id}'],q=${side};let s=60;wild.free=true;for(;s<r.len-60;s+=3)if([...Array(13)].every((_,i)=>{const p=roam.spot(r,s+i*1.2,q*(r.half+i*2));return wild.stand(p.x,p.z)}))break;put('${id}',s,q*(r.half-1),q*1.03);let said='',far=0,gap=0,off=0;const old=notify;notify=a=>{said+=a;return old(a)};go(4,()=>{off+=wild.off?1:0;far=max(far,wild.edge);if(wild.off)gap=max(gap,abs(me.fly.y-wild.ground(me.X,me.Z)))});notify=old;return {said,far,gap,off}})()`);
+  for (const [id, side] of [['mill', 1], ['ring', 1], ['iron', -1], ['copper', 1], ['dock', 1], ['highway', 1]]) {
+    // The first place with 24 free metres beside the road, away from junctions.
+    const o = await read(run, `(()=>{const r=roam.net.roads['${id}'],q=${side};let s=60;wild.free=true;for(;s<r.len-60;s+=3)if(r.nodes.every(n=>abs(n.s-s)>60)&&[...Array(13)].every((_,i)=>{const p=roam.spot(r,s+i*1.2,q*(r.half+i*2));return wild.stand(p.x,p.z)}))break;put('${id}',s,q*(r.half-1),q*1.03);let said='',far=0,gap=0,off=0;const old=notify;notify=a=>{said+=a;return old(a)};go(4,()=>{off+=wild.off?1:0;far=max(far,wild.edge);if(wild.off)gap=max(gap,abs(me.fly.y-wild.ground(me.X,me.Z)))});notify=old;return {said,far,gap,off}})()`);
     assert.ok(o.far > 8 && o.off > 60, `${id}: far from the road ${o.far}`); assert.ok(o.gap < .45, `${id}: on the ground ${o.gap}`); assert.ok(!o.said.includes('Back'), o.said);
   }
   assert.deepEqual(errors, []);
@@ -63,13 +63,15 @@ for (const [name, size] of [['upright', { width: 390, height: 844 }], ['sideways
   test('any spot on the map can be the goal, ' + name, { timeout: 90000 }, async t => {
     const { page, run, errors } = await roam(t, size); const show = "(market.map=true,drawHUD(),0)";
     await run(show); await press(page, run, 'mapClose'); assert.equal(await run('market.map'), false);
-    await run(show); const at = await read(run, "(()=>{const [a,b]=[W*.5+min(W*.455,H*.47)*.30,H*.5-min(W*.455,H*.47)*.10];return [a,b]})()");
-    await page.mouse.click(...at); const g = await read(run, '({...roam.way.goal,map:market.map})');
-    assert.equal(g.name, 'Your mark'); assert.equal(g.map, false); assert.ok(Number.isFinite(g.X) && Number.isFinite(g.Z));
-    // Reached: the mark goes away. In the water it moves to the closest road.
-    assert.equal(await run(`(()=>{put(roam.way.goal.r,roam.way.goal.s,0,0,0);me.X=${g.X};me.Z=${g.Z}+3;wild.tick(1/60);roam.follow(me,.6);return 0})()`), 0);
-    await run(show); await run("(roam.way.goal=null,0)"); const low = await read(run, "[W*.5-min(W*.455,H*.47)*.15,H*.5+min(W*.455,H*.47)*.60]"); await page.mouse.click(...low);
-    const s = await read(run, '(()=>{const g=roam.way.goal;return [g.name,roam.outside(g.X,g.Z,null,true)<=0]})()'); assert.deepEqual(s, ['Your mark', true]); assert.deepEqual(errors, []);
+    // One touch sets the mark and shows the way; DRIVE closes the map.
+    await run(show); const at = await read(run, "(atlas.cx=0,atlas.cz=600,atlas.k=.2,drawHUD(),atlas.uv(-60,640))"); await page.mouse.click(...at);
+    const g = await read(run, '({...roam.way.goal,map:market.map})'); assert.equal(g.name, 'Your mark'); assert.equal(g.map, true); assert.ok(Math.hypot(g.X + 60, g.Z - 640) < 8, `${g.X} ${g.Z}`);
+    const r = await read(run, '(()=>{const r=atlas.route();return [r.done,r.len,r.pts.length,r.turns.every(t=>t.name)]})()'); assert.ok(r[0] && r[1] > 200 && r[2] > 10 && r[3], r.join());
+    await run('(drawHUD(),0)'); await press(page, run, 'mapGo'); assert.equal(await run('market.map'), false);
+    // In the water it moves to the closest road. A second touch on the mark takes it away.
+    await run(show); const low = await read(run, "(roam.setGoal(null),atlas.cx=300,atlas.cz=-1200,atlas.k=.2,drawHUD(),atlas.uv(400,-1300))"); await page.mouse.click(...low);
+    const s = await read(run, '(()=>{const g=roam.way.goal;return [g.name,roam.outside(g.X,g.Z,null,true)<=0]})()'); assert.deepEqual(s, ['Your mark', true]);
+    const same = await read(run, '(()=>{const g=roam.way.goal;atlas.cx=g.X;atlas.cz=g.Z;drawHUD();return atlas.uv(g.X,g.Z)})()'); await page.mouse.click(...same); assert.equal(await run('roam.way.goal'), null); assert.deepEqual(errors, []);
   });
 }
 

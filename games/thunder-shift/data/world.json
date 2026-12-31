@@ -13,6 +13,7 @@
   {"id": "marsh_depot", "name": "Marsh Freight depot", "x": 1700, "z": 2830, "road": "sealink", "at": -6, "side": 0},
   {"id": "toll_plaza", "name": "East toll plaza", "x": 2880, "z": -900, "road": "highway", "at": "TOLL", "side": 0}
  ],
+ "districts": [{"id": "old_market", "name": "Old Market", "road": "loop", "at": 900}, {"id": "neon_mile", "name": "Neon Mile", "road": "neon", "at": 1250}, {"id": "sunset_bay", "name": "Sunset Bay", "road": "sunset", "at": 60}, {"id": "copper_pass", "name": "Copper Pass", "road": "copper", "at": 400}, {"id": "neon_port", "name": "Neon Port", "road": "port", "at": 900}, {"id": "iron_harbor", "name": "Iron Harbor", "road": "iron", "at": 600}],
  "chapters": [
   {"id": 0, "name": "The Bridge", "rain": 1.6, "fog": 1.5, "wind": 0.85, "sky": "Black sky, spray everywhere", "light": "White headlights, cold bridge lamps"},
   {"id": 1, "name": "First Thunder", "rain": 0.55, "fog": 0.85, "sky": "Clear air, low clouds", "light": "Orange street lamps, shop signs"},
