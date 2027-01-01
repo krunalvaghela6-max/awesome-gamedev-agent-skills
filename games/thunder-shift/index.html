@@ -4317,17 +4317,17 @@ function listOf(o,idx){o.idx=idx;o.count=idx.length;o.ind=gl.createBuffer();gl.b
 function drawMesh(o){if(o.ind){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ind);gl.drawElements(gl.TRIANGLES,o.count,gl.UNSIGNED_INT,0)}else gl.drawArrays(gl.TRIANGLES,0,o.b.length/10)}
 // The same car for a small picture: corners within two centimetres of each other, of one material, become one.
 function slimmer(o,s=.02){
- if(!o.ind)return null;const w=o.w,n=w.length/10,to=new Uint32Array(n),from=[],at=[],q=v=>Math.floor(v/s+.5)+512;
+ if(!o.ind)return null;const w=o.w,n=w.length/10,to=new Uint32Array(n),from=[],at=[],q=(v,s)=>Math.floor(v/s+.5)+512;
  // Two small tables with plain numbers as keys: far quicker than a Map of words.
  let size=1024;while(size<n*2)size*=2;const book=()=>{const K=new Float64Array(size).fill(-1),V=new Int32Array(size);return (k,v)=>{let h=Math.imul(k%4294967291|0,0x9E3779B1)>>>8&size-1;while(K[h]!==-1){if(K[h]===k)return V[h];h=h+1&size-1}K[h]=k;V[h]=v;return v}},spot=book(),kind=book(),R=Math.round;
- for(let i=0;i<n;i++){const a=i*10,m=w[a+9],p=(q(w[a])*1024+q(w[a+1]))*1024+q(w[a+2]),e=p*64+(R(m*7)&63),j=spot(e,i);
+ for(let i=0;i<n;i++){const a=i*10,m=w[a+9],end=s<.06&&w[a+2]<-1.6&&m<19,c_=end?m===1?.028:.004:s,p=(q(w[a],c_)*1024+q(w[a+1],c_))*1024+q(w[a+2],c_)+(end?m===1?1073741824:2147483648:0),e=p*64+(R(m*7)&63),j=spot(e,i);
   const c=((e*125+(R(w[a+3]*2)+2)*25+(R(w[a+4]*2)+2)*5+R(w[a+5]*2)+2)*216)+min(5,R(w[a+6]*5))*36+min(5,R(w[a+7]*5))*6+min(5,R(w[a+8]*5)),t=kind(c,from.length);if(t===from.length){from.push(i);at.push(j)}to[i]=t}
  const list=[];for(let i=0;i<o.idx.length;i+=3){const a=to[o.idx[i]],b=to[o.idx[i+1]],c=to[o.idx[i+2]];if(at[a]!==at[b]&&at[b]!==at[c]&&at[a]!==at[c])list.push(a,b,c)}
  const v=new Float32Array(from.length*10);from.forEach((i,j)=>{for(let k=0;k<10;k++)v[j*10+k]=w[(k<3?at[j]:i)*10+k]});
  const x={b:v,w:v,from,buf:buffer(v)};listOf(x,new Uint32Array(list));return x
 }
 // A few hundred rows of pixels cannot show more than the slim copy has.
-const slimEnough=()=>state==='race'&&homeCar.slim&&renderH*.5*cam.f*.04<2.1*hypot(cam.x-heroPose.x,cam.y-heroPose.y,cam.z-heroPose.z);
+const slimEnough=()=>state==='race'&&homeCar.slim&&renderH*.5*cam.f*.04<(cfg.quality?2.1:3.6)*hypot(cam.x-heroPose.x,cam.y-heroPose.y,cam.z-heroPose.z);
 let leafing=0;
 function leafCar(){
  clearTimeout(leafing);if(soft||market.on||!homeCar){chooseVehicle();return}
@@ -4348,7 +4348,7 @@ function chooseVehicle(){
   }
   homeCar=upload(pieces.subarray(0,end));homeCar.panes=upload(pieces.subarray(start));
   // Shadows, road reflections and bounce light use a light copy of the same car.
-  homeCar.lite=upload(otherCar(bodyID(),spec));homeCar.slim=slimmer(homeCar,.04)
+  homeCar.lite=upload(otherCar(bodyID(),spec));homeCar.slim=slimmer(homeCar,.045)
  }
 }
 // Spatially cached irradiance probes. Only the large triangles are included in
@@ -10953,7 +10953,7 @@ function bindPiece(g,S){
 // Triangles smaller than about half a pixel cost a phone as much as large ones and nobody sees them.
 function drawPiece(g,n,o,high){
  if(!g.ind){gl.drawArrays(gl.TRIANGLES,0,n);return n}
- let k=11;if(o&&g.cut){const d=max(3,o.gap*.9),F=high*.5*cam.f/d;k=clamp(floor(.5-Math.log2([.75,.34,.25][cfg.quality]/(F*F)*2)),0,11)}
+ let k=11;if(o&&g.cut){const d=max(3,o.gap*.9),F=high*.5*cam.f/d;k=clamp(floor(.5-Math.log2([1,.34,.25][cfg.quality]/(F*F)*2)),0,11)}
  if(k>=11){gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,0);return n}
  let a=0,b=0,all=0;for(let i=0,from=0;i<3&&from<n;from=g.parts[i++]){const to=min(n,g.cut[i][k]);if(from>b){if(b>a)gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4);all+=b-a;a=from}b=max(a,to)}
  if(b>a)gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4);return all+b-a
@@ -10973,7 +10973,7 @@ function marketDraw(basis){
  gl.uniform1f(u('quality'),reflecting||basis||inMirror?0:lean()?0:cfg.quality);gl.uniform1f(u('breeze'),reduced?0:time);gl.uniform1f(u('rain'),roam.wet());gl.uniform2f(u('dawn'),...dawn.now());gl.uniform2f(u('power'),roam.on?squall.power:1,roam.on?squall.moon:0);gl.uniform1f(u('mirrored'),+canMirror);gl.uniform1f(u('repeat'),roam.on?1:3*round(length/3)/length);
  gl.uniform2f(u('texel'),1/renderW,1/renderH);gl.uniform1f(u('brake'),me.brake?1:0);gl.uniform2f(u('girth'),marketSize()[1]*.80,marketSize()[0]*.835);gl.uniform1f(u('lampOn'),market.lights?1:0);gl.uniform3fv(u('cars[0]'),shadowPack);gl.uniform4fv(u('flare[0]'),crew.beacons());gl.uniform4f(u('player'),anchor[0],anchor[2],sin(heroPose.a),cos(heroPose.a));
  resetSlots();const S=streetInputs.map(q=>inlet(p,q[0]));for(const i of S)if(i>=0)gl.enableVertexAttribArray(i);
- const far=cfg.quality?1:.65;market.drawn=0;
+ const far=cfg.quality?1:.5;market.drawn=0;
  if(roam.on&&!basis){
   if(!reflecting&&!inMirror){
    // First the land beyond six hundred metres, with its own depth; then the depth starts afresh for the rest.

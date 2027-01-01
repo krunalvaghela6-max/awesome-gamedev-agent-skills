@@ -18,7 +18,7 @@ for (const [road, at, most] of [['loop', 2075, 1250000], ['highway', 2200, 11000
 test('the car is stored with shared corners and bends on them without losing its shape', { timeout: 120000 }, async t => {
   const { run, errors } = await drive(t, 'highway', 1500);
   const r = await read(run, '[homeCar.b.length/10,homeCar.w.length/10,homeCar.idx.length,homeCar.slim.count,gl.getError()]');
-  assert.ok(r[1] < r[0] * 0.3 && r[2] === r[0] && r[3] < r[0] * 0.35 && r[3] > 20000, r.join()); assert.equal(r[4], 0);
+  assert.ok(r[1] < r[0] * 0.3 && r[2] === r[0] && r[3] < r[0] * 0.4 && r[3] > 20000, r.join()); assert.equal(r[4], 0);
   // Every corner of the list is the corner of the full body.
   assert.ok(await run('homeCar.idx.every((j,i)=>i%7||[0,1,2,3,9].every(k=>homeCar.w[j*10+k]===homeCar.b[i*10+k]))'));
   const moved = await read(run, '(()=>{const d={revision:1,hits:[{side:1,end:1,along:true,crush:1}]},a=homeCar.slim.w.slice();updatePanels(homeCar.slim,d);let m=0;a.forEach((v,i)=>m=max(m,abs(v-homeCar.slim.w[i])));updatePanels(homeCar.slim,null);let b=0;a.forEach((v,i)=>b=max(b,abs(v-homeCar.slim.w[i])));return [m,b]})()');

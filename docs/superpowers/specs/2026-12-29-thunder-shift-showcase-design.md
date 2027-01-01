@@ -463,3 +463,18 @@ Maps:
 - Street rails are a galvanised W-beam with a hand tube on steel posts. Reflectors went from 13 x 19 cm to 7.5 x 10.5 cm.
 
 Measured on the test computer against 1.0.20, the same four places: Low 156 to 294 ms (was 156 to 297), Medium 420 to 688 ms (was 414 to 686), High 764 to 1196 ms (was 766 to 1204). These are software-rendered times, useful only for comparison.
+
+## 1.0.22: lighter for phones
+
+The player reported that the game was still not smooth. The earlier speed checks used a software renderer, where the number of pixels decides. On a phone the number of corners matters too: the fast setting sent 1.3 to 2.3 million corners for each picture, almost as many as the best one, so a smaller picture did not help.
+
+- Cars: equal corners are stored once (420,000 became 87,000). In small pictures a slim copy is drawn. Lamps and number plate at the back keep their detail.
+- City: triangles of each piece are sorted by size, and those under about half a pixel are left out (one pixel on the fast setting).
+- Cars far away, in the wet road and in the light pass use a coarse copy. Lamps are sent by cells of 400 m.
+- A dent bends the shared corners only: 220 ms became about 70 ms with the processor slowed five times. In small pictures the full body is not bent at all.
+- Places of uniforms are asked once while loading.
+- Auto graphics steps down below 52 pictures a second (was 46). At the lowest step, a phone that stays below 42 gets an even 30.
+
+Corners in one picture, smallest picture size, before and after, on loop, neon and highway: Low 2.30, 1.26, 1.55 million became 0.95, 0.65, 0.89. Medium 2.76, 1.35, 1.64 became 1.56, 0.83, 1.10. High 3.08, 1.46, 1.68 became 2.23, 1.16, 1.42. `tests/web/thunder-shift-load.test.mjs` keeps a limit on it.
+
+Not measured on a real phone. The processor's share of the work changed little.
