@@ -66,7 +66,7 @@ async function loadTextures(){
 const $=id=>document.getElementById(id),view=$('world'),pad=$('pad');
 let g=pad.getContext('2d');
 //<kit
-const {PI,tan,sin,cos,acos,atan,atan2,abs,min,max,sqrt,hypot,round,floor,pow,sign,exp}=Math,T=PI*2;
+const {PI,tan,sin,cos,acos,atan,atan2,abs,min,max,sqrt,round,floor,pow,sign,exp}=Math,T=PI*2,hypot=(a,b=0,c=0,d=0)=>sqrt(a*a+b*b+c*c+d*d);
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,approach=(a,b,t)=>mix(a,b,1-exp(-t)),mod=(a,b)=>(a%b+b)%b,delta=(a,b)=>atan2(sin(b-a),cos(b-a)),rgen=s=>()=>((s=Math.imul(1664525,s)+1013904223|0)>>>0)/4294967296;
 //kit>
 const TWO=n=>String(n).padStart(2,'0'),fmt=t=>t>=0&&t<9999?floor(t/60)+':'+TWO(floor(t%60))+'.'+TWO(floor(t*100%100)):'–:––.––';
@@ -3952,6 +3952,7 @@ function compile(v,f){
   let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)
  }
  gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const all=new Map(),n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const q=gl.getActiveUniform(p,i);if(q)all.set(q.name,gl.getUniformLocation(p,q.name))}p.all=all;
  return p
 }
 function project(x,y,z){
@@ -3980,7 +3981,7 @@ function targetImage(old,w,h,linear){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {tex,depth,fbo}
 }
 function sample(p,name,index,obj){
- gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,obj);gl.uniform1i(gl.getUniformLocation(p,name),index)
+ gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,obj);gl.uniform1i(loc(p,name),index)
 }
 let seaProg,waterMesh,waterVerts,shoreRT,atSea=false,seaLevel=-6.5,coastal=false;
 function generateSea(){
@@ -4013,7 +4014,7 @@ function paintSea(){
 const gfxSteps=[[0,.53],[0,.62],[0,.8],[0,1],[1,.8],[1,1],[2,.8],[2,1]];
 const handheld=navigator.maxTouchPoints>0&&!!window.matchMedia?.('(pointer: coarse)').matches;
 const memory=navigator.deviceMemory||8,gfxTop=memory<=2?3:handheld?memory<=4?5:6:7;
-const pace={step:min(gfxTop,handheld?4:5),top:gfxTop,limit:gfxTop,sum:0,n:0,good:0,wait:0,from:-1,was:0,locked:0,steady:.0167,turn:0};
+const pace={step:min(gfxTop,handheld?4:5),top:gfxTop,limit:gfxTop,sum:0,n:0,good:0,wait:0,from:-1,was:0,locked:0,steady:.0167,turn:0,half:false,slow:0};
 // The lowest step also rests bounce light, contact shade, glow and motion blur.
 const lean=()=>cfg.autoGfx&&!soft&&pace.step===0;
 function gfxStep(i){
@@ -4024,12 +4025,12 @@ function gfxStep(i){
 function gfxStart(){
  if(!cfg.autoGfx||soft)return;
  // A step that failed earlier gets one more try per race.
- pace.limit=min(pace.top,(cfg.gfx?.ceil??pace.top)+1);pace.locked=0;pace.from=-1;gfxStep(cfg.gfx?.step??pace.step)
+ pace.limit=min(pace.top,(cfg.gfx?.ceil??pace.top)+1);pace.locked=0;pace.from=-1;pace.half=false;pace.slow=0;gfxStep(cfg.gfx?.step??pace.step)
 }
 // Which device this is. Kept in the local save only.
 function gfxDevice(){
  const x=gl.getExtension('WEBGL_debug_renderer_info');
- return [gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER),max(screen.width,screen.height),memory].join('|')
+ return [gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER),max(screen.width,screen.height),memory,'slim'].join('|')
 }
 // Milliseconds for one finished frame. Reading a pixel back waits for the graphics chip.
 const onePixel=new Uint8Array(4);
@@ -4065,8 +4066,8 @@ function pacing(dt){
  if(cfg.quality!==q||scaleRes!==s){gfxStep(pace.step);return}
  if(pace.wait>0){pace.wait--;return}
  pace.sum+=dt;if(++pace.n<45&&pace.sum<1.2)return;
- const mean=pace.sum/pace.n;pace.sum=pace.n=0;
- if(mean>.0215){
+ const mean=pace.sum/pace.n;pace.sum=pace.n=0;if(pace.half)return;
+ if(mean>.0192){
   pace.good=0;
   if(pace.locked&&mean<pace.locked*1.2)return;
   if(pace.from<0){pace.from=pace.step;pace.was=mean}
@@ -4074,7 +4075,7 @@ function pacing(dt){
   else if(!pace.locked&&mean>pace.was*.93&&mean<.036){
    // Less detail bought no speed: the screen itself runs at 30 Hz (battery saver). Give the detail back.
    pace.locked=mean;pace.limit=pace.from;if(cfg.gfx)cfg.gfx.ceil=pace.from;gfxStep(pace.from)
-  }
+  }else if(!pace.step&&!pace.locked&&mean>.024&&++pace.slow>2)pace.half=true
  }else if(mean<.0174){
   pace.from=-1;
   if(++pace.good>=6&&pace.step<pace.limit){gfxStep(pace.step+1);if(cfg.gfx)cfg.gfx.ceil=max(cfg.gfx.ceil,pace.step)}
@@ -4236,7 +4237,7 @@ function rippleStep(rain,car){
 function updateRings(){
  const key=route+'-'+litSky(),rain=litSky()===2,stamp=reduced?0:floor(time*30);
  const cold=ringKey!==key||ringTime>stamp,steps=cold?18:min(5,stamp-ringTime);
- if(!steps)return;
+ if(!steps||!cold&&!cfg.quality&&steps<2)return;
  if(cold){
   heights.fill(0);priorHeight.fill(0);rainSeed=rgen(9217+route+litSky());ringKey=key
  }
@@ -4297,8 +4298,36 @@ function initRenderer(){
   particleBuf=buffer(new Float32Array(pts));resize()
  }catch(e){console.warn(e);view.hidden=true;gl=null;soft=true;resize()}
 }
-function dispose(arr){if(!soft&&gl)for(let obj of arr)if(obj?.buf&&gl.deleteBuffer){gl.deleteBuffer(obj.buf);if(obj.shade)gl.deleteBuffer(obj.shade);if(obj.lite)gl.deleteBuffer(obj.lite.buf);if(obj.panes){gl.deleteBuffer(obj.panes.buf);if(obj.panes.shade)gl.deleteBuffer(obj.panes.shade)}}}
-function upload(b){return {buf:soft?null:buffer(b),b}}
+function dispose(arr){if(!soft&&gl)for(let obj of arr)if(obj?.buf&&gl.deleteBuffer){for(const q of [obj,obj.lite,obj.panes,obj.slim,obj.small,obj.lite?.small])if(q)for(const k of ['buf','ind','shade'])if(q[k])gl.deleteBuffer(q[k])}}
+function upload(b){return weld({buf:null,b})}
+function weld(o){
+ const b=o.b,n=b.length/10;if(soft)return o;
+ if(n<3000||!gl.getExtension('OES_element_index_uint')){o.buf=buffer(b);return o}
+ const w=new Uint32Array(b.buffer,b.byteOffset,b.length),idx=new Uint32Array(n),first=new Uint32Array(n);let size=1024,m=0;while(size<n*2)size*=2;
+ const table=new Int32Array(size).fill(-1);
+ for(let i=0;i<n;i++){
+  const a=i*10;let h=0;for(let k=0;k<10;k++)h=Math.imul(h^w[a+k],0x9E3779B1),h^=h>>>15;h&=size-1;
+  for(;;){const j=table[h];if(j<0){table[h]=m;first[m]=i;idx[i]=m++;break}
+   const c=first[j]*10;let same=true;for(let k=0;k<10;k++)if(w[c+k]!==w[a+k]){same=false;break}if(same){idx[i]=j;break}h=h+1&size-1}
+ }
+ o.w=new Float32Array(m*10);for(let j=0;j<m;j++){const c=first[j]*10;for(let k=0;k<10;k++)o.w[j*10+k]=b[c+k]}
+ o.buf=buffer(o.w);listOf(o,idx);return o
+}
+function listOf(o,idx){o.idx=idx;o.count=idx.length;o.ind=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ind);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null)}
+function drawMesh(o){if(o.ind){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ind);gl.drawElements(gl.TRIANGLES,o.count,gl.UNSIGNED_INT,0)}else gl.drawArrays(gl.TRIANGLES,0,o.b.length/10)}
+// The same car for a small picture: corners within two centimetres of each other, of one material, become one.
+function slimmer(o,s=.02){
+ if(!o.ind)return null;const w=o.w,n=w.length/10,to=new Uint32Array(n),from=[],at=[],q=v=>Math.floor(v/s+.5)+512;
+ // Two small tables with plain numbers as keys: far quicker than a Map of words.
+ let size=1024;while(size<n*2)size*=2;const book=()=>{const K=new Float64Array(size).fill(-1),V=new Int32Array(size);return (k,v)=>{let h=Math.imul(k%4294967291|0,0x9E3779B1)>>>8&size-1;while(K[h]!==-1){if(K[h]===k)return V[h];h=h+1&size-1}K[h]=k;V[h]=v;return v}},spot=book(),kind=book(),R=Math.round;
+ for(let i=0;i<n;i++){const a=i*10,m=w[a+9],p=(q(w[a])*1024+q(w[a+1]))*1024+q(w[a+2]),e=p*64+(R(m*7)&63),j=spot(e,i);
+  const c=((e*125+(R(w[a+3]*2)+2)*25+(R(w[a+4]*2)+2)*5+R(w[a+5]*2)+2)*216)+min(5,R(w[a+6]*5))*36+min(5,R(w[a+7]*5))*6+min(5,R(w[a+8]*5)),t=kind(c,from.length);if(t===from.length){from.push(i);at.push(j)}to[i]=t}
+ const list=[];for(let i=0;i<o.idx.length;i+=3){const a=to[o.idx[i]],b=to[o.idx[i+1]],c=to[o.idx[i+2]];if(at[a]!==at[b]&&at[b]!==at[c]&&at[a]!==at[c])list.push(a,b,c)}
+ const v=new Float32Array(from.length*10);from.forEach((i,j)=>{for(let k=0;k<10;k++)v[j*10+k]=w[(k<3?at[j]:i)*10+k]});
+ const x={b:v,w:v,from,buf:buffer(v)};listOf(x,new Uint32Array(list));return x
+}
+// A few hundred rows of pixels cannot show more than the slim copy has.
+const slimEnough=()=>state==='race'&&homeCar.slim&&renderH*.5*cam.f*.04<2.1*hypot(cam.x-heroPose.x,cam.y-heroPose.y,cam.z-heroPose.z);
 let leafing=0;
 function leafCar(){
  clearTimeout(leafing);if(soft||market.on||!homeCar){chooseVehicle();return}
@@ -4319,7 +4348,7 @@ function chooseVehicle(){
   }
   homeCar=upload(pieces.subarray(0,end));homeCar.panes=upload(pieces.subarray(start));
   // Shadows, road reflections and bounce light use a light copy of the same car.
-  homeCar.lite=upload(otherCar(bodyID(),spec))
+  homeCar.lite=upload(otherCar(bodyID(),spec));homeCar.slim=slimmer(homeCar,.04)
  }
 }
 // Spatially cached irradiance probes. Only the large triangles are included in
@@ -4440,9 +4469,10 @@ function traceLighting(){
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.enable(gl.DEPTH_TEST);resetSlots();lens(geoProg);pose(geoProg,unit);
  aimSight(false);
- for(let s of visible)if((s.gap<153||s.bridgeOnly)&&seen(s)){if(s.g){pose(geoProg,s.u);plainPiece(s,geoProg)}else mesh(s,false,geoProg)}
+ const reach=route===4?cfg.quality?125:72:153;for(let s of visible)if((s.gap<reach||s.bridgeOnly)&&seen(s)){if(s.g){pose(geoProg,s.u);plainPiece(s,geoProg)}else mesh(s,false,geoProg)}
  for(let {o,u} of units.map(lighter)){
-  pose(geoProg,u);mesh(o,false,geoProg);if(o.panes)mesh(o.panes,false,geoProg)
+  if(apart({u})>(cfg.quality?130:70))continue;
+  pose(geoProg,u);mesh(rough({o,u},9),false,geoProg);if(o.panes)mesh(o.panes,false,geoProg)
  }
  gl.bindFramebuffer(gl.FRAMEBUFFER,bounceRT.fbo);
  fullScreen(bounceProg);gl.viewport(0,0,renderW,renderH)
@@ -4479,8 +4509,8 @@ function updatePanels(o,d){
  if(!o)return;
  if(!d?.revision&&!o.clean)return;
  if(d===o.dents&&o.damageRevision===d?.revision)return;
- if(!o.clean)o.clean=o.b.slice();
- const b=o.b,src=o.clean;
+ if(!o.clean)o.clean=(o.w||o.b).slice();
+ const b=o.w||o.b,src=o.clean;
  o.dents=d;o.damageRevision=d?.revision;
  b.set(src);
  if(d?.revision){
@@ -4529,7 +4559,7 @@ function updatePanels(o,d){
 function prepare(){
  let showcase=menuScene(),s=showcase?parkedAt():me.s,d=showcase?0:me.x;
  const dents=showcase?null:me?.chassis;
- updatePanels(homeCar,dents);updatePanels(homeCar?.panes,dents);updatePanels(homeCar?.lite,dents);if(soft)updatePanels(liteCar,dents);
+ if(soft||!homeCar||!slimEnough())updatePanels(homeCar,dents);updatePanels(homeCar?.panes,dents);updatePanels(homeCar?.lite,dents);updatePanels(homeCar?.slim,dents);if(soft)updatePanels(liteCar,dents);
  seaLevel=route===3?-6.63:-7.887;
  coastal=!setID()&&route!==1&&route!==4&&(route!==3||mod(s,length)>83&&mod(s,length)<970);
  const c=road(s,d),a=c.a+(showcase?PI:me.yaw);
@@ -4604,7 +4634,7 @@ function prepare(){
 let cached=new Map();
 function loc(p,n){
  let cache=cached.get(p);if(!cache)cached.set(p,cache=new Map());
- if(!cache.has(n))cache.set(n,gl.getUniformLocation(p,n));
+ if(!cache.has(n))cache.set(n,p.all&&p.all.has(n)?p.all.get(n):p.all&&!n.includes('[')?null:gl.getUniformLocation(p,n));
  return cache.get(n)
 }
 // Previous *displayed* pose. Reject jumps from a cut, replay, resize or pause.
@@ -4636,7 +4666,7 @@ function prepareMotion(){
    gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);
    gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);
    gl.vertexAttribPointer(m,1,gl.FLOAT,false,40,36);
-   gl.drawArrays(gl.TRIANGLES,0,o.b.length/10)
+   drawMesh(o)
   }
   for(const part of units){
    if(!part.driver||!oldPoses.has(part.driver))continue;
@@ -4743,7 +4773,7 @@ function mesh(o,shadow,passProgram=null){
  for(let [name,sz,off] of shadow?[['m',1,36],['color',3,24]]:[['m',1,36],['n',3,12],['color',3,24]]){
   let n=inlet(p,name);gl.enableVertexAttribArray(n);gl.vertexAttribPointer(n,sz,gl.FLOAT,false,40,off)
  }
- gl.drawArrays(gl.TRIANGLES,0,o.b.length/10)
+ drawMesh(o)
 }
 // Packed near, middle and distant sun maps share one depth sampler.
 const splits=[[12,.625,0,0,47],[43,.375,.625,0,113],[158,.375,.625,.375,326]];
@@ -4760,6 +4790,9 @@ function sunlight(){
  }
 }
 const lighter=o=>o.o.lite?{...o,o:o.o.lite}:o;
+function coarse(o){if(o.small===undefined&&coarse.at===time)return null;if(o.small===undefined)coarse.at=time,o.small=o.ind&&!o.clean?slimmer(o,.09):null;return o.small}
+const apart=o=>hypot(o.u[0]-cam.x,o.u[2]-cam.z);
+function rough(o,near){if(o.o===homeCar||o.u===unit||!o.o.ind||apart(o)*[1,.7,.5][cfg.quality]<near)return o.o;const s=coarse(o.o);return s?Object.assign(s,{crew:o.o.crew}):o.o}
 function pass(p,depth){
  const street=route===4;if(street&&!depth){aimSight(false);marketDraw()}
  resetSlots();lens(p);pose(p,unit);aimSight(depth);
@@ -4769,7 +4802,7 @@ function pass(p,depth){
   if(inMirror&&(o.o===homeCar||o.u===unit))return;
   const local=(o.o===homeCar||p===carProg)&&hasProbe&&!depth&&!reflecting;
   if(local){sample(p,'cityPhoto',3,coatMap.tex);gl.uniform1f(loc(p,'coatScene'),1)}
-  pose(p,o.u);if(p===carProg)carMesh(p,o,glass);else mesh(glass?o.o.panes:o.o,depth);
+  pose(p,o.u);if(p===carProg)carMesh(p,o,glass);else mesh(glass?o.o.panes:rough(o,reflecting||depth?14:42),depth);
   if(local){sample(p,'cityPhoto',3,litSky()===2?texBank.midnight:texBank.cityscape);gl.uniform1f(loc(p,'coatScene'),0)}
  }
  const polished=!depth&&!inMirror&&carProg;
@@ -7042,6 +7075,7 @@ function tick(now){
   let live=state==='race'||state==='count';
   if(!dirty&&!live&&ttl<=0&&!toast&&state!=='scene'&&state!=='home'&&state!=='garage'&&state!=='photo'){requestAnimationFrame(tick);return}
   if(!dirty&&!live&&now-lastPaint<(state==='home'||state==='garage'||state==='story'||waterfront()?soft?92:(cfg.autoGfx?pace.step>2:cfg.quality>0)?24:42:86)){requestAnimationFrame(tick);return}
+  if(live&&pace.half&&!dirty&&cfg.autoGfx&&last&&now-last<27){requestAnimationFrame(tick);return}
   let dt=last?clamp((now-last)*.001,0,.113):.001;last=lastPaint=now;dirty=false;
   if(soft&&live){
    cpuSlow=dt>.071?cpuSlow+1:max(0,cpuSlow-1);
@@ -8877,9 +8911,20 @@ function railBridge(put,site,line){
 }
 // ---- From loose triangles to a compact piece: equal corners are stored once, small parts come last ------------------
 // 36 bytes a corner: place, normal + kind, colour + strength, lamp light + shade, light direction + wetness, picture spot, seed + house + paint.
+// Twelve sizes, each half of the one before it, from half a square metre down. Returns where each size ends.
+function bySize(idx,from,to,F){
+ const n=(to-from)/3,kind=new Uint8Array(n),count=new Uint32Array(12),old=idx.slice(from,to),ends=[];
+ for(let i=0;i<n;i++){
+  const a=old[i*3]*9,b=old[i*3+1]*9,c=old[i*3+2]*9,ux=F[b]-F[a],uy=F[b+1]-F[a+1],uz=F[b+2]-F[a+2],vx=F[c]-F[a],vy=F[c+1]-F[a+1],vz=F[c+2]-F[a+2];
+  const s=.5*Math.sqrt((uy*vz-uz*vy)**2+(uz*vx-ux*vz)**2+(ux*vy-uy*vx)**2),k=s>=.5?0:s<.0003?11:Math.min(11,Math.ceil(-Math.log2(s*2)));kind[i]=k;count[k]++
+ }
+ const at=[];let p=from;for(let k=0;k<12;k++){at.push(p);p+=count[k]*3;ends.push(p)}
+ for(let i=0;i<n;i++){const q=at[kind[i]];idx[q]=old[i*3];idx[q+1]=old[i*3+1];idx[q+2]=old[i*3+2];at[kind[i]]+=3}
+ return ends
+}
 function packPiece(n){
  const V=new Float32Array(n*3),I=new Uint8Array(n*36),W=new Uint32Array(I.buffer),S=new Int8Array(I.buffer),H=new Uint16Array(I.buffer),F=new Float32Array(I.buffer),idx=new Uint32Array(n),parts=[];
- let size=1024;while(size<n)size*=2;const table=new Int32Array(size).fill(-1),B=v=>v<0?0:v>255?255:v+.5|0;let m=0,at=0;
+ const cut=[];let size=1024;while(size<n)size*=2;const table=new Int32Array(size).fill(-1),B=v=>v<0?0:v>255?255:v+.5|0;let m=0,at=0;
  for(let g=0;g<3;g++){
   for(let i=0;i<n;i++)if(gv[i]===g){
    const p=i*10,e=i*XS,o=m*36,f=m*9;
@@ -8891,9 +8936,9 @@ function packPiece(n){
    if(j<0){j=table[h]=m++}
    idx[at++]=j
   }
-  parts.push(at)
+  cut.push(bySize(idx,parts[g-1]||0,at,F));parts.push(at)
  }
- return {I:I.slice(0,m*36),idx,parts,n:m}
+ return {I:I.slice(0,m*36),idx,parts,cut,n:m}
 }
 function alleyWay(w,r,i){
  face([w/2,.12,0],XR.map(v=>-v),IN,UP,w,8,CONCRETE,0x777268,7,1.05,0,0,0,200);
@@ -10905,11 +10950,18 @@ function bindPiece(g,S){
  streetInputs.forEach(([,n,kind,unit,at],i)=>{if(S[i]>=0)gl.vertexAttribPointer(S[i],n,gl[kind],unit,36,at)});
  if(g.ind)gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ind)
 }
-const drawPiece=(g,n)=>g.ind?gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,0):gl.drawArrays(gl.TRIANGLES,0,n);
+// Triangles smaller than about half a pixel cost a phone as much as large ones and nobody sees them.
+function drawPiece(g,n,o,high){
+ if(!g.ind){gl.drawArrays(gl.TRIANGLES,0,n);return n}
+ let k=11;if(o&&g.cut){const d=max(3,o.gap*.9),F=high*.5*cam.f/d;k=clamp(floor(.5-Math.log2([.75,.34,.25][cfg.quality]/(F*F)*2)),0,11)}
+ if(k>=11){gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,0);return n}
+ let a=0,b=0,all=0;for(let i=0,from=0;i<3&&from<n;from=g.parts[i++]){const to=min(n,g.cut[i][k]);if(from>b){if(b>a)gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4);all+=b-a;a=from}b=max(a,to)}
+ if(b>a)gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4);return all+b-a
+}
 // The plain depth and normal picture for ray traced light needs only place and normal.
 function plainPiece(o,p){
  const S=[inlet(p,'n'),inlet(p,'color')],m=inlet(p,'m');for(const i of S)if(i>=0)gl.enableVertexAttribArray(i);if(m>=0){gl.disableVertexAttribArray(m);gl.vertexAttrib1f(m,16)}
- bindPiece(o.g,S);drawPiece(o.g,o.g.parts[0]);for(const i of S)if(i>0)gl.disableVertexAttribArray(i);if(m>0)gl.enableVertexAttribArray(m)
+ bindPiece(o.g,S);drawPiece(o.g,o.g.parts[0],o,surfaceRT.h);for(const i of S)if(i>0)gl.disableVertexAttribArray(i);if(m>0)gl.enableVertexAttribArray(m)
 }
 function marketDraw(basis){
  const p=marketProg,u=n=>loc(p,n);gl.useProgram(p);
@@ -10935,7 +10987,7 @@ function marketDraw(basis){
   if(!basis&&!seen(o))continue;
   gl.uniform3f(u('loc'),o.u[0],o.u[1],o.u[2]);gl.uniform2f(u('turn'),o.u[3],o.u[4]);gl.uniform4f(u('way'),...o.way);
   const n=o.g.parts[basis?0:reflecting?o.gap<20*far?2:o.gap<44*far?1:0:o.gap<48*far?2:o.gap<82*far?1:0];
-  bindPiece(o.g,S);drawPiece(o.g,n);market.drawn+=n/3
+  bindPiece(o.g,S);market.drawn+=drawPiece(o.g,n,basis?null:o,reflecting?mirrorRT.h:inMirror?106:renderH)/3
  }
  // The simple land between the pieces and the far world comes last: most of it is hidden by now and costs nothing.
  if(roam.on&&!basis&&!reflecting&&!inMirror)roam.farDraw(S,u,0);
@@ -11821,10 +11873,12 @@ function place(t,o){
 }
 function unplace(i){const l=load.live.get(i);l.o.users--;if(l.mist)gl.deleteBuffer(l.mist);load.live.delete(i);l.t.up=false}
 function farUpload(f){
- const o={I:f.I,idx:f.idx};handOver(o);load.far={buf:o.buf,ind:o.ind,parts:f.parts,n:f.idx?.length};const L=f.lamps,n=L.length/7,v=[],add=(p,s,seed,c,w)=>{for(const [x,y] of [[-1,-1],[1,-1],[1,1],[1,1],[-1,1],[-1,-1]])v.push(p[0],p[1],p[2],x,y,s,seed,c[0],c[1],c[2],w)};
- for(let i=0;i<n;i++){const p=L.subarray(i*7,i*7+3),c=L.subarray(i*7+4,i*7+7);add(p,L[i*7+3],0,c,3)}load.far.lamps=v.length/11;
+ const o={I:f.I,idx:f.idx};handOver(o);load.far={buf:o.buf,ind:o.ind,parts:f.parts,n:f.idx?.length};const n=f.lamps.length/7,L=new Float32Array(n*7),cell=i=>floor(f.lamps[i*7]/400)*4096+floor(f.lamps[i*7+2]/400),rows=Array.from({length:n},(_,i)=>i).sort((a,b)=>cell(a)-cell(b)||a-b),v=[],add=(p,s,seed,c,w)=>{for(const [x,y] of [[-1,-1],[1,-1],[1,1],[1,1],[-1,1],[-1,-1]])v.push(p[0],p[1],p[2],x,y,s,seed,c[0],c[1],c[2],w)};
+ rows.forEach((r,i)=>L.set(f.lamps.subarray(r*7,r*7+7),i*7));const spots=load.far.spots=[];let here=null,key=null;
+ const note=(i,at,p)=>{const k=cell(rows[i])+(at<0?.5:0);if(k!==key){key=k;spots.push(here={from:v.length/11,n:0,wet:at<0,lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]})}here.n+=6;for(let q=0;q<3;q++){here.lo[q]=min(here.lo[q],p[q]);here.hi[q]=max(here.hi[q],p[q])}};
+ for(let i=0;i<n;i++){const p=L.subarray(i*7,i*7+3),c=L.subarray(i*7+4,i*7+7);note(i,1,p);add(p,L[i*7+3],0,c,3)}load.far.lamps=v.length/11;
  // The same lights once more, lying on the water.
- for(let i=0;i<n;i++){const p=L.subarray(i*7,i*7+3);if(inland(p[0],p[2])<420)add(p,L[i*7+3],(i*.618)%1,L.subarray(i*7+4,i*7+7),4)}
+ for(let i=0;i<n;i++){const p=L.subarray(i*7,i*7+3);if(inland(p[0],p[2])<420){note(i,-1,p);add(p,L[i*7+3],(i*.618)%1,L.subarray(i*7+4,i*7+7),4)}}
  load.far.wet=v.length/11-load.far.lamps;load.far.points=buffer(new Float32Array(v));load.made++
 }
 // Leave nothing behind on the card.
@@ -11869,7 +11923,12 @@ function cityMist(p,u,S,reflecting,lo,hi){
  const f=load.far;gl.uniform4f(u('air'),...airShow);gl.uniform1f(u('power'),squall.power);
  if(lo<100)for(const l of load.live.values())if(l.mist&&hypot(l.t.x-cam.x,l.t.z-cam.z)<175){
   gl.bindBuffer(gl.ARRAY_BUFFER,l.mist);aimMist(S);gl.drawArrays(gl.TRIANGLES,0,l.drops)}
- if(f){gl.uniform2f(u('span'),lo,hi);gl.bindBuffer(gl.ARRAY_BUFFER,f.points);aimMist(S);gl.drawArrays(gl.TRIANGLES,0,f.lamps+(reflecting?0:f.wet))}
+ if(f){gl.uniform2f(u('span'),lo,hi);gl.bindBuffer(gl.ARRAY_BUFFER,f.points);aimMist(S);
+  let a=-1,b=0;const flush=()=>{if(a>=0)gl.drawArrays(gl.TRIANGLES,a,b-a);a=-1};
+  for(const q of f.spots){const x=(q.lo[0]+q.hi[0])/2,z=(q.lo[2]+q.hi[2])/2,r=hypot(q.hi[0]-q.lo[0],q.hi[1]-q.lo[1],q.hi[2]-q.lo[2])/2+(q.wet?140:12),d=hypot(x-cam.x,z-cam.z);
+   if(reflecting&&(q.wet||!cfg.quality&&d-r>260)||d+r<lo-5||d-r>hi+5||!inSight(x,(q.lo[1]+q.hi[1])/2,z,r)){flush();continue}
+   if(a>=0&&b===q.from)b+=q.n;else{flush();a=q.from;b=a+q.n}}
+  flush()}
  gl.uniform1f(u('power'),1);tale.beam(S,u,reflecting,lo,hi);if(!reflecting||cfg.quality)crew.glows(S,u,reflecting,lo,hi)
 }
 const aimMist=S=>{gl.vertexAttribPointer(0,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(S[0],4,gl.FLOAT,false,44,12);gl.vertexAttribPointer(S[1],4,gl.FLOAT,false,44,28)};
@@ -12540,7 +12599,7 @@ function add(id,q,s,x=0,o={}){
 function set(c,s,x,speed=0,turn=0){const p=road(s,x);Object.assign(c,{s,x,X:p.x,Z:p.z,y:p.y,a:p.a+turn,yaw:turn,speed,stuck:0});const b=c.body=freshCar();b.u=speed;b.w=b.w.map(()=>speed/c.P.R);b.rpm=c.P.idle;while(b.gear<c.P.tops.length-1&&speed*3.6>c.P.tops[b.gear]*.92)b.gear++}
 function ready(){for(const c of C.list)if(!c.mesh){c.mesh=meshOf(c.q);carTones(c.P.voice)}}
 function clear(){C.list.length=0;C.n=0}
-function free(lost){clear();if(!lost&&gl)for(const o of store.values()){if(o.buf)gl.deleteBuffer(o.buf);if(o.shade)gl.deleteBuffer(o.shade)}store.clear();if(C.glow&&!lost)gl.deleteBuffer(C.glow);C.glow=null}
+function free(lost){clear();if(!lost&&gl)for(const o of store.values()){if(o.buf)gl.deleteBuffer(o.buf);if(o.ind)gl.deleteBuffer(o.ind);if(o.small){gl.deleteBuffer(o.small.buf);gl.deleteBuffer(o.small.ind)}if(o.shade)gl.deleteBuffer(o.shade)}store.clear();if(C.glow&&!lost)gl.deleteBuffer(C.glow);C.glow=null}
 // ---- Driving ----------------------------------------------------------------------------------------------------------------
 // Steer for a point of the city and hold a speed. Everything between that and the road is left to the tyres.
 function steer(c,X,Z,limit,dt,o={}){
@@ -12709,7 +12768,7 @@ function glows(S,u,reflecting,lo,hi){
  if(lo>100||!C.list.length)return;const v=[],air=roam.air,halo=(x,y,z,size,r,g,b)=>{const d=hypot(x-cam.x,z-cam.z)||1,k=exp(-d*air[3]*.55),q=max(size,d*.0052),t=min(.9,d*.2)/d,X=x+(cam.x-x)*t,Z=z+(cam.z-z)*t;for(const [i,j] of cornersOf)v.push(X,y,Z,i,j,q,0,r*k,g*k,b*k,0)};
  const pool=(c,from,to,wide,r,g,b,seed)=>{const s=sin(c.a),q=cos(c.a),tilt=(c.h||0)*cos(c.yaw);for(const [i,j] of cornersOf){const l=mix(from,to,(j+1)/2),w=wide*mix(.55,1,(j+1)/2)*i;v.push(c.X+s*l+q*w,c.y+.055+tilt*l,c.Z+q*l-s*w,i,j,0,seed,r,g,b,6)}};
  for(const c of C.list){
-  if(c.gone||!c.mesh||c.still)continue;const d=sight(c);if(d>620)continue;
+  if(c.gone||!c.mesh||c.still)continue;const d=sight(c);if(d>(cfg.quality?620:330))continue;
   // No lamps, but the red reflectors at the back answer the light of the car behind.
   if(c.q.kind==='lorry'&&!c.lights){const s=sin(c.a),q=cos(c.a),f=clamp(1.15-d/120)*(market.lights?1:.35);if((c.X-cam.x)*s+(c.Z-cam.z)*q>0&&f>0)for(const x of [-1.08,1.08])halo(c.X+q*x-s*7.74,c.y+.95,c.Z-q*7.74-s*x,.20,2.0*f,.16*f,.10*f);continue}
 const D=bodies[c.q.body]||lorryLamps;if(!D&&c.q.kind!=='lorry')continue;const K=c.scale,at=(L,i)=>L.reduce((a,p)=>a+p[i],0)/L.length*K,s=sin(c.a),q=cos(c.a),to=((cam.x-c.X)*s+(cam.z-c.Z)*q)/max(1,d),P=(x,y,z)=>[c.X+q*x+s*z,c.y+(c.up||0)+y,c.Z+q*z-s*x];
@@ -14891,7 +14950,7 @@ function carUniforms(p){
  gl.uniform4f(u('passing'),menuScene()?3:mod(me.s,4096),setID()||route===4?0:sky===2?1.7:menuScene()?1.1:sky===0?.35:0,menuScene()&&!setID()?.75:0,0)
 }
 function carMesh(p,o,glass){
- const part=glass?o.o.panes:o.o,[,X,R]=wheelSize(o.o,o.u[10]),s=gl.getAttribLocation(p,'shade');
+ const part=glass?o.o.panes:o.o===homeCar&&slimEnough()?homeCar.slim:o.o,[,X,R]=wheelSize(o.o,o.u[10]),s=inlet(p,'shade');
  gl.uniform4f(loc(p,'hub'),R,X,0,0);if(route===4)gl.uniform4fv(loc(p,'posts[0]'),o.o.crew?crew.lampsFor(o.driver):lampPack);
  if(s>=0){
   if(part.shade){gl.bindBuffer(gl.ARRAY_BUFFER,part.shade);gl.enableVertexAttribArray(s);gl.vertexAttribPointer(s,1,gl.FLOAT,false,4,0)}
@@ -14922,7 +14981,7 @@ function* shadeJob(o,hero){
   dirs.forEach((l,i)=>{
    gl.viewport(i%4*cell,(i>>2)*cell,cell,cell);
    gl.uniform3f(loc(shadeProg,'ax'),...l.x);gl.uniform3f(loc(shadeProg,'ay'),...l.y);gl.uniform3f(loc(shadeProg,'az'),...l.z);
-   gl.drawArrays(gl.TRIANGLES,0,o.b.length/10)
+   drawMesh(o)
   });
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);for(let i=0;i<5;i++)yield 1;
   gl.bindFramebuffer(gl.FRAMEBUFFER,rt.fbo);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,px);
@@ -14953,10 +15012,10 @@ function* shadeJob(o,hero){
    for(const [t,list] of rings.values())for(const k of list)out[k]=t/list.length;
    return out
   };
-  kept=[yield* measure(o.b),o.panes&&(yield* measure(o.panes.b))];
+  kept=[yield* measure(o.w||o.b),o.panes&&(yield* measure(o.panes.w||o.panes.b))];
   shadeStore.set(key,kept);if(shadeStore.size>40)shadeStore.delete(shadeStore.keys().next().value)
  }
- if(!o.shade&&gl.isBuffer(o.buf)){o.open=kept[0];o.shade=buffer(kept[0]);if(o.panes)o.panes.shade=buffer(kept[1])}
+ if(!o.shade&&gl.isBuffer(o.buf)){Object.defineProperty(o,'open',{configurable:true,get:()=>o.idx?Float32Array.from(o.idx,j=>kept[0][j]):kept[0]});o.shade=buffer(kept[0]);if(o.panes)o.panes.shade=buffer(kept[1]);if(o.slim)o.slim.shade=buffer(Float32Array.from(o.slim.from,j=>kept[0][j]))}
 }
 function bakeShade(o,hero){for(const _ of shadeJob(o,hero));}
 const shadeWork={o:null,job:null,gl:null};
