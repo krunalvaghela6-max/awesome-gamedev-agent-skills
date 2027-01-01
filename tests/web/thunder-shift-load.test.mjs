@@ -6,7 +6,7 @@ import { garage, story, upTo } from './thunder-shift-page.mjs';
 const read = async (run, code) => JSON.parse(await run(`JSON.stringify(${code})`));
 const drive = async (t, road, at) => {
   const o = await garage(t, { width: 844, height: 390 }); await story(o.page, o.run, upTo(8));
-  await o.run(`(async()=>{tick=()=>{};cfg.autoGfx=false;cfg.quality=0;scaleRes=1;renderSizes();tale.next=null;tale.m=null;state='race';roam.putOn(roam.net.roads.${road},${at},1);for(let i=0;i<400;i++){roam.tick(.02);roam.stream();if(!roam.wantedLeft()&&i>5)break;await new Promise(f=>setTimeout(f,8))}tale.hold=null;tale.black=0;for(let i=0;i<8;i++){time+=.03;camera(.03);paintWorld()}return 0})()`); return o;
+  await o.run(`(async()=>{tick=()=>{};cfg.autoGfx=false;cfg.quality=0;cfg.traffic=false;scaleRes=1;renderSizes();tale.next=null;tale.m=null;state='race';roam.putOn(roam.net.roads.${road},${at},1);for(let i=0;i<400;i++){roam.tick(.02);roam.stream();if(!roam.wantedLeft()&&i>5)break;await new Promise(f=>setTimeout(f,8))}tale.hold=null;tale.black=0;for(let i=0;i<8;i++){time+=.03;camera(.03);paintWorld()}return 0})()`); return o;
 };
 
 for (const [road, at, most] of [['loop', 2075, 1250000], ['highway', 2200, 1100000]]) test(`the fast setting stays light on ${road}`, { timeout: 120000 }, async t => {
