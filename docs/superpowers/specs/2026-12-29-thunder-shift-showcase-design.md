@@ -416,3 +416,14 @@ Asked for: drive the garage cars in the open world; direction buttons so that an
   - The first close look at each kind of car in the traffic built its body and its baked shade during the drive. Traffic and police cars are now made behind the loading picture; for all others the shade is worked out in slices of about two milliseconds.
   - The next car in the garage took 175 ms to answer on the test computer, now 13 ms: a light form stands there at once, the full one follows when the finger rests.
 - **Speed.** Same four places, 1.0.17 against 1.0.18: within 2 % at Low and High.
+
+## Clear toll lanes and finished fronts: version 1.0.19
+
+Asked for: the toll plaza pillar stands between camera and car; the front of every car looks unfinished. `tests/web/thunder-shift-front.test.mjs` checks both.
+
+- **Toll plaza.** The ten roof pillars stood in the driving lanes (x ±10.2 and ±21 m, five metres before and behind the booths). They now stand on the islands (x 0, ±11.85, ±22.65 m, 6.3 m before and behind). Nothing between 0.6 and 4.2 m height stands in any of the eight lanes.
+- **Headlamps** were flat plates on the nose. They are larger and sweep back over the wing, with a black frame, bright rails, bigger lenses and light strips under clear glass.
+- **Grilles and side openings** have a raised collar with the mesh lying deep behind it, and different bars: upright blades, thin or bright crossbars, plain mesh. The Meru T6 has one pointed grille instead of two.
+- **Bumper and bonnet.** A dark skirt joins the bumper to a splitter that follows its curve (before, a wide loose tray). The bonnet shows its shut line all round. Every car wears a SHIFT plate in front.
+- **Repaired.** Two small black gaps between nose and bonnet, in all shapes since the first ones.
+- **Cost.** About 2 % more corners in the full model, 6 % fewer in the light copy used for other cars.
