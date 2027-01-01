@@ -400,3 +400,19 @@ Asked for: join PURSUIT and OUTRUN to the open world. `tests/web/thunder-shift-r
 - **Where.** The two buttons on the home screen, or RACES in the pause menu of free driving. Setup, Place still offers the four closed circuits with the old rules (roadblock gaps, pick-ups, EMP, damage), and the garage starts them as TRACK PURSUIT and TRACK OUTRUN, because the garage cars belong to the circuits.
 - **Repaired.** Easy driving could stay behind a wrecked car for ever; it now pushes past. It also braked too late for a slower car in a bend; it now looks along the road instead of straight ahead (24 stretches of 70 seconds: never more than two light touches). On an upright phone the prizes of the street races lay under "After mission 2".
 - **Speed.** Same places, 1.0.16 against 1.0.17: no measurable difference in any of the four views, at Low and High.
+
+## Garage cars in the city, new bodies, clear controls, a visible blow: version 1.0.18
+
+Asked for: drive the garage cars in the open world; direction buttons so that any place can be reached; another shape for the cars; more sports cars; find the stutters; show properly how the truck hits the car. `tests/web/thunder-shift-garage-city.test.mjs` checks it.
+
+- **Garage to city.** OPEN WORLD in the garage opens Varuna Bay with the chosen car, in its paint, with its wheels, spoiler and upgrades. All garage cars also stand in the list of cars of the city (pages with arrows), and in PURSUIT and OUTRUN. Story missions still put the player into the car of the mission; afterwards the garage car is back.
+- **Six new cars:** Surya F6 (rear engine, flat six), Meru T6 (saloon-based coupe), Cheetah V10, Hamsa V8 (long bonnet), Airavat W16, Toofan VX. Eighteen in all. They follow kinds of sports cars, not models: no real make, name, badge or exact shape is used.
+- **New shapes.** All twelve older bodies were reshaped: roof, glass and pillars are one skin, sharper creases, real wheel height, side openings for mid-engine cars, new lamps, mirrors and seals. The cars of the story have the new roof too.
+- **Controls.** Left and right at the left thumb; Gas (up) above Brake (down) at the right thumb, which becomes Reverse when the car stands; Boost and Handbrake beside them. The same places upright, sideways and on the circuits. Reverse now reaches 40 km/h (11 m/s) and starts after 0.1 s.
+- **The blow on the bridge (prologue).** About 1.3 seconds of slow picture from outside, low beside the wall: the dark cab fills one side, the car is thrown against the stone, with a burst of light, sparks, pieces of bodywork and spray. Then the old camera for the wall and the fall. Who drove stays hidden, as the plan demands. Changed numbers: the truck stands 1.7 m closer to the wall (`x` 2.05 to .35 in `m00`). The box of every lorry for contacts is now as long as the lorry looks (13.84 m, not 15.8 m), so contact happens where it is seen.
+- **Hits elsewhere.** Hard contact with another car or a lorry throws sparks and shards at the point of contact.
+- **Stutters found and removed.**
+  - The test for a dead Android canvas stopped the graphics chip every 16 seconds for as long as the game ran. It now gets rarer for good.
+  - The first close look at each kind of car in the traffic built its body and its baked shade during the drive. Traffic and police cars are now made behind the loading picture; for all others the shade is worked out in slices of about two milliseconds.
+  - The next car in the garage took 175 ms to answer on the test computer, now 13 ms: a light form stands there at once, the full one follows when the finger rests.
+- **Speed.** Same four places, 1.0.17 against 1.0.18: within 2 % at Low and High.

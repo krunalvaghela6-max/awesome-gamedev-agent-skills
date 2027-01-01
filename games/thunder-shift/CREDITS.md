@@ -133,6 +133,10 @@ Nothing was taken from elsewhere: the picture of the land is computed from the g
 
 No new files from others. The mode, its lights and its screens are drawn by the page's own code.
 
+## Garage cars in the city and new bodies (1.0.18)
+
+No new files from others. All eighteen cars are drawn by the page's own code. Their names are invented; they stand for kinds of sports cars and copy no real make, badge or model.
+
 ## The rest of the game
 
 | What | Source | Licence |

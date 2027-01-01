@@ -8,7 +8,7 @@ const still = '(tick=()=>{},0)';
 test('every car carries a driver under its roof and clear covers over the headlamps', async t => {
   const { run } = await garage(t);
   await run(still);
-  const all = await run(`cars.map((c,id)=>{const b=makeCar(id,cfg.spec[id],true),pale=rgb(0xe8ebee);let head=0,above=0,roof=0,side=0,cover=0;
+  const all = await run(`cars.map((c,id)=>{const b=makeCar(c.body,cfg.spec[id],true),pale=rgb(0xe8ebee);let head=0,above=0,roof=0,side=0,cover=0;
     for(let i=0;i<b.length;i+=10)if(b[i+9]===1&&Math.abs(b[i])<.05)roof=Math.max(roof,b[i+1]);
     for(let i=0;i<b.length;i+=10){if(Math.abs(b[i+9]-2.25)<.01&&b[i+2]>1.5)cover++;
      if(b[i+9]===1&&pale.every((v,k)=>Math.abs(v-b[i+6+k])<1e-4)&&Math.abs(b[i])>.2&&Math.abs(b[i])<.55&&Math.abs(b[i+2])<1){head++;side+=Math.sign(b[i]);if(b[i+1]>roof+.02)above++}}
@@ -45,7 +45,7 @@ test('orange paint stays orange in full sun', async t => {
 test('lamps, vents and pipes sit on the body, in the full and the light copy', async t => {
   const { run } = await garage(t);
   await run(still);
-  const all = await run(`cars.map((c,id)=>{const o={name:c.name};for(const lite of [false,true]){quickModel=lite;const b=makeCar(id,cfg.spec[id],true);quickModel=false;
+  const all = await run(`cars.map((c,id)=>{const o={name:c.name};for(const lite of [false,true]){quickModel=lite;const b=makeCar(c.body,cfg.spec[id],true);quickModel=false;
     let end=0,edge=0,out=0,low=0,tail=0;for(let i=0;i<b.length;i+=10)if(b[i+9]===1){end=Math.min(end,b[i+2]);edge=Math.max(edge,Math.abs(b[i]))}
     for(let i=0;i<b.length;i+=10){const x=Math.abs(b[i]),y=b[i+1],z=b[i+2],m=b[i+9];if(m>=19)continue;
      if(z<end-.17||z<-1.9&&y<.8&&x>edge+.02)out++;if(z<end+.03&&y<.12)low++;if(m===12&&z<-1.7)tail++}

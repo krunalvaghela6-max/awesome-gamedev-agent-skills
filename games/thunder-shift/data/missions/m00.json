@@ -27,7 +27,7 @@
   },
   "ready": true,
   "course": {"road": "neon", "at": 40, "dir": 1, "length": 3300, "via": [{"road": "neon", "at": 900}, {"road": "sealink", "at": 200}, {"road": "sealink", "at": 1290}, {"road": "sealink", "at": 2400}], "marks": {"tara_fell": {"road": "sealink", "at": 1294}}},
-  "crash": {"place": "tara_fell", "truck": "truck", "back": 6, "x": 2.05, "turn": -102, "gap": -7.15, "quiet": 3.2, "title": "THUNDER SHIFT", "later": "Two years later"},
+  "crash": {"place": "tara_fell", "truck": "truck", "back": 6, "x": 0.35, "turn": -102, "gap": -7.15, "quiet": 3.2, "title": "THUNDER SHIFT", "later": "Two years later"},
   "grid": {"player": 0, "cols": 1, "first": 0, "row": 22, "rolling": 31},
   "win": {"event": "crash"},
   "voice": [

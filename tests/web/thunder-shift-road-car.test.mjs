@@ -25,10 +25,10 @@ test('home, garage, race, story and result all draw the detailed car', async t =
   assert.deepEqual(errors, []);
 });
 
-for (const half of [0, 1]) test('every car model is lit evenly on both sides, part ' + (half + 1), async t => {
+for (const half of [0, 1, 2]) test('every car model is lit evenly on both sides, part ' + (half + 1), async t => {
   const { run } = await garage(t);
   await run(setup);
-  assert.equal(await run('cars.length'), 12);
+  assert.equal(await run('cars.length'), 18);
   for (let car = half * 6; car < half * 6 + 6; car++) {
     await run(`(cfg.car=${car},chooseVehicle())`);
     assert.equal((await run(frame)).err, 0);
