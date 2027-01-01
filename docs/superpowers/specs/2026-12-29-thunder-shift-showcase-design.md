@@ -444,3 +444,22 @@ Asked for: missions that open cars and new parts of the map, a world that change
 - **Changed numbers.** OUTRUN starts in Old Market until Ring Road is open. Speeds of the new cars: 286 to 345 km/h.
 - **Speed.** Same four places, 1.0.19 against 1.0.20: within 4 % at Low and High.
 - **Known.** With Easy driving on (off by default), the car still touches other traffic now and then in Old Market, as in 1.0.19.
+
+## 1.0.21: cars and maps look more real
+
+What made the cars look wrong, and what was done:
+
+- The bend at the nose and tail (`carWarp`) folded back over itself where the corner was short. That tore headlamps and left stray patches and broken lines. Its depth is now limited to 0.77 of the corner length, so it never folds.
+- Screen reflections let a car mirror its own skin. Hits closer than 5.2 m on car materials are ignored, and screen corner shade is skipped on cars, which carry their own baked shade.
+- Disc grooves were also drawn on the spokes. They are now on the disc only, and spokes widen into the rim.
+- Lamps have a bezel, a hollow mirror and a glass projector ball (material 13.3). Lamps are also lifted over any panel that stands above them.
+- Arches have one smooth rolled edge. The flat side slab became a gloss black rocker. Bonnet and side now use the same 150 divisions.
+- Near shadows on Medium and High use nine weighted samples instead of four or eight.
+
+Maps:
+
+- On Medium and High, front windows closer than about 95 m show a real room by interior mapping: back wall, ceiling lamp, furniture, curtains. Glass fronts share one room over three bays. Low keeps the simpler windows.
+- Shop panes show shelves that move against the frame.
+- Street rails are a galvanised W-beam with a hand tube on steel posts. Reflectors went from 13 x 19 cm to 7.5 x 10.5 cm.
+
+Measured on the test computer against 1.0.20, the same four places: Low 156 to 294 ms (was 156 to 297), Medium 420 to 688 ms (was 414 to 686), High 764 to 1196 ms (was 766 to 1204). These are software-rendered times, useful only for comparison.

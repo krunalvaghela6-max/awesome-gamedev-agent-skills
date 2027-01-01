@@ -141,6 +141,8 @@ No new files from others. All eighteen cars are drawn by the page's own code. Th
 
 No new files from others. The ten new cars were drawn in code with a PDF of sports cars, sent by the owner of the game, as a guide for kinds and proportions. None of its photos, names, makes or badges is in the game.
 
+Version 1.0.21 (rooms behind windows, steel rails, new lamps, wheels and body edges) was written for this game. It uses no outside code, models or pictures.
+
 ## The rest of the game
 
 | What | Source | Licence |
