@@ -6,7 +6,7 @@ import { garage, until, press } from './thunder-shift-page.mjs';
 const read = async (run, code) => JSON.parse(await run(`JSON.stringify(${code})`));
 const city = async (t, size = { width: 320, height: 180 }, options = {}) => {
   const o = await garage(t, { ...size, ...options });
-  await o.run("(cfg.autoGfx=false,cfg.quality=0,cfg.tale={done:['m00','m01'],clock:185,car:'silver',left:true},tale.open(true),0)");
+  await o.run("(cfg.autoGfx=false,cfg.quality=0,cfg.tale={done:opens.data().missions.map(m=>m.id),clock:185,car:'silver',left:true},tale.open(true),0)");
   await until(o.page, "roam.on&&tale.on&&!market.busy&&state==='race'&&!!wild.lots");
   await o.run(`(()=>{tick=()=>{};tale.hold=null;tale.black=0;tale.fade=null;tale.clock=185;law.quiet=true;
     globalThis.go=(T,each,hands={})=>{for(let i=0;i<T*60;i++){update(1/60,Object.assign({axis:0,gas:true,brake:false,boost:false,drift:false},hands));time+=1/60;roam.tick(1/60);if(each&&each())return i/60}return T};return 0})()`);

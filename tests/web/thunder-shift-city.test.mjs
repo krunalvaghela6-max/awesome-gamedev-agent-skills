@@ -108,7 +108,7 @@ test('a car in the sea or stuck stands on a road again within two seconds', asyn
 
 test('the large map shows all places and leads to the one that is touched', async t => {
   const { page, run } = await garage(t);
-  await enter(page, run);
+  await run("(cfg.tale={done:opens.data().missions.map(m=>m.id),clock:180,car:'silver',left:true},0)"); await enter(page, run);
   await run('(roam.putOn(roam.net.roads.loop,300,1,5),market.map=true,drawHUD(),atlas.all(),drawHUD(),0)');
   assert.equal(await run("hits.filter(h=>h.id.startsWith('goal')).length"), 12);
   await press(page, run, 'goal9');

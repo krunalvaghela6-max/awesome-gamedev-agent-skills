@@ -26,7 +26,7 @@ test('every car has a finished front: lamps that sweep back, a number plate, a c
      if(Math.abs(b[i+9]-2.25)<.01&&Math.abs(x)>.25){lo=Math.min(lo,z);hi=Math.max(hi,z)}
      if(Math.abs(x)<.24&&z>Z&&b[i+9]===4){if(near(i,INK)){ink++;inkL=Math.min(inkL,x);inkR=Math.max(inkR,x)}if(near(i,WHITE)){white++;far=Math.max(far,z)}}}
     return {name:c.name,sweep:hi-lo,ink,wide:inkR-inkL,white}}))`);
-  assert.equal(all.length, 18);
+  assert.equal(all.length, 28);
   for (const c of all) {
     assert.ok(c.sweep > .12, `${c.name}: lamps are flat plates (${c.sweep.toFixed(3)})`);
     assert.ok(c.white >= 30 && c.ink > 200 && c.wide > .25, `${c.name}: no number plate in front ${JSON.stringify(c)}`);

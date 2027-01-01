@@ -60,7 +60,7 @@ test('the loop closes on itself and stays two narrow lanes wide', async t => {
 
 test('leaving brings back every choice and the street is never saved', async t => {
   const { page, run, errors } = await garage(t);
-  await run("(cfg.route=1,cfg.sky=0,cfg.mode=0,cfg.car=3,cfg.cam=0,build(),chooseVehicle(),save())");
+  await run("(cfg.route=1,cfg.sky=0,cfg.mode=0,cfg.car=3,cfg.own=[3],cfg.cam=0,build(),chooseVehicle(),save())");
   const before = await run(choice), spec = await run('JSON.stringify(cfg.spec)');
   await enter(page, run);
   await run('save()');

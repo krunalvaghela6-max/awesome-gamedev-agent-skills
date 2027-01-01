@@ -137,6 +137,10 @@ No new files from others. The mode, its lights and its screens are drawn by the 
 
 No new files from others. All eighteen cars are drawn by the page's own code. Their names are invented; they stand for kinds of sports cars and copy no real make, badge or model.
 
+## New cars, rails and barriers (1.0.20)
+
+No new files from others. The ten new cars were drawn in code with a PDF of sports cars, sent by the owner of the game, as a guide for kinds and proportions. None of its photos, names, makes or badges is in the game.
+
 ## The rest of the game
 
 | What | Source | Licence |

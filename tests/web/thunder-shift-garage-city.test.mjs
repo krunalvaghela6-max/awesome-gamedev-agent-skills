@@ -8,10 +8,11 @@ const LIVE = "roam.on&&tale.on&&!market.busy&&state==='race'&&!!wild.lots";
 const HANDS = `tick=()=>{};tale.hold=null;tale.black=0;tale.fade=null;
   globalThis.go=(T,hands={},each)=>{for(let i=0;i<T*60&&state==='race';i++){update(1/60,Object.assign({axis:0,gas:false,brake:false,boost:false,drift:false},hands));time+=1/60;roam.tick(1/60);if(each&&each())return i/60}return T};0`;
 const SAVE = { done: ['m00', 'm01', 'm02'], clock: 190, car: 'silver', left: true, money: 340 };
+// Every car is owned here (which mission opens which car: thunder-shift-opens.test.mjs).
 // Out of the garage with the car at place `car`, by the button a player would touch.
 const out = async (t, car, { size = {}, parts = null, quality = 0 } = {}) => {
   const o = await garage(t, { width: 640, height: 360, ...size });
-  await o.run(`(cfg.autoGfx=false,cfg.quality=${quality},cfg.traffic=false,cfg.helper=0,cfg.auto=false,cfg.tale=${JSON.stringify(SAVE)},menu('garage'),cfg.car=${car ? car - 1 : 17},menu('carNext'),${parts ? `cfg.spec[cfg.car].parts=${JSON.stringify(parts)},` : ''}0)`);
+  await o.run(`(cfg.autoGfx=false,cfg.quality=${quality},cfg.traffic=false,cfg.helper=0,cfg.auto=false,cfg.tale=${JSON.stringify(SAVE)},cfg.own=cars.map((c,i)=>i),menu('garage'),cfg.car=${car ? car - 1 : 27},menu('carNext'),${parts ? `cfg.spec[cfg.car].parts=${JSON.stringify(parts)},` : ''}0)`);
   await until(o.page, "state==='garage'&&hits.some(h=>h.id==='free')"); await press(o.page, o.run, 'free'); await until(o.page, LIVE); await o.run(`(()=>{${HANDS}})()`);
   return o;
 };
@@ -21,20 +22,20 @@ test('the car of the garage drives in the open world, and the story keeps its ow
   assert.deepEqual(await read(run, '[storyCar().id,storyCar().name,bodyID(),tale.save.car,tale.save.done.length]'), ['g12', 'SURYA F6', 17, 'g12', 3]);
   await run('(go(4,{gas:true}),0)'); assert.ok(await run('me.speed*3.6>90'), 'pulls away');
   // The list of cars has pages; the last garage car is on the last one.
-  await run("(menu('storyCars'),drawHUD(),0)"); for (let i = 0; i < 6 && !await run("hits.some(h=>h.id==='pick'+storyCars.findIndex(c=>c.id==='g17'))"); i++) await run("(menu('leafNext'),drawHUD(),0)");
-  await run("(menu('pick'+storyCars.findIndex(c=>c.id==='g17')),0)"); assert.equal(await run('storyCar().id'), 'g17');
-  await run("(menu('home'),0)"); assert.deepEqual(await read(run, '[cfg.car,cfg.tale.car,cfg.tale.done]'), [17, 'g17', SAVE.done]); assert.deepEqual(errors, []);
+  await run("(menu('storyCars'),drawHUD(),0)"); for (let i = 0; i < 6 && !await run("hits.some(h=>h.id==='pick'+storyCars.findIndex(c=>c.id==='g27'))"); i++) await run("(menu('leafNext'),drawHUD(),0)");
+  await run("(menu('pick'+storyCars.findIndex(c=>c.id==='g27')),0)"); assert.equal(await run('storyCar().id'), 'g27');
+  await run("(menu('home'),0)"); assert.deepEqual(await read(run, '[cfg.car,cfg.tale.car,cfg.tale.done]'), [27, 'g27', SAVE.done]); assert.deepEqual(errors, []);
 });
 
-for (const part of [0, 1, 2]) test(`all eighteen: part ${part + 1} drives, stops, backs up and turns in the city`, { timeout: 60000 }, async t => {
-  const { run, errors } = await out(t, part * 6);
+for (const part of [0, 1, 2, 3]) test(`all twenty-eight: part ${part + 1} drives, stops, backs up and turns in the city`, { timeout: 60000 }, async t => {
+  const { run, errors } = await out(t, part * 7);
   const bodies = new Set();
-  for (let i = part * 6; i < part * 6 + 6; i++) {
+  for (let i = part * 7; i < part * 7 + 7; i++) {
     const r = await read(run, `(()=>{market.car=storyCars.findIndex(c=>c.id==='g${i}');chooseVehicle();roam.putOn(roam.net.roads.highway,6000,-1,0);const q=[bodyID(),storyCar().top];go(5,{gas:true});q.push(me.speed*3.6);go(4,{brake:true},()=>me.speed<.3);q.push(me.speed);go(3,{brake:true});q.push(me.body.u*3.6);go(2,{gas:true});q.push(me.body.u);roam.putOn(roam.net.roads.highway,6000,-1,6);let a=me.a;go(3,{axis:-1,gas:true},()=>abs(me.a-a)>1);const l=a-me.a;roam.putOn(roam.net.roads.highway,6000,-1,6);a=me.a;go(3,{axis:1,gas:true},()=>abs(me.a-a)>1);q.push(max(l,me.a-a));return q})()`);
     const [body, top, fast, still, back, on, turn] = r, say = `g${i} ${r}`;
     bodies.add(body); assert.ok(top > 250 && top < 450, say); assert.ok(fast > 100, say); assert.ok(still < 1, say); assert.ok(back < -20 && back > -45, say); assert.ok(on > 2, say); assert.ok(turn > .5, say);
   }
-  assert.equal(bodies.size, 6); assert.deepEqual(errors, []);
+  assert.equal(bodies.size, 7); assert.deepEqual(errors, []);
 });
 
 for (const [name, size] of [['upright', { width: 390, height: 844 }], ['sideways', { width: 740, height: 360 }]]) test(`controls fit: ${name}, forward above back, left beside right`, { timeout: 60000 }, async t => {

@@ -7,8 +7,10 @@ const read = async (run, code) => JSON.parse(await run(`JSON.stringify(${code})`
 const LIVE = "roam.on&&tale.on&&!market.busy&&state==='race'&&!!wild.lots";
 const HANDS = `tick=()=>{};globalThis.past=()=>{tale.hold=null;tale.black=0;tale.fade=null};past();
   globalThis.go=(T,each,hands={})=>{for(let i=0;i<T*60&&state==='race';i++){update(1/60,Object.assign({axis:0,gas:false,brake:false,boost:false,drift:false},hands));time+=1/60;roam.tick(1/60);if(each&&each())return i/60}return T};0`;
+// Every district is open unless a test brings its own save (what opens when: thunder-shift-opens.test.mjs).
+const ALL = { done: Array.from({ length: 26 }, (_, i) => 'm' + String(i).padStart(2, '0')), clock: 190, car: 'silver', left: true };
 // From the home screen, by its own button.
-const start = async (t, id, { save = null, run: n = 0, hard = 0, size = {} } = {}) => {
+const start = async (t, id, { save = ALL, run: n = 0, hard = 0, size = {} } = {}) => {
   const o = await garage(t, { width: 480, height: 270, ...size });
   await o.run(`(cfg.autoGfx=false,cfg.traffic=false,cfg.difficulty=${hard},cfg.run=${n},cfg.mode=${id === 'outrun' ? 4 : 5},cfg.tale=${JSON.stringify(save)},menu('home'),0)`);
   await until(o.page, "state==='home'&&hits.some(h=>h.id==='outrun')"); await press(o.page, o.run, id); await until(o.page, LIVE); await o.run(`(()=>{${HANDS}})()`);
@@ -30,7 +32,7 @@ test('PURSUIT and OUTRUN on the home screen open the city, and the story stays a
 
 test('Setup chooses the run, and still has the closed circuits', { timeout: 60000 }, async t => {
   const { run, errors } = await garage(t);
-  await run("(cfg.mode=4,cfg.route=3,cfg.run=0,menu('home'),menu('setup'),drawHUD(),0)"); assert.ok(await run('spree.city()'));
+  await run(`(cfg.tale=${JSON.stringify(ALL)},0)`); await run("(cfg.mode=4,cfg.route=3,cfg.run=0,menu('home'),menu('setup'),drawHUD(),0)"); assert.ok(await run('spree.city()'));
   const names = []; for (let i = 0; i < 6; i++) { names.push(await run('spree.course().name')); await run("(menu('run'),drawHUD(),0)"); } assert.equal(new Set(names).size, 6); assert.equal(await run('spree.course().name'), names[0]);
   const seen = []; for (let i = 0; i < 5; i++) { await run("(menu('course'),drawHUD(),0)"); seen.push(await run("spree.city()?'city':cfg.route")); } assert.deepEqual(seen, [0, 1, 2, 3, 'city']);
   await run("(menu('course'),menu('launch'),0)"); assert.deepEqual(await read(run, '[state,market.on,!!pursuit,spree.mode]'), ['count', false, true, null]); assert.deepEqual(errors, []);
@@ -76,7 +78,7 @@ test('a patrol car is wrecked by a hard hit with Boost, and another one takes it
 });
 
 test('the map shows the exit; a mark does not replace it, and afterwards the city is free again', { timeout: 60000 }, async t => {
-  const { run, errors } = await start(t, 'pursuit', { save: { done: ['m00', 'm01', 'm02', 'm03', 'm04', 'm05'], clock: 190, car: 'hatch', left: true } });
+  const { run, errors } = await start(t, 'pursuit', { save: { ...ALL, done: ALL.done.slice(0, 6), car: 'hatch' } });
   await run("(go(4),market.map=true,drawHUD(),atlas.mark(W*.3,H*.4),atlas.press('dist2'),atlas.press('mapClear'),drawHUD(),market.map=false,0)"); assert.equal(await run('roam.way.goal.name'), 'East toll plaza');
   assert.equal(await run("bay.near"), null); await run("(menu('pause'),menu('taleLeave'),past(),go(2),0)");
   assert.deepEqual(await read(run, '[spree.mode,tale.m,state,wild.free,law.chase,tale.upcoming().id]'), [null, null, 'race', true, false, 'm06']);

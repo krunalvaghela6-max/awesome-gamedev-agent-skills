@@ -427,3 +427,20 @@ Asked for: the toll plaza pillar stands between camera and car; the front of eve
 - **Bumper and bonnet.** A dark skirt joins the bumper to a splitter that follows its curve (before, a wide loose tray). The bonnet shows its shut line all round. Every car wears a SHIFT plate in front.
 - **Repaired.** Two small black gaps between nose and bonnet, in all shapes since the first ones.
 - **Cost.** About 2 % more corners in the full model, 6 % fewer in the light copy used for other cars.
+
+## The story opens cars and districts, marked roads, ten new cars: version 1.0.20
+
+Asked for: missions that open cars and new parts of the map, a world that changes with it; roads with dividers, because the player could not see where the road goes; the ten cars of a PDF as models, and the older cars in the same manner. `tests/web/thunder-shift-opens.test.mjs` checks it.
+
+- **What opens when** is data (`unlocks` in `data/world.json`). Four cars are there from the start (Pavan S3, Raijin S, Tempest V8, Agni RX); each of 24 missions opens one more. Seven districts open after missions 2, 3, 4, 8, 10, 13 and 14: Sunset Bay, Neon Mile with Ring Road, Copper Pass, Cloud Pass, Neon Port, Iron Harbor, Sea Link. Old Market, the docks, the mill and Freight Highway are always open.
+- **In the world.** Red and white barriers with lamps close a road that is not open yet, and say which mission opens it. Afterwards they are gone and an arch with lights marks the way in. Traffic, the blue line, the free runs and the street races keep to open roads. Whoever ends a mission inside a closed district can drive out of it. Every mission can be reached over the roads that are open by then.
+- **On the screens.** A lock and the mission number in the garage, in the list of cars and on the map; the message after a mission names the new car and the new area. Closed circuits are skipped in Setup.
+- **Older saves** keep their missions, and the cars that were chosen in the garage and in the city. Other cars and districts follow the finished missions.
+- **Roads.** White rails with yellow posts and red plates along the edges (closed on the outside of every bend), dividers with black and yellow kerb on the wide roads, a keep-left post with a blue disc at each divider end, glowing chevrons in sharp bends, brighter edge lines and yellow middle lines that stay visible on wet asphalt. Dividers are new on Ring Road, Sunset Bay, Copper Pass, Neon Port and Iron Harbor.
+- **Ten new cars,** 28 in all: Pavan S3, Bhairav GT, Arjun R6, Trishul GT, Baaz S, Samrat W16, Jwala H8, Kaal V12, Vidyut X4, Vayu RS. They follow the kinds and proportions of the cars in the PDF; names are invented, and no make, badge or photo is used.
+- **All 28** have a pointed or upright nose, a narrower waist, wider rear wings, dark openings behind the wheels, vents in the bonnet, sill lines, coloured brake calipers and, where it suits, a dark roof, two colours or coloured wheels. The bodies are less round at the ends than before.
+- **Rails open** every 110 to 260 m and wherever open land lies beside the road, and never cross the mouth of a joining road.
+- **Repaired.** The game stopped when a patrol was sent while the player stood far from every road (since free driving exists). On steep land the car followed the ground too late and hung up to 0.8 m above it. The way to a goal in the mouth of a road was never found, for example to the starts of missions 8 and 11. Four rear plates stood behind the exhausts.
+- **Changed numbers.** OUTRUN starts in Old Market until Ring Road is open. Speeds of the new cars: 286 to 345 km/h.
+- **Speed.** Same four places, 1.0.19 against 1.0.20: within 4 % at Low and High.
+- **Known.** With Easy driving on (off by default), the car still touches other traffic now and then in Old Market, as in 1.0.19.

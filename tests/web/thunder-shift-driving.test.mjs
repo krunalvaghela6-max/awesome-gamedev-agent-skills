@@ -15,7 +15,7 @@ test('every body is closed, finite and round at the corners', async t => {
      const l=Math.hypot(b[i+3],b[i+4],b[i+5]);if(Math.abs(l-1)>.02)unit++;
      if(b[i+9]===1&&b[i+1]>.3&&b[i+1]<.6){if(Math.abs(b[i])>X*.86)corner=Math.max(corner,b[i+2]);if(Math.abs(b[i])<.1)nose=Math.max(nose,b[i+2])}}
     return {name:c.name,bad,unit:unit/(b.length/10),sweep:nose-corner}})`);
-  assert.equal(new Set(all.map(c => c.name)).size, 18);
+  assert.equal(new Set(all.map(c => c.name)).size, 28);
   for (const c of all) {
     assert.equal(c.bad, 0, c.name);
     assert.ok(c.unit < 0.002, `${c.name}: ${c.unit} of normals are not unit length`);
@@ -27,9 +27,9 @@ test('a save from the six-car version keeps its cars and gains the new ones', as
   const init = `if(!localStorage.getItem('apextide.offline.4'))localStorage.setItem('apextide.offline.4',JSON.stringify({car:2,funds:1234,ironHarbor:1,hdBuild:2,
     spec:Array.from({length:6},()=>({paint:7,rims:2,stripe:0,wing:1,parts:[2,1,0]}))}))`;
   const { run, errors } = await garage(t, { init });
-  assert.deepEqual(await run('[cfg.car,cfg.funds,cfg.spec.length,cfg.spec[5].paint,cfg.spec[17].parts.length]'), [2, 1234, 18, 7, 3]);
+  assert.deepEqual(await run('[cfg.car,cfg.funds,cfg.spec.length,cfg.spec[5].paint,cfg.spec[27].parts.length]'), [2, 1234, 28, 7, 3]);
   await run(still);
-  await run('(cfg.car=17,chooseVehicle(),camera(.03),paintWorld())');
+  await run('(cfg.car=27,chooseVehicle(),camera(.03),paintWorld())');
   assert.deepEqual(errors, []);
 });
 
