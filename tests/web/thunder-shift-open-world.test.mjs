@@ -1,7 +1,7 @@
 // Version 1.0.15: the player drives by hand, leaves the road anywhere there is land, and sets a mark on the map.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { garage, until, press } from './thunder-shift-page.mjs';
+import { mission, garage, until, press } from './thunder-shift-page.mjs';
 
 const read = async (run, code) => JSON.parse(await run(`JSON.stringify(${code})`));
 const roam = async (t, size = { width: 320, height: 180 }, save = "{done:opens.data().missions.map(m=>m.id),clock:185,car:'silver',left:true}") => {
@@ -55,7 +55,7 @@ test('houses, water and the rail of the highway stop the car; the rail has openi
 
 test('in a mission the course keeps its borders', { timeout: 90000 }, async t => {
   const { run, errors } = await roam(t);
-  await run("(tale.next='m02',marketStart(),state='race',tale.hold=null,tale.black=0,tale.fade=null,0)");
+  await mission(run, 'm02'); await run('(tale.hold=null,tale.black=0,tale.fade=null,0)');
   assert.deepEqual(await read(run, "(wild.tick(1/60),[tale.m.id,wild.free,wild.off,me.fly||null])"), ['m02', false, false, null]);
   assert.equal(await run("[...Array(400)].every((_,i)=>{const p=roam.spot(roam.net.roads.ring,200+i,-9-i%7);return wild.field(p.x,p.z)===roam.solidAt(p.x,p.z)})"), true); assert.deepEqual(errors, []);
 });

@@ -55,8 +55,12 @@ export const story = async (page, run, save) => {
   await until(page, "state==='home'&&hits.some(h=>h.id==='bay')"); await press(page, run, 'bay');
   await until(page, "roam.on&&tale.on&&!market.busy&&state==='race'"); await run('(tick=()=>{},0)');
 };
-// A mission starts at once, without driving into its light.
-export const mission = async (run, id) => assert.equal(await run(`(tale.m&&tale.m.id==='${id}'?0:(tale.next='${id}',marketStart()),state='race',tale.m.id)`), id);
+// A mission starts at once, without driving into its light. A picture before it is skipped with the player's own button.
+export const mission = async (run, id) => {
+  assert.equal(await run(`(tale.m&&tale.m.id==='${id}'?0:(tale.next='${id}',marketStart()),state='race',tale.m.id)`), id);
+  for (let i = 0; i < 20 && await run("tale.phase==='before'"); i++) await run("(()=>{if(tale.hold)tale.hold=null,tale.black=0;for(let i=0;i<15;i++)tale.tick(.05);if(tale.phase==='before')menu('taleSkip');return 0})()");
+  assert.notEqual(await run('tale.phase'), 'before');
+};
 export const upTo = n => ({ done: Array.from({ length: n }, (_, i) => 'm' + String(i).padStart(2, '0')) });
 export const go = (cond, limit = 50000, each = '') => `(async()=>{const o={said:[],km:0,seconds:0,late:0},start=performance.now();let x=me.X,z=me.Z,was='';o.why='too slow';
   while(performance.now()-start<${limit}){for(let i=0;i<3;i++){update(1/60);time+=1/60}ttl=max(0,ttl-.05);if(!ttl)toast='';o.seconds+=.05;camera(1/20);roam.tick(1/20);${each};

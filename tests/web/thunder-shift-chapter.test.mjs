@@ -81,14 +81,14 @@ test('police: they see, chase, lose and stop the player', { timeout: 120000 }, a
   // Out of sight for ten seconds after three minutes: free.
   await run('(tale.run=181,roam.putOn(roam.net.roads.sealink,800,1,20),market.lights=false,0)'); await run(play(40, "tale.phase==='won'")); assert.equal(await run('tale.phase'), 'won');
   // Standing still beside them: arrested.
-  await mission(run, 'm05'); await run('(tale.next="m05",marketStart(),0)'); await ready(run); await run(play(3)); const o = await run(play(60, "tale.phase==='lost'", '{brake:true}')); assert.equal(await run('tale.phase'), 'lost', `after ${o.t} s`); seen = await words(run); assert.ok(seen.includes('ARRESTED'), seen); assert.ok(!seen.includes('Back on the road'), 'being held is not being stuck');
+  await run('(tale.next="m05",marketStart(),0)'); await mission(run, 'm05'); await ready(run); await run(play(3)); const o = await run(play(60, "tale.phase==='lost'", '{brake:true}')); assert.equal(await run('tale.phase'), 'lost', `after ${o.t} s`); seen = await words(run); assert.ok(seen.includes('ARRESTED'), seen); assert.ok(!seen.includes('Back on the road'), 'being held is not being stuck');
   assert.deepEqual(errors, []);
 });
 
 test('scenes move in the running game, with the cars where the story wants them', { timeout: 120000 }, async t => {
   const { page, run, errors } = await garage(t, { width: 320, height: 180 });
   await run('(globalThis.realTick=tick,0)'); await story(page, run, upTo(4)); await mission(run, 'm04'); await run(play(1));
-  await run("(tale.hold=null,tale.stage_('m04_key'),0)"); assert.deepEqual(await read(run, "[crew.list.map(c=>c.id),round(hypot(me.X-crew.list[0].X,me.Z-crew.list[0].Z)*10)/10,market.lights]"), [['biscuit', 'meal'], 5.9, false], 'two bonnets, dinner between them');
+  await run("(tale.hold=null,tale.stage_('m04_key'),0)"); assert.deepEqual(await read(run, "[crew.list.filter(c=>!c.who).map(c=>c.id),round(hypot(me.X-crew.list[0].X,me.Z-crew.list[0].Z)*10)/10,market.lights,crew.list.filter(c=>c.who).map(c=>c.who)]"), [['biscuit', 'meal'], 5.9, false, ['veer', 'biscuit']], 'two bonnets, dinner between them, and the two who eat it');
   // The page's own loop, not the test's.
   await run('(tick=realTick,requestAnimationFrame(tick),0)'); await until(page, 'tale.scene&&!tale.hold&&tale.scene.t>.4'); const a = await read(run, '[cam.x,cam.y,cam.z,tale.scene.t]'); await until(page, `tale.scene.t>${a[3]}+1.5`); const b = await read(run, '[cam.x,cam.y,cam.z]');
   assert.ok(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) > .02, `the camera moves: ${a} ${b}`); await run('(tick=()=>{},0)');

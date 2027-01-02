@@ -8,7 +8,7 @@ const play = (seconds, stop = 'false', hands = '{}') => `(()=>{const said=[];let
 const OVER = "tale.phase==='won'||tale.phase==='lost'", BOOST = '{boost:me.nitro>60||me.boost&&me.nitro>5}', GEAR = '{drift:me.body.revs>.90&&me.body.revs<.97,boost:me.speed>9&&me.nitro>1}';
 const words = run => run("(()=>{const old=g.fillText,all=[];g.fillText=(s,...a)=>{all.push(s);old.call(g,s,...a)};drawHUD();delete g.fillText;return all.join('|')})()");
 const read = async (run, code) => JSON.parse(await run(`JSON.stringify(${code})`));
-const begin = async (t, n) => { const o = await garage(t, { width: 320, height: 180 }), id = 'm' + String(n).padStart(2, '0'); await story(o.page, o.run, upTo(n)); await mission(o.run, id); await o.run('(tale.hold=null,tale.black=0,0)'); o.again = async (lost = 0) => { await o.run(`(tale.lostAt='${id}',tale.lostHere=${lost},tale.next='${id}',marketStart(),tale.hold=null,tale.black=0,0)`); }; return o; };
+const begin = async (t, n) => { const o = await garage(t, { width: 320, height: 180 }), id = 'm' + String(n).padStart(2, '0'); await story(o.page, o.run, upTo(n)); await mission(o.run, id); await o.run('(tale.hold=null,tale.black=0,0)'); o.again = async (lost = 0) => { await o.run(`(tale.lostAt='${id}',tale.lostHere=${lost},tale.next='${id}',marketStart(),0)`); await mission(o.run, id); await o.run('(tale.hold=null,tale.black=0,0)'); }; return o; };
 const inOrder = (said, ids) => { let k = -1; for (const i of ids) { const n = said.indexOf(i); assert.ok(n > k, `${i} in ${said.join()}`); k = n; } };
 
 test('mission 7: behind the truck to the empty checkpoint; too near and too far both lose', { timeout: 120000 }, async t => {

@@ -604,8 +604,10 @@ figures remain outside the open city and without WebGL.
 **Iron Harbor.** `dressWall()` in `city3.js` puts side doors under lamps, drainpipes, power boxes, vents, notices, a painted foot and two pipes on the plain walls of sheds,
 posts and barbed wire on the yard walls. They are details: only near tiles have them.
 
-**Cost.** One street person is about 12 500 triangles near and 5 200 to 7 600 far. Who sits in a car is left out of the wet reflection and the shadow, people beyond 12, 30
-and 45 m (Low, High, Ultra) too. Against 1.0.27 on the same machine: triangles per picture on Low +7 % on the loop, +18 % in the market streets, time per picture
-160 to 174 ms against 147 to 169 (a software renderer; within its scatter), script time the same. The page grows from 21.9 to 23.6 MB. Not measured on a real phone.
+**Cost.** One street person is about 12 500 triangles near, 5 200 to 7 600 in the light copy and about 2 000 in a third, coarse one (`small`, corners within 4 cm joined). The coarse
+copy is drawn beyond 8, 26 and 50 m (Low, High, Ultra), on Low always in reflection and light, and for the driver behind the glass. Who sits in a car is left out of reflection and
+shadow, people beyond 12, 30 and 45 m too; the blur pass and the car's small mirror picture leave all people out. Without this the loop on Low asked for 1.53 million corners and the
+limit of 1.25 million in `thunder-shift-load.test.mjs` failed; now it holds (1.18 million before people stood there). Script time is the same as in 1.0.27. The page grows from 21.9 to
+23.5 MB. Not measured on a real phone.
 
-Tests: three new ones in `tests/web/thunder-shift-people.test.mjs`. Four mission tests wait longer after the finish, because the last lines are now in a scene.
+Tests: three new ones in `tests/web/thunder-shift-people.test.mjs`. Four mission tests wait longer after the finish, because the last lines are now in a scene, and the helper `mission` skips an opening picture with the player's button.

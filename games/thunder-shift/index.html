@@ -4255,7 +4255,7 @@ function capturePaint(){
    mesh(m,false,p)
   }
   for(const b of units){
-   if(b.o===homeCar||b.u===unit)continue;
+   if(b.o===homeCar||b.u===unit||b.o.person)continue;
    const dx=b.u[0]-x,dz=b.u[2]-z;
    if(dx*dx+dz*dz>4761||dx*S+dz*C+4.6<abs(dx*C-dz*S))continue;
    pose(p,b.u);mesh(b.o,false,p)
@@ -4838,7 +4838,7 @@ function prepareMotion(){
    drawMesh(o)
   }
   for(const part of units){
-   if(!part.driver||!oldPoses.has(part.driver))continue;
+   if(!part.driver||part.o.person||!oldPoses.has(part.driver))continue;
    const last=oldPoses.get(part.driver),t=part.u;
    const dx=t[0]-cam.x,dz=t[2]-cam.z;
    if(dx*dx+dz*dz>17000||dx*sin(cam.a)+dz*cos(cam.a)<-3.4||hypot(last[0]-t[0],last[2]-t[2])>25)continue;
@@ -4961,7 +4961,7 @@ function sunlight(){
 const lighter=o=>o.o.lite?{...o,o:o.o.lite}:o;
 function coarse(o){if(o.small===undefined&&coarse.at===time)return null;if(o.small===undefined)coarse.at=time,o.small=o.ind&&!o.clean?slimmer(o,.09):null;return o.small}
 const apart=o=>hypot(o.u[0]-cam.x,o.u[2]-cam.z);
-function rough(o,near){if(o.o===homeCar||o.u===unit||!o.o.ind||apart(o)*[1,.7,.5][cfg.quality]<near)return o.o;const s=coarse(o.o);return s?Object.assign(s,{crew:o.o.crew}):o.o}
+function rough(o,near){if(o.o.person){const s=o.o.lite?o.o.lite.small:o.o.small;return s&&(near<40?!cfg.quality||apart(o)>=near:o.o.pose==='drive'&&!cfg.quality||apart(o)>[8,26,50][cfg.quality])?Object.assign(s,{crew:true}):o.o}if(o.o===homeCar||o.u===unit||!o.o.ind||apart(o)*[1,.7,.5][cfg.quality]<near)return o.o;const s=coarse(o.o);return s?Object.assign(s,{crew:o.o.crew}):o.o}
 function pass(p,depth){
  const street=route===4;if(street&&!depth){aimSight(false);marketDraw()}
  resetSlots();lens(p);pose(p,unit);aimSight(depth);
@@ -4971,7 +4971,7 @@ function pass(p,depth){
   if(inMirror&&(o.o===homeCar||o.u===unit))return;
   const local=(o.o===homeCar||p===carProg)&&hasProbe&&!depth&&!reflecting;
   if(local){sample(p,'cityPhoto',3,coatMap.tex);gl.uniform1f(loc(p,'coatScene'),1)}
-  pose(p,o.u);if(p===carProg)carMesh(p,o,glass);else mesh(glass?o.o.panes:rough(o,reflecting||depth?14:42),depth);
+  pose(p,o.u);if(p===carProg)carMesh(p,o.o.person?{...o,o:rough(o,reflecting||depth?14:42)}:o,glass);else mesh(glass?o.o.panes:rough(o,reflecting||depth?14:42),depth);
   if(local){sample(p,'cityPhoto',3,litSky()===2?texBank.midnight:texBank.cityscape);gl.uniform1f(loc(p,'coatScene'),0)}
  }
  const polished=!depth&&!inMirror&&carProg;
@@ -12945,11 +12945,11 @@ function aboard(who,body,p,a,h,grow){
 }
 // Those who drive in the traffic are ready before the first car comes.
 const cabs=()=>{if(able())for(const w of CALM)if(wheelmen.get(w)?.gl!==gl){const m=mesh(w,'drive');m.gl=gl;wheelmen.set(w,m)}};
-function put(o,c,p,live,name){let w=o.w&&o.w.length===c.n*10?o.w:new Float32Array(c.n*10),idx=c.idx;skin(c,p,w);if(name==='drive')idx=seated(c,p,w,idx);const H=name&&held(name,c,p);if(H){const a=new Float32Array(w.length+H.v.length),b=new Uint32Array(idx.length+H.f.length);a.set(w);a.set(H.v,w.length);b.set(idx);H.f.forEach((i,n)=>b[idx.length+n]=i+c.n);w=a;idx=b}if(!o.buf){o.buf=buffer(w);listOf(o,idx)}else{gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);if(o.size===w.length)gl.bufferSubData(gl.ARRAY_BUFFER,0,w);else{gl.bufferData(gl.ARRAY_BUFFER,w,gl.DYNAMIC_DRAW);if(o.ind)gl.deleteBuffer(o.ind);listOf(o,idx)}}o.size=w.length;o.w=live?w:null;o.idx=null;o.b=o.b||new Float32Array(0)}
+function put(o,c,p,live,name){let w=o.w&&o.w.length===c.n*10?o.w:new Float32Array(c.n*10),idx=c.idx;skin(c,p,w);if(name==='drive')idx=seated(c,p,w,idx);const H=name&&held(name,c,p);if(H){const a=new Float32Array(w.length+H.v.length),b=new Uint32Array(idx.length+H.f.length);a.set(w);a.set(H.v,w.length);b.set(idx);H.f.forEach((i,n)=>b[idx.length+n]=i+c.n);w=a;idx=b}if(!o.buf){o.buf=buffer(w);listOf(o,idx)}else{gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);if(o.size===w.length)gl.bufferSubData(gl.ARRAY_BUFFER,0,w);else{gl.bufferData(gl.ARRAY_BUFFER,w,gl.DYNAMIC_DRAW);if(o.ind)gl.deleteBuffer(o.ind);listOf(o,idx)}}o.size=w.length;o.w=live?w:null;o.idx=null;o.b=o.b||new Float32Array(0);return {ind:true,w,idx}}
 // A mesh that fills itself as soon as the person is unpacked. Far away and in shadow the light copy is used.
 function mesh(id,name){
  const o={buf:null,b:new Float32Array(0),clean:true,crew:true,person:true,hub:[.3,9,.3],small:null},G=gl;P.n++;
- want(id).then(d=>{P.n--;if(G!==gl||soft)return;const p=typeof name==='number'?step(name):poses[name]||poses.stand,rich=cfg.quality>0&&typeof name!=='number'&&name!=='drive';if(rich)put(o,corners(d,false),p,false,name);const l={b:o.b,clean:true,crew:true,person:true,hub:o.hub};put(l,corners(d,true),p,false,name);if(rich){o.small=o.lite=l}else Object.assign(o,l);o.who=id;o.pose=name;o.rich=rich;dirty=true},()=>{P.n--;o.bad=true});return o
+ want(id).then(d=>{P.n--;if(G!==gl||soft)return;const p=typeof name==='number'?step(name):poses[name]||poses.stand,rich=cfg.quality>0&&typeof name!=='number'&&name!=='drive';if(rich)put(o,corners(d,false),p,false,name);const l={b:o.b,clean:true,crew:true,person:true,hub:o.hub};l.small=slimmer(put(l,corners(d,true),p,false,name),.04);Object.assign(l.small,{b:l.b,w:null,idx:null,from:null,clean:true,crew:true,person:true,hub:o.hub});if(rich){o.small=o.lite=l}else Object.assign(o,l);o.who=id;o.pose=name;o.rich=rich;dirty=true},()=>{P.n--;o.bad=true});return o
 }
 const settled=()=>P.n<=0;
 // ---- Alive: everybody who can be seen breathes, blinks, looks at whoever speaks; the mouth follows the voice ------------------
