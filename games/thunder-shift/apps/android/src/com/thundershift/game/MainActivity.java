@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -39,6 +40,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        calmScreen();
         // Only test builds (THUNDER_DEBUG=1) may be inspected from a computer.
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
@@ -58,6 +60,29 @@ public class MainActivity extends Activity {
         web.requestFocus();
         bars();
         web.loadUrl(PAGE);
+    }
+
+    /**
+     * Asks for the screen rhythm nearest to 60 a second at the present size. At 90 or 120 a phone must finish each
+     * picture in 11 or 8 ms, which the game does not need and a small phone cannot keep up.
+     */
+    void calmScreen() {
+        try {
+            Display display = getWindowManager().getDefaultDisplay();
+            Display.Mode now = display.getMode(), best = null;
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode.getPhysicalWidth() != now.getPhysicalWidth() || mode.getPhysicalHeight() != now.getPhysicalHeight()) continue;
+                if (mode.getRefreshRate() < 59f) continue;
+                if (best == null || mode.getRefreshRate() < best.getRefreshRate()) best = mode;
+            }
+            if (best == null) return;
+            WindowManager.LayoutParams wish = getWindow().getAttributes();
+            wish.preferredDisplayModeId = best.getModeId();
+            wish.preferredRefreshRate = best.getRefreshRate();
+            getWindow().setAttributes(wish);
+        } catch (RuntimeException ignored) {
+            // The game also keeps an even rhythm on a faster screen.
+        }
     }
 
     void bars() {

@@ -59,8 +59,15 @@ async function loadTextures(){
   let ctx=cn.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
   const pixels=ctx.getImageData(0,0,im.width,im.height).data;
   mats[key]={w:im.width,h:im.height,bytes:new Uint8Array(pixels.buffer)};
-  photos[key]='';cn.width=1;cn.height=1;
+  cn.width=1;cn.height=1;
  }
+}
+let unpacking=null;
+function shedPictures(){if(!soft)for(const m of Object.values(mats))m.bytes=null}
+function withPictures(f){
+ if(unpacking){unpacking.push(f);return}
+ if(Object.values(mats).every(m=>m.bytes)){f();return}
+ unpacking=[f];loadTextures().then(()=>{washAt=null;const all=unpacking;unpacking=null;for(const g of all)g()}).catch(fail)
 }
 
 const $=id=>document.getElementById(id),view=$('world'),pad=$('pad');
@@ -4048,9 +4055,11 @@ const pace={step:min(gfxTop,handheld?4:5),top:gfxTop,limit:gfxTop,sum:0,n:0,good
 function beat(now){
  const d=(now-pace.seen)/1000,g=pace.gaps;pace.seen=now;if(!(d>.003&&d<.1))return;g.push(d);if(g.length<90)return;
  const q=g.sort((a,b)=>a-b)[27],hz=[72,75,90,100,120,144,165,240].find(h=>abs(q*h-1)<.045);pace.gaps=[];
- const T=hz?1/hz:1/60;if(T!==pace.T){pace.T=T;pace.skip=max(1,floor(.0167/T+.05));pace.half=0;fresh(20)}
+ const T=hz?1/hz:1/60;if(T!==pace.T){pace.T=T;pace.skip=max(1,floor(.0167/T+.05));pace.half=calmScreen();fresh(20)}
 }
 const fresh=w=>{pace.sum=pace.n=pace.late=pace.missed=0;pace.wait=w};
+const swift=()=>handheld&&pace.T<.0125&&pace.skip===1;
+const calmScreen=()=>+(swift()&&cfg.autoGfx&&cfg.gfx?.calm===round(1/pace.T));
 // A picture stands for this many calls of the screen.
 const every=()=>pace.skip+(cfg.autoGfx?pace.half:0);
 const tooSoon=now=>last&&every()>1&&now-last<(every()-.5)*pace.T*1000;
@@ -4064,7 +4073,7 @@ function gfxStep(i){
 function gfxStart(){
  if(!cfg.autoGfx||soft)return;
  // A step that failed earlier gets one more try per race.
- pace.limit=min(pace.top,(cfg.gfx?.ceil??pace.top)+1);pace.locked=0;pace.from=-1;pace.half=pace.slow=pace.drops=0;pace.climb=-1;if(cfg.gfx?.bad===pace.limit&&cfg.gfx.fails>1)pace.limit--;gfxStep(cfg.gfx?.step??pace.step)
+ pace.limit=min(pace.top,(cfg.gfx?.ceil??pace.top)+1);pace.locked=0;pace.from=-1;pace.slow=pace.drops=0;pace.half=calmScreen();pace.climb=-1;if(cfg.gfx?.bad===pace.limit&&cfg.gfx.fails>1)pace.limit--;gfxStep(cfg.gfx?.step??pace.step)
 }
 // Which device this is. Kept in the local save only.
 function gfxDevice(){
@@ -4107,7 +4116,12 @@ function pacing(dt){
  const goal=pace.T*every(),unit_=goal*60;
  pace.sum+=dt;if(dt>goal*1.5)pace.late++;if(++pace.n<45&&pace.sum<1.2*max(1,unit_))return;
  // Everything below counts as if the screen ran at 60.
- const mean=pace.sum/pace.n/unit_,late=pace.late/pace.n;pace.sum=pace.n=pace.late=0;
+ pace.fps=pace.n/pace.sum;const mean=pace.sum/pace.n/unit_,late=pace.late/pace.n;pace.sum=pace.n=pace.late=0;
+ if(swift()&&!pace.half&&!pace.locked&&(mean>.0192||late>=.07&&++pace.missed>1)){pace.half=1;if(cfg.gfx)cfg.gfx.calm=round(1/pace.T);fresh(20);return}
+ if(pace.half&&swift()&&pace.step>0){
+  // The calmer rhythm is not met either: now the picture gives.
+  pace.missed=late>.12||mean>.0192?pace.missed+1:0;if(pace.missed>1){pace.limit=pace.step-1;if(cfg.gfx)cfg.gfx.ceil=pace.limit;gfxStep(pace.step-(mean>.036?2:1))}return
+ }
  if(pace.half){
   // Still late at the calmer rhythm: one call more, down to thirty.
   pace.missed=late>.2?pace.missed+1:0;if(pace.missed>2&&pace.T*(every()+1)<.0345){pace.half++;fresh(20)}return
@@ -4292,7 +4306,7 @@ function rippleStep(rain,car){
  const tmp=priorHeight;priorHeight=heights;heights=tmp
 }
 function updateRings(){
- const key=route+'-'+litSky(),rain=litSky()===2,stamp=reduced?0:floor(time*30);
+ const key=route+'-'+litSky(),rain=litSky()===2,stamp=reduced?0:floor(time*(lean()?15:30));
  const cold=ringKey!==key||ringTime>stamp,steps=cold?18:min(5,stamp-ringTime);
  if(!steps||!cold&&!cfg.quality&&steps<2)return;
  if(cold){
@@ -4546,7 +4560,7 @@ function bindRays(p){
 // A piece of the track on its way to the card: equal corners once. Here only the large faces stay, which are all the light probes
 // ask for (staticTree), so a circuit of four kilometres takes less memory than the old one of two.
 function pack(c){
- weld(c);const b=c.b,keep=[];c.total=b.length/10;c.w=c.idx=null;
+ weld(c);c.ball=null;ball(c);const b=c.b,keep=[];c.total=b.length/10;c.w=c.idx=null;
  for(let i=0;i<b.length;i+=30){
   const m=b[i+9];if(m>=17.4&&m<18.1||m===10||m===11)continue;
   const ax=b[i+10]-b[i],ay=b[i+11]-b[i+1],az=b[i+12]-b[i+2],bx=b[i+20]-b[i],by=b[i+21]-b[i+1],bz=b[i+22]-b[i+2],x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;
@@ -6549,7 +6563,7 @@ function settings(){
    type(tip,x,H*.86,max(14,h*.298),milk,'center','Panel',false,W*.383);
   }else type(tip,cx,top+h*.684,14,aqua,'center','Panel',false,w)
  }else{
-  let items=[['helper','Auto driving',['Off','Easy','Full'][cfg.helper]],['auto','Auto gas',cfg.auto?'Always':cfg.pedal?'With controls':'Off'],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['soundPage','Sound',cfg.sound?'Levels  ›':'Off  ›'],['vib','Vibration',cfg.vib],['details','Graphics',(cfg.autoGfx?'Auto · ':'')+['Mobile','Balanced','Full HD'][cfg.quality]],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur]];
+  let items=[['helper','Auto driving',['Off','Easy','Full'][cfg.helper]],['auto','Auto gas',cfg.auto?'Always':cfg.pedal?'With controls':'Off'],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['soundPage','Sound',cfg.sound?'Levels  ›':'Off  ›'],['vib','Vibration',cfg.vib],['details','Graphics',(cfg.autoGfx?'Auto · ':'')+['Mobile','Balanced','Full HD'][cfg.quality]+(cfg.autoGfx&&pace.fps?' '+(pace.step+1)+' · '+round(pace.fps)+' fps':'')],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur]];
   items.push(['subs','Subtitles',cfg.subs===false?false:cfg.subsBig?'Large':true],['calm','Shakes, flashes',reduced?'Soft':'Full'],['traffic','Traffic',cfg.traffic!==false],['full','Fullscreen',isFullScreen()],['effectsPage','Visual effects','Tune  ›']);
   if(sndPage)items=LEVELS.map(([id,label])=>{const v=level(id);return [id,label,v?round(v*100)+' %':false]});
   if(fxPage)items=advancedFX.map(([id,label])=>[id,label,cfg[id]]);
@@ -6743,7 +6757,14 @@ function photoUI(){
  g.save();g.shadowColor='#06111d';g.shadowBlur=6;
  type(txt,W*.5,y-h*.948,clamp(h*.315,13,17),milk,'center','Panel',false,W*.934);g.restore()
 }
+let hudPx=0;
+function hudSheet(){
+ const driving_=state==='race'||state==='count'||state==='scene',cap=handheld&&cfg.autoGfx&&!soft&&driving_&&!(market.on&&atlas.shown())?pace.step<2?1280:pace.step<4?1450:1700:1700,k=handheld?min(px,cap/max(W,H)):px;
+ if(k===hudPx&&pad.width===round(W*k))return;
+ hudPx=k;pad.width=round(W*k);pad.height=round(H*k);g.setTransform(k,0,0,k,0,0)
+}
 function drawHUD(){
+ hudSheet();
  hits=[];if(!soft)g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
  policeFX();if(state==='scene'){if(scene)sceneUI();return}
  if(!menuScene()){roadFX();effects()}
@@ -7270,6 +7291,7 @@ function unfocus(){clearInput();if(state==='race'||state==='count')pause();engin
 function fail(e){error=true;console.error(e);$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Please reopen Thunder Shift in Chrome.\n'+e.message}
 function tick(now){
  if(error)return;
+ if(unpacking){last=0;requestAnimationFrame(tick);return}
  beat(now);if(market.busy){last=0;requestAnimationFrame(tick);return}
  if(shotURL){requestAnimationFrame(tick);return}
  pollPad();
@@ -7308,7 +7330,7 @@ function tick(now){
 }
 function boot(){
  try{
-  initRenderer();gfxStart();build();camera(0);gfxMeasure();syncScreen();
+  initRenderer();gfxStart();build();camera(0);gfxMeasure();syncScreen();shedPictures();
   $('done').addEventListener('click',releaseShot);$('download').addEventListener('click',appSave);
   pad.addEventListener('wheel',e=>{
    if(market.on)atlas.wheel(e);
@@ -7319,8 +7341,8 @@ function boot(){
   pad.addEventListener('contextmenu',e=>e.preventDefault());window.addEventListener('keydown',keyDown);
   window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',unfocus);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus();else watchCanvas()});
-  view.addEventListener('webglcontextlost',e=>{e.preventDefault();unfocus();soft=true;market.tex=marketProg=null;crew.free(true);people.free();marketFree();roam.empty(true);if(market.on){marketClose();state='home'}view.hidden=true;homeCar=patrolBody=blockBody=heliBody=null;lowCars=[];trafficBody=[];resize();build();dirty=true});
-  view.addEventListener('webglcontextrestored',()=>{lowCars=[];homeCar=patrolBody=blockBody=heliBody=null;trafficBody=[];cached.clear();initRenderer();build();dirty=true});
+  view.addEventListener('webglcontextlost',e=>{e.preventDefault();unfocus();soft=true;market.tex=marketProg=null;crew.free(true);people.free();marketFree();roam.empty(true);if(market.on){marketClose();state='home'}view.hidden=true;homeCar=patrolBody=blockBody=heliBody=null;lowCars=[];trafficBody=[];withPictures(()=>{resize();build();dirty=true})});
+  view.addEventListener('webglcontextrestored',()=>withPictures(()=>{lowCars=[];homeCar=patrolBody=blockBody=heliBody=null;trafficBody=[];cached.clear();initRenderer();build();shedPictures();dirty=true}));
   for(let name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,fitScreen);
   window.visualViewport?.addEventListener('resize',()=>{
    if(W!==innerWidth||H!==innerHeight)fitScreen()
@@ -12156,10 +12178,15 @@ function cityVisible(){
  near_.sort((a,b)=>a.gap-b.gap);for(const o of near_)visible.push(o)
 }
 // Everything beyond the near pieces. mode 0: the picture up to 600 metres, 1: what lies behind that, 2: the wet mirror.
+// Pieces of the far world that can matter here; gathered again after every 60 metres instead of for every picture.
+function farNear(f,mode){
+ if(mode===1)return f.parts;const at=f.near=f.near||{},k=at[mode];if(k&&hypot(cam.x-k.x,cam.z-k.z)<60)return k.list;
+ const reach=(mode===2?330:604)+62;return (at[mode]={x:cam.x,z:cam.z,list:f.parts.filter(p=>hypot(p.ball[0]-cam.x,p.ball[2]-cam.z)-p.ball[3]<reach)}).list
+}
 function farDraw(S,u,mode){
  const f=load.far;if(!f)return;gl.uniform3f(u('loc'),0,0,0);gl.uniform2f(u('turn'),1,0);gl.uniform4f(u('way'),1,0,.5,2100);
  bindPiece(f,S);let a=-1,b=0;const flush=()=>{if(a>=0){if(f.ind)gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4);else gl.drawArrays(gl.TRIANGLES,a,b-a);market.drawn+=(b-a)/3}a=-1},R=cityRadius();
- for(const p of f.parts){
+ for(const p of farNear(f,mode)){
   const d=hypot(p.ball[0]-cam.x,p.ball[2]-cam.z),r=p.ball[3];let on=mode===1?d+r>560:mode===2?p.kind==='bg'&&d-r<(cfg.quality?330:200)||p.kind==='road'&&d-r<330:d-r<604;
   if(on&&p.i>=0&&tiles[p.i].up)on=false;if(on&&mode===2&&p.kind==='road'&&d<120)on=false;
   // Houses and streets the haze has swallowed altogether.
@@ -12185,8 +12212,8 @@ function cityMist(p,u,S,reflecting,lo,hi){
   gl.bindBuffer(gl.ARRAY_BUFFER,l.mist);aimMist(S);gl.drawArrays(gl.TRIANGLES,0,l.drops)}
  if(f){gl.uniform2f(u('span'),lo,hi);gl.bindBuffer(gl.ARRAY_BUFFER,f.points);aimMist(S);
   let a=-1,b=0;const flush=()=>{if(a>=0)gl.drawArrays(gl.TRIANGLES,a,b-a);a=-1};
-  for(const q of f.spots){const x=(q.lo[0]+q.hi[0])/2,z=(q.lo[2]+q.hi[2])/2,r=hypot(q.hi[0]-q.lo[0],q.hi[1]-q.lo[1],q.hi[2]-q.lo[2])/2+(q.wet?140:12),d=hypot(x-cam.x,z-cam.z);
-   if(reflecting&&(q.wet||!cfg.quality&&d-r>260)||d+r<lo-5||d-r>hi+5||!inSight(x,(q.lo[1]+q.hi[1])/2,z,r)){flush();continue}
+  for(const q of f.spots){if(!q.r){q.x=(q.lo[0]+q.hi[0])/2;q.y=(q.lo[1]+q.hi[1])/2;q.z=(q.lo[2]+q.hi[2])/2;q.r=hypot(q.hi[0]-q.lo[0],q.hi[1]-q.lo[1],q.hi[2]-q.lo[2])/2+(q.wet?140:12)}const {x,z,r}=q,d=hypot(x-cam.x,z-cam.z);
+   if(reflecting&&(q.wet||!cfg.quality&&d-r>260)||d+r<lo-5||d-r>hi+5||!inSight(x,q.y,z,r)){flush();continue}
    if(a>=0&&b===q.from)b+=q.n;else{flush();a=q.from;b=a+q.n}}
   flush()}
  gl.uniform1f(u('power'),1);tale.beam(S,u,reflecting,lo,hi);if(!reflecting||cfg.quality)crew.glows(S,u,reflecting,lo,hi)

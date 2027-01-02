@@ -20,8 +20,8 @@ before(async () => {
 });
 after(() => browser?.close());
 
-export async function garage(t, { width = 640, height = 360, init, measured = false, help = true } = {}) {
-  const context = await browser.newContext({ viewport: { width, height } });
+export async function garage(t, { width = 640, height = 360, init, measured = false, help = true, touch = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, ...(touch && { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }) });
   t.after(() => context.close());
   const page = await context.newPage();
   page.setDefaultTimeout(60000);

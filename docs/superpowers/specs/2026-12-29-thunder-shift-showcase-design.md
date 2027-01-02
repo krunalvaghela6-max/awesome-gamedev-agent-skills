@@ -611,3 +611,24 @@ limit of 1.25 million in `thunder-shift-load.test.mjs` failed; now it holds (1.1
 23.5 MB. Not measured on a real phone.
 
 Tests: three new ones in `tests/web/thunder-shift-people.test.mjs`. Four mission tests wait longer after the finish, because the last lines are now in a scene, and the helper `mission` skips an opening picture with the player's button.
+
+## Version 1.0.29: calmer on phones
+
+Asked for: smoother on the phone still. Nothing was taken out of the game.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Screen rhythm in the Android app | whatever the phone uses (90 or 120) | the mode nearest to 60 at the same size (`calmScreen`) |
+| Browser on a 90 Hz phone | aims at 90 and strips the picture for it | an even 45 first, then the picture gives (`swift`, `cfg.gfx.calm`) |
+| Instrument canvas while driving, handheld, Auto | 1700 px wide at every step | 1280 at steps 1–2, 1450 at 3–4, 1700 above; menus and the map always 1700 |
+| Large blocks of memory in the city | 236 MB | 144 MB: decoded pictures leave after the upload and are decoded again if the card loses them |
+| Rain rings at the lowest step | 30 a second | 15 a second |
+| Far houses, street lamps | tested all, every picture | nearby list, gathered every 60 m |
+| Settings, Graphics | Auto · Mobile | also the step (1–8) and the pictures a second of the last drive |
+
+**A fault found on the way.** `pack()` measured a piece of race track after its small faces were laid aside. The size came out too small and the piece could vanish at the
+edge of the picture. It is measured first now. The test for this ran into the edge smoothing, which moves 2 % of the pixels by itself; that is off in the test.
+
+Processor time of a picture is the same as before within the noise of the measurement (about 12 ms at a fifth of the speed of the test machine). Not measured on a real phone.
+
+Tests: three new ones in `tests/web/thunder-shift-phone.test.mjs`.

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { garage } from './thunder-shift-page.mjs';
 
 const still = '(tick=()=>{},0)';
-const race = (route, sky) => `(()=>{cfg.autoGfx=false;cfg.quality=1;cfg.mode=1;cfg.route=${route};cfg.sky=${sky};cfg.blur=false;build(true);renderSizes();
+// The step aside that smooths edges is off here: it alone moves 2 % of the pixels between two equal pictures.
+const race = (route, sky) => `(()=>{cfg.autoGfx=false;cfg.quality=1;cfg.mode=1;cfg.route=${route};cfg.sky=${sky};cfg.blur=false;cfg.steady=false;build(true);renderSizes();
   launch();if(pending){pending.fn();pending=null}state='race';countTime=0;for(let i=0;i<30;i++)update(1/30)})()`;
 
 for (const [route, sky] of [[0, 0], [1, 1], [2, 2], [3, 0]]) {
@@ -118,4 +119,49 @@ test('a dry road at noon saves the mirror pass, a wet one keeps it', async t => 
   const passes = await run(`[0,1,2].map(sky=>{cfg.autoGfx=false;cfg.sky=sky;cfg.quality=1;renderSizes();cfg.mode=0;launch();state='race';countTime=0;let n=0;const real=mesh;
     mesh=function(...a){if(reflecting)n++;return real.apply(this,a)};time+=1;camera(.03);paintWorld();mesh=real;return n>0})`);
   assert.deepEqual(passes, [true, false, true]);
+});
+
+test('a phone screen of 90 calls settles on an even 45 before the picture gives', async t => {
+  const { run } = await garage(t, { touch: true, width: 844, height: 390 });
+  await run(still);
+  assert.equal(await run('handheld'), true);
+  const begin = () => run("(cfg.autoGfx=true,cfg.gfx={on:'test',step:4,ceil:5},pace.top=5,pace.T=1/90,pace.skip=1,gfxStart(),pace.step)");
+  const feed = (cost, n = 1500) => run(`(()=>{const cost=${cost};for(let i=0;i<${n};i++)pacing(Math.ceil(cost(pace.step)*90/every()-.01)*every()/90);return [pace.step,pace.half]})()`);
+  await begin();
+  assert.deepEqual(await feed('s=>.008'), [5, 0], 'a quick phone keeps every call');
+  await begin();
+  assert.deepEqual(await feed('s=>.016'), [4, 1], 'the picture stays as it was');
+  assert.equal(await run('(gfxStart(),pace.half)'), 1, 'the next drive starts calm');
+  assert.deepEqual(await feed('s=>.016+.003*s'), [2, 1], 'then the picture gives until the rhythm is even');
+  assert.deepEqual(await run('(pace.T=1/60,gfxStart(),[pace.half,every()])'), [0, 1], 'another screen starts afresh');
+});
+
+test('the instrument sheet shrinks with the graphics step while driving, and only then', async t => {
+  const { run } = await garage(t, { touch: true, width: 844, height: 390 });
+  await run(still);
+  await run("(cfg.autoGfx=true,cfg.route=0,build(true),launch(),pending&&(pending.fn(),pending=null),state='race',0)");
+  const wide = s => run(`(gfxStep(${s}),drawHUD(),[pad.width,g.getTransform().a*W])`);
+  await run('(pace.top=5,0)');
+  for (const [step, cap] of [[0, 1280], [1, 1280], [2, 1450], [4, 1700]]) {
+    const [w, drawn] = await wide(step);
+    assert.ok(w <= cap && w > cap * 0.98 || w === Math.round(844 * Math.max(1, await run('px'))), `step ${step}: ${w}`);
+    assert.ok(Math.abs(drawn - w) < 2, 'the drawing fills the sheet');
+  }
+  await run("(gfxStep(0),drawHUD(),0)");
+  assert.ok(await run("(state='pause',drawHUD(),pad.width)") > 1600, 'menus stay sharp');
+});
+
+test('the unpacked pictures leave memory and come back when the card forgets them', async t => {
+  const { run, page, errors } = await garage(t);
+  assert.equal(await run('soft'), false);
+  assert.ok(await run('Object.values(mats).every(m=>m.bytes===null)'));
+  await run("(window.__lose=gl.getExtension('WEBGL_lose_context'),__lose.loseContext(),0)");
+  await page.waitForFunction(() => window.probe('soft&&!unpacking'));
+  assert.ok(await run('Object.values(mats).every(m=>m.bytes.length===m.w*m.h*4)'));
+  await run('(drawHUD(),paintWorld(),0)');
+  await run('(__lose.restoreContext(),0)');
+  await page.waitForFunction(() => window.probe('!soft&&!unpacking&&!!texBank.asphalt'));
+  assert.ok(await run('Object.values(mats).every(m=>m.bytes===null)'));
+  assert.equal(await run('(time+=1,camera(.03),paintWorld(),gl.getError())'), 0);
+  assert.deepEqual(errors, []);
 });
