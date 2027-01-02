@@ -52,6 +52,8 @@ test('city: wherever the middle of a road is solid, a divider can be seen', { ti
     const {tiles,makeTile,spot}=cityKit,bad=[];let n=0;
     tiles.filter(t=>t.kind==='road'&&t.r.bars&&t.r.bars.some(([u,v])=>v>t.a&&u<t.b)).forEach((t,i)=>{if(i%8!==${k})return;const seen=new Set(),o=makeTile(t),P=[];for(let s=t.a;s<=t.b;s+=.5)P.push([s,spot(t.r,s)]);
      for(const p of o.pieces){const F=new Float32Array(p.I.buffer);for(let q=0;q<p.idx.length;q+=3){const v=[0,1,2].map(j=>[0,1,2].map(c=>F[p.idx[q+j]*9+c]+[t.x,t.y,t.z][c])),L=Math.max(...[0,1,2].map(j=>Math.hypot(v[j][0]-v[(j+1)%3][0],v[j][2]-v[(j+1)%3][2]))),E=Math.min(12,1+Math.ceil(L/.8));if(E>11&&L>14)continue;
+      // Only what comes near the middle line is looked at closely.
+      const [cx,cy,cz]=[0,1,2].map(c=>(v[0][c]+v[1][c]+v[2][c])/3);let near=1e9,at=0;for(const [,g] of P){const d=(cx-g.x)**2+(cz-g.z)**2;if(d<near){near=d;at=g.y}}if(Math.sqrt(near)>L+2.5||Math.max(...v.map(q=>q[1]))<at-2||Math.min(...v.map(q=>q[1]))>at+3.2)continue;
       for(let A=0;A<=E;A++)for(let B=0;A+B<=E;B++){const w=[A/E,B/E,(E-A-B)/E],[x,y,z]=[0,1,2].map(c=>w[0]*v[0][c]+w[1]*v[1][c]+w[2]*v[2][c]);const e=P.find(([,g])=>Math.abs((x-g.x)*g.s+(z-g.z)*g.c)<.3&&Math.hypot(x-g.x,z-g.z)<2.2);if(!e)continue;const g=e[1],X=Math.abs((x-g.x)*g.c-(z-g.z)*g.s),h=y-g.y;if(X<t.r.middle+.15&&h>.12&&h<1.2)seen.add(Math.floor(e[0]))}}}
      for(let s=Math.ceil(t.a)+2;s<t.b-2;s++)if(t.r.bars.some(([u,v])=>s>u+2&&s<v-2)){n++;if(!seen.has(s))bad.push(t.r.id+' '+s)}});
     postMessage({n,bad})`;
