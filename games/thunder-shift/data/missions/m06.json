@@ -11,6 +11,15 @@
   "distance": 3300,
   "rivals": ["tick", "tock"],
   "scenes": {
+    "thursday_map": {
+      "car": {"place": {"road": "breakwater", "at": 120}, "forward": -6.5, "side": -2.2, "turn": -10, "lights": true},
+      "cars": [{"driver": "tick", "place": {"road": "breakwater", "at": 120}, "at": [2.4, 3.6], "turn": 200, "lights": 1}, {"driver": "tock", "place": {"road": "breakwater", "at": 120}, "at": [-2.0, 4.8], "turn": 165, "lights": 1}],
+      "people": [{"who": "tick", "place": {"road": "breakwater", "at": 120}, "at": [1.0, 0.9], "turn": 205}, {"who": "tock", "place": {"road": "breakwater", "at": 120}, "at": [-0.35, 1.0], "turn": 172}, {"who": "veer", "place": {"road": "breakwater", "at": 120}, "at": [-1.25, -0.75], "turn": 42}],
+      "shots": [
+        {"place": {"road": "breakwater", "at": 120}, "from": [-0.3, 1.58, -3.9], "to": [-0.1, 1.55, -3.5], "look": [0.0, 1.25, 1.0], "lens": 1.7, "lines": [{"id": "m06_06", "at": 1.0}]},
+        {"place": {"road": "breakwater", "at": 120}, "from": [1.5, 1.5, -1.5], "to": [1.25, 1.5, -1.25], "look": [-0.25, 1.4, 1.0], "lens": 1.9, "lines": [{"id": "m06_07", "at": 0.6}]}
+      ]
+    },
     "silver_coupe": {
       "vehicle": "silver_coupe",
       "bare": true,
@@ -35,9 +44,9 @@
     {"id": "m06_03", "on": "event", "name": "first_crane"},
     {"id": "m06_04", "on": "player_overtakes", "target": "both"},
     {"id": "m06_05", "on": "after", "line": "m06_04"},
-    {"id": "m06_06", "on": "after_race"},
-    {"id": "m06_07", "on": "after", "line": "m06_06"},
+    {"id": "m06_06", "on": "cutscene", "scene": "thursday_map"},
+    {"id": "m06_07", "on": "cutscene", "scene": "thursday_map"},
     {"id": "m06_08", "on": "scene", "scene": "silver_coupe"}
   ],
-  "after": {"scenes": ["silver_coupe"], "car": "silver_coupe", "unlocks": ["m07"]}
+  "after": {"scenes": ["thursday_map", "silver_coupe"], "car": "silver_coupe", "unlocks": ["m07"]}
 }

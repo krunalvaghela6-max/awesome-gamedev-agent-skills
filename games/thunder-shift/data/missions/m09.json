@@ -10,6 +10,17 @@
   "objective": "Beat Duchess to the highway",
   "distance": 3920,
   "rivals": ["duchess"],
+  "scenes": {
+    "quarter_past": {
+      "car": {"place": {"road": "pass", "at": 150}, "forward": -5.0, "side": -2.3, "turn": 184, "lights": true},
+      "cars": [{"driver": "duchess", "place": {"road": "pass", "at": 150}, "at": [2.2, -4.4], "turn": 176, "lights": 1}, {"driver": "truck", "place": {"road": "pass", "at": 150}, "at": [1.9, -150], "lights": 1, "drive": [12, 60]}],
+      "people": [{"who": "duchess", "place": {"road": "pass", "at": 150}, "at": [0.55, 0.4], "turn": -118}, {"who": "veer", "place": {"road": "pass", "at": 150}, "at": [-0.95, -0.35], "turn": 62}],
+      "shots": [
+        {"place": {"road": "pass", "at": 150}, "from": [-2.5, 1.6, -1.9], "to": [-2.25, 1.6, -1.6], "look": [0.4, 1.36, 0.3], "lens": 1.7, "seconds": 5.2, "lines": [{"id": "m09_04", "at": 1.0}]},
+        {"place": {"road": "pass", "at": 150}, "from": [1.2, 1.55, 2.6], "to": [1.0, 1.52, 2.3], "look": [-1.0, 1.4, -0.5], "lens": 1.8, "seconds": 6.2, "lines": []}
+      ]
+    }
+  },
   "ready": true,
   "course": {"road": "pass", "at": 3962, "dir": -1, "length": 3920, "via": [{"road": "pass", "at": 300}], "marks": {"hairpin:2": {"road": "pass", "at": 3275}}},
   "grid": {"player": 1, "cols": 1, "first": 3, "row": 11},
@@ -20,7 +31,7 @@
     {"id": "m09_01", "on": "grid"},
     {"id": "m09_02", "on": "event", "name": "hairpin:2"},
     {"id": "m09_03", "on": "player_overtakes", "target": "duchess"},
-    {"id": "m09_04", "on": "after_race"}
+    {"id": "m09_04", "on": "cutscene", "scene": "quarter_past"}
   ],
-  "after": {"unlocks": ["m10"]}
+  "after": {"scenes": ["quarter_past"], "unlocks": ["m10"]}
 }

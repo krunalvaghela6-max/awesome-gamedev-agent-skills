@@ -35,7 +35,7 @@ test('mission 8: to the summit in three minutes, and Duchess with her tea', { ti
 test('mission 9: downhill in the fog against Duchess', { timeout: 120000 }, async t => {
   const { run, errors, again } = await begin(t, 9);
   assert.ok(await run('tale.fog()>2'), 'thick fog'); const o = await run(play(230, OVER, '{boost:abs(curve(me.s+me.speed*1.2))<.004&&(me.nitro>30||me.boost&&me.nitro>4)}'));
-  assert.equal(await run('tale.phase'), 'won'); inOrder(o.said, ['m09_01', 'm09_02']); assert.ok(o.said.includes('m09_03'), o.said.join()); const end = await run(play(16, '!tale.m')); assert.ok(end.said.includes('m09_04'), end.said.join());
+  assert.equal(await run('tale.phase'), 'won'); inOrder(o.said, ['m09_01', 'm09_02']); assert.ok(o.said.includes('m09_03'), o.said.join()); const end = await run(play(45, '!tale.m')); assert.ok(end.said.includes('m09_04'), end.said.join());
   await again(); await run(play(320, OVER, '{brake:time%6<2.2}')); assert.deepEqual(await read(run, '[tale.phase,tale.lost[0]]'), ['lost', '2ND OF 2']);
   assert.deepEqual(errors, []);
 });

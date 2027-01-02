@@ -25,7 +25,7 @@ MORPH=[moved(['eye-left-closure','eye-right-closure']),moved(['mouth-corner-pull
 def morph(src,t):
     d=np.where((src>=0)[:,None],t[src],0);k=np.where(np.abs(d).max(1)>.004)[0];return struct.pack('<H',len(k))+d16(k[:,None])+d8(np.round(d[k]*350).clip(-127,127))
 def pack(p):
-    m=p.done();k=0;H=[];A=[];B=[];nh=0
+    sh=.45 if p.name.startswith('s_') else 1.;m=p.done();k=0;H=[];A=[];B=[];nh=0
     for x in p.parts:
         o=m.o[k:k+len(x.p)];nrm=m.n[k:k+len(x.p)];k+=len(x.p)
         if hasattr(x,'lock'):
@@ -33,7 +33,7 @@ def pack(p):
         if not len(x.f): continue
         y=x.copy();y.n=nrm;
         if hasattr(x,'src'): y.src=x.src
-        sk=abs(x.m[0]-SKIN)<.03 and len(x.p)>3000;A.append(fewer(y,o,int(len(y.f)*(.62 if sk else .40)) if len(y.f)>400 else len(y.f)));B.append(fewer(y,o,int(len(y.f)*(.13 if sk else .09)) if len(y.f)>60 else len(y.f)))
+        sk=abs(x.m[0]-SKIN)<.03 and len(x.p)>3000;A.append(fewer(y,o,int(len(y.f)*sh*(.62 if sk else .40)) if len(y.f)>400 else len(y.f)));B.append(fewer(y,o,int(len(y.f)*(.5 if sh<1 else 1)*(.13 if sk else .09)) if len(y.f)>60 else len(y.f)))
     a,va,fa=mesh(A);b,vb,fb=mesh(B);raw=struct.pack('<HH',len(H),0)+np.round(p.J*POS).astype('<i2').tobytes()+struct.pack('<f',p.ground-.12)+b''.join(H);raw+=b'\0'*(-len(raw)%4);raw=struct.pack('<III',len(raw)+12,len(a),len(b))+raw+a+b;z=gzip.compress(raw,9,mtime=0);return z,(va,fa,vb,fb,nh,len(raw))
 if __name__=='__main__':
     for n in sys.argv[1:]:

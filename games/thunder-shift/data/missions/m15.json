@@ -10,6 +10,18 @@
   "objective": "Beat his ghost: 3:30",
   "distance": 9000,
   "rivals": ["professor"],
+  "scenes": {
+    "one_call": {
+      "car": {"place": {"road": "loop", "at": 250}, "forward": -5.2, "side": -2.2, "turn": 4, "lights": true},
+      "cars": [{"driver": "professor", "place": {"road": "loop", "at": 250}, "at": [2.3, -4.6], "turn": -5, "lights": 0.5}],
+      "people": [{"who": "professor", "place": {"road": "loop", "at": 250}, "at": [0.8, 0.4], "turn": -112, "shots": [0]}, {"who": "professor", "place": {"road": "loop", "at": 250}, "at": [0.8, 0.4], "turn": -112, "pose": "note", "shots": [1, 2]}, {"who": "veer", "place": {"road": "loop", "at": 250}, "at": [-0.45, -0.1], "turn": 68}],
+      "shots": [
+        {"place": {"road": "loop", "at": 250}, "from": [2.3, 1.6, -1.9], "to": [2.05, 1.58, -1.7], "look": [-0.4, 1.42, 0], "lens": 1.8, "lines": [{"id": "m15_04", "at": 1.0}]},
+        {"place": {"road": "loop", "at": 250}, "from": [-1.15, 1.6, -1.85], "to": [-0.95, 1.58, -1.7], "look": [0.75, 1.36, 0.4], "lens": 1.9, "lines": [{"id": "m15_05", "at": 0.6}]},
+        {"place": {"road": "loop", "at": 250}, "from": [1.0, 1.55, 2.4], "to": [0.8, 1.55, 2.1], "look": [-0.5, 1.48, -0.1], "lens": 2.3, "lines": [{"id": "m15_06", "at": 0.9}]}
+      ]
+    }
+  },
   "ready": true,
   "course": {"road": "loop", "at": 10, "dir": 1, "length": 8960, "back": 30, "via": [{"road": "bay", "at": 200}, {"road": "neon", "at": 900}, {"road": "ring", "at": 900}, {"road": "highway", "at": 4000}, {"road": "mill", "at": 300}, {"road": "loop", "at": 300}]},
   "grid": {"player": 0, "cols": 2, "first": 4, "stagger": 0, "wide": 1.5},
@@ -19,9 +31,9 @@
     {"id": "m15_01", "on": "start"},
     {"id": "m15_02", "on": "time", "seconds": 45},
     {"id": "m15_03", "on": "win"},
-    {"id": "m15_04", "on": "after_race"},
-    {"id": "m15_05", "on": "after", "line": "m15_04"},
-    {"id": "m15_06", "on": "after", "line": "m15_05"}
+    {"id": "m15_04", "on": "cutscene", "scene": "one_call"},
+    {"id": "m15_05", "on": "cutscene", "scene": "one_call"},
+    {"id": "m15_06", "on": "cutscene", "scene": "one_call"}
   ],
-  "after": {"unlocks": ["m16"]}
+  "after": {"scenes": ["one_call"], "unlocks": ["m16"]}
 }

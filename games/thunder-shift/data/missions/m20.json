@@ -11,6 +11,17 @@
   "distance": 6300,
   "rivals": ["badge"],
   "police": 3,
+  "scenes": {
+    "roster": {
+      "car": {"place": {"road": "highway", "at": 160}, "forward": 5.0, "side": 4.6, "turn": 176, "lights": true},
+      "cars": [{"driver": "badge", "place": {"road": "highway", "at": 160}, "at": [8.6, 4.2], "turn": 186, "lights": 1}],
+      "people": [{"who": "badge", "place": {"road": "highway", "at": 160}, "at": [7.3, 0.2], "turn": -108}, {"who": "veer", "place": {"road": "highway", "at": 160}, "at": [5.9, -0.2], "turn": 72}],
+      "shots": [
+        {"place": {"road": "highway", "at": 160}, "from": [4.6, 1.6, -2.0], "to": [4.8, 1.6, -1.7], "look": [7.2, 1.45, 0.2], "lens": 1.8, "lines": [{"id": "m20_04", "at": 1.0}]},
+        {"place": {"road": "highway", "at": 160}, "from": [6.1, 1.58, -1.5], "to": [6.25, 1.56, -1.3], "look": [7.35, 1.52, 0.2], "lens": 2.3, "lines": [{"id": "m20_05", "at": 0.8}]}
+      ]
+    }
+  },
   "ready": true,
   "course": {"road": "highway", "at": 6310, "dir": -1, "length": 6190, "back": 60, "via": [{"road": "highway", "at": 200}]},
   "grid": {"player": 1, "cols": 2, "first": 4, "stagger": 6, "wide": 1.8},
@@ -20,8 +31,8 @@
     {"id": "m20_01", "on": "grid"},
     {"id": "m20_02", "on": "time", "seconds": 20},
     {"id": "m20_03", "on": "player_overtakes", "target": "badge"},
-    {"id": "m20_04", "on": "after_race"},
-    {"id": "m20_05", "on": "after", "line": "m20_04"}
+    {"id": "m20_04", "on": "cutscene", "scene": "roster"},
+    {"id": "m20_05", "on": "cutscene", "scene": "roster"}
   ],
-  "after": {"unlocks": ["m21"]}
+  "after": {"scenes": ["roster"], "unlocks": ["m21"]}
 }

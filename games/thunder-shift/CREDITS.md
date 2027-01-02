@@ -161,3 +161,9 @@ no photo, and no real person is copied.
 | Cars, tracks, shaders, effects | Written in code for this game | Same as this repository |
 | Engine, tyre, rain and music sounds | Made in code while the game runs, no recordings | Same as this repository |
 | Pictures `dusk`, `noon`, `midnight`, `cityscape`, `asphalt`, `aggregate`, `cliff`, `paddock`, `garage`, `harbor` and the small sheets `scanA`, `scanB`, `night`, `sunset`, `city` | Came with the first version of the game | **Not recorded.** Confirm the source or replace them before a public release |
+
+## People in the street, drivers, harbour walls (1.0.28)
+
+Six more people (a vendor, a clerk, a student, a docker, an older woman, a woman in a raincoat) come from the same CC0 base body of MakeHuman as the
+fifteen above and were shaped and dressed in code (`scripts/people`). They show nobody real. Teeth, moving lips, the memory card, the paper slip, umbrella and phone
+in their hands, and the doors, pipes and boxes on the harbour walls are worked out in code too. Nothing was taken from elsewhere.

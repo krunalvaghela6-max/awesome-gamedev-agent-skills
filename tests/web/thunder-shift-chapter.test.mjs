@@ -67,8 +67,8 @@ test('the twins change places at the cranes, and the silver coupe is the reward'
   await story(page, run, upTo(6)); await mission(run, 'm06'); await run('(tale.hold=null,0)');
   // Behind them at first: they change places under one crane after the other. Then past them on the straights.
   const first = await run(play(60, "race.swaps>=2")); assert.ok(await run('race.swaps>=2'), 'the twins change places');
-  const o = await run(play(200, "tale.scene||tale.phase==='lost'", BOOST)); assert.equal(await run('tale.phase'), 'won'); o.said.unshift(...first.said);
-  const told = o.said.filter(i => i.startsWith('m06')); assert.deepEqual(told.slice(0, 3), ['m06_01', 'm06_02', 'm06_03']); assert.deepEqual(told.slice(-2), ['m06_06', 'm06_07'], 'the last words are heard before the scene');
+  const o = await run(play(230, "tale.scene&&tale.scene.name==='silver_coupe'||tale.phase==='lost'", BOOST)); assert.equal(await run('tale.phase'), 'won'); o.said.unshift(...first.said);
+  const told = o.said.filter(i => i.startsWith('m06')); assert.deepEqual(told.slice(0, 3), ['m06_01', 'm06_02', 'm06_03']); assert.deepEqual(told.slice(-2), ['m06_06', 'm06_07'], 'the twins say their last words in a scene of their own, before the reward');
   // The reward: the silver coupe stands before the garage.
   assert.deepEqual(await read(run, '[tale.scene.name,storyCar().id,cfg.tale.car]'), ['silver_coupe', 'silver', 'silver']);
   assert.deepEqual(errors, []);

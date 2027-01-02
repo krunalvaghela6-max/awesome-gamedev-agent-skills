@@ -50,7 +50,7 @@ test('mission 14: six cameras over two hundred, and none of them flashes', { tim
 test('mission 15: the Professor passes without a sound', { timeout: 120000 }, async t => {
   const { run, errors, again } = await begin(t, 15);
   let o = await run(play(70, 'race.t>45', BOOST)); assert.ok(await run('race.cars[0].s<me.s&&race.cars[0].mute'), 'he is not there yet'); o = await run(play(14, 'race.cars[0].s>me.s+6', BOOST)); assert.ok(await run('race.cars[0].s>me.s+6'), 'he has come past'); assert.ok(!(await run('crew.others(me).includes(race.cars[0])')), 'and touches nobody');
-  o = await run(play(230, OVER, BOOST)); assert.equal(await run('tale.phase'), 'won', `${await run('race.left()')} m left`); assert.ok(await run('race.mine<tempest.time')); o = await run(play(25, '!tale.m')); inOrder(o.said, ['m15_03', 'm15_04', 'm15_05', 'm15_06']);
+  o = await run(play(230, OVER, BOOST)); assert.equal(await run('tale.phase'), 'won', `${await run('race.left()')} m left`); assert.ok(await run('race.mine<tempest.time')); o = await run(play(60, '!tale.m')); inOrder(o.said, ['m15_03', 'm15_04', 'm15_05', 'm15_06']);
   await again(); await run(play(260, OVER, '{brake:time%6<1.2}')); assert.deepEqual(await read(run, '[tale.phase,tale.lost[0]]'), ['lost', 'HE WAS FASTER']); await again(3); assert.equal(await run('tempest.time'), 216);
   assert.deepEqual(errors, []);
 });

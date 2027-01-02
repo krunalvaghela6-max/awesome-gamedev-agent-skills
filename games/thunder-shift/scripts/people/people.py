@@ -205,9 +205,34 @@ def neon():
 def professor():
     p=Person('professor',47,sex=1,age=.46,race=(0,1,0),muscle=.45,weight=.45,height=.64,face={'head-oval':.5});p.setline(up=.14,temple=.15);H=0x2b2826;p.skin(0x5f3d2a,hair=H,stubble=.7,lips=0x5a352c,blush=.04);p.eyes(0x1e120b,white=0xdcd4ca);p.brows(0x1c1816,1.0,.4);p.lashes(0x0c0908,.7);p.cap(H,.07);p.hair(H,1000,.14,lambda q,n:n*0+[0,.1,0],lift=1.,width=.05,rows=3,curl=.9,gravity=0,stick=0,vary=.35);p.beard(H,700,.07)
     glasses(p);s=under(p,0x7d93a6,h=5.85,off=.13);collar(p,0x8aa0b2,.28,.36,wide=.08,flare=.07,deep=False);p._top=o=jacket(p,0xc9ccd0,open_=[.16,.20,.50,.80],collar_=False,loose=.20,lo=-1.1,pocket=False,zip_=None,fold=.6,seed=14);lapels(p,o,0xbcc0c5,0);trousers(p,0x24262c,loose=.14,fold=.6);p.shoes(c=0x3a2a20,sole=0x15100c,lace=0x201610,high=-.5);return p
+# ---- People of the street: nobody of the story --------------------------------------------------------------------------------
+@person
+def s_vendor():
+    p=Person('s_vendor',61,sex=1,age=.62,race=(.66,.12,.22),muscle=.45,weight=.78,height=.42,face={'nose-volume-incr':.3,'head-round':.3,'neck-double-incr':.3});p.setline(up=.10,temple=.15);H=0x2a2522;p.skin(0x8d5f42,stubble=.35,hair=H,old=.45,arms=True);p.eyes(0x24150c,white=0xdcd3c8);p.brows(0x1f1a17,1.2,.3);p.lashes(long=.6)
+    p.hair(H,480,.50,swept(.3),lift=.3,width=.11,rows=4,gravity=.2);shirt(p,0xb9a583,sleeve=1.1,off=.13,lo=-.35,v=.25);p._top=o=p.cloth(lo=.2,off=.24,loose=.10,smooth_=2,c=0x7a2f26,fold=.7,field=lambda q,a,r:np.minimum(p.hole(5.2)(q,a,r),np.where(r>.5,-1,np.where(q[:,2]>-.2,4.3-q[:,1],-1))));p.wear(o,.05);trousers(p,0x3a3d42,loose=.22);p.shoes(c=0x3a2a20,sole=0x15120f);return p
+@person
+def s_clerk():
+    p=Person('s_clerk',63,sex=1,age=.24,race=(.70,.10,.20),muscle=.45,weight=.5,height=.60,face={'head-oval':.5,'nose-hump-incr':.3});p.setline(temple=.1);H=0x14100e;p.skin(0xa9785a,stubble=.25,hair=H);p.eyes(0x2c190d);p.brows(H,1.1,.5);p.lashes()
+    p.hair(H,480,.62,swept(-.45),lift=.25,width=.12,rows=4);s=under(p,0xd6dde4,h=5.9,off=.12,lo=1.5);collar(p,0xdfe5ea,.30,.34,wide=.08,flare=.06,deep=False);tie(p,s,0x24405e);p._top=o=jacket(p,0x4a5058,open_=[.08,.14,.48,.84],collar_=False,loose=.18,off=.22,lo=-.9,pocket=False,zip_=None,fold=.6,seed=21);lapels(p,o,0x3f454d,0);trousers(p,0x23262c,loose=.15,fold=.6);p.shoes(c=0x1c1512,sole=0x0e0b0a,lace=0x120d0b,high=-.5);return p
+@person
+def s_student():
+    p=Person('s_student',65,sex=1,age=.02,race=(.4,.25,.35),muscle=.45,weight=.38,height=.66,face={'head-oval':.3,'chin-triangle':.3});p.setline();H=0x17100d;p.skin(0x8f6146,hair=H,stubble=.1);p.eyes(0x26160c);p.brows(H,1.0,.5);p.lashes()
+    p.hair(H,560,.55,down,lift=.8,width=.08,rows=4,curl=.7,gravity=.1);under(p,0x2a2c30);p._top=jacket(p,0x3d5a4a,trim=0x314a3c,open_=[.10,.14,.30,.50],rib=0x2c4236,loose=.26,seed=22);trousers(p,0x39465a,loose=.20);p.shoes(c=0xd8d4c8,sole=0xe8e6e0);return p
+@person
+def s_docker():
+    p=Person('s_docker',67,sex=1,age=.36,race=(.55,.35,.10),muscle=.8,weight=.62,height=.60,face={'head-square':.5,'chin-width-incr':.4,'nose-volume-incr':.3});p.setline(temple=.1);H=0x15100d;p.skin(0x7d5339,stubble=.8,hair=H,old=.25);p.eyes(0x22130b,white=0xdcd4ca);p.brows(0x120e0c,1.3,.3);p.lashes(long=.6);p.cap(H,.03)
+    p._top=jacket(p,0xc46a1e,trim=0x2a2e33,chest=(0xd9ddb0,2.9,3.35),band=0xd9ddb0,rib=0x2a2e33,loose=.20,lo=.1,seed=23);dome(p,0xd9c23a,.52,.20,m=RUBBER,tall=1.05);brim(p,0xd9c23a,.54,.30,.80,.05,RUBBER);trousers(p,0x2c3646,loose=.24);p.shoes(c=0x4a3422,sole=0x16110d,lace=0x8a7040,boot=True);return p
+@person
+def s_aunt():
+    p=Person('s_aunt',69,sex=0,age=.62,race=(.68,.10,.22),muscle=.4,weight=.78,height=.42,face={'head-round':.5,'*-cheek-volume-incr':.4,'neck-double-incr':.3});p.setline(side=.1);H=0x3a3634;p.skin(0x9a694a,lips=0x8a4f45,old=.35);p.eyes(0x2c190d);p.brows(0x2a2522,.9,.5);p.lashes()
+    p.hair(H,480,.95,backward,lift=.12,width=.12,rows=5,gravity=.1,clear=.03);bun(p,H);p._top=o=jacket(p,0x2f6a66,trim=0xc8953a,collar_=False,loose=.14,lo=-2.6,zip_=None,pocket=False,fold=.7,rib=0xc8953a,seed=24);scarf(p,0xb8702c);trousers(p,0xd2c7ae,loose=.14);p.shoes(c=0x5a3a22,sole=0x1c120c,lace=None,high=-.5);return p
+@person
+def s_coat():
+    p=Person('s_coat',71,sex=0,age=.20,race=(.70,.05,.25),muscle=.48,weight=.45,height=.52,face={'head-oval':.4,'*-cheek-bones-incr':.3});p.setline(side=.12);H=0x15100d;p.skin(0xb08466,lips=0x9c5a4c,make=.25);p.eyes(0x3a2212);p.brows(H,.85,.7);p.lashes(long=1.1)
+    p.hair(H,520,1.15,part(.12),lift=.2,width=.14,rows=6,gravity=.5,clear=.05,tip=.25);p._top=jacket(p,0xc9a02c,trim=0xb08a22,m=RUBBER,loose=.18,lo=-1.5,zip_=0x6a6456,fold=.6,seed=25);trousers(p,0x232a38,loose=.06,off=.10);p.shoes(c=0x1c1d20,sole=0x0e0e10,lace=None,boot=True);return p
 if __name__=='__main__':
     import time;from PIL import Image
     for n in sys.argv[2:]:
         t=time.time();p=C[n]();m=p.done();o=[p.look(0,'face',520),p.look(42,'face',520),p.look(8,'full',520),p.look(160,'full',520)];im=Image.new('RGB',(sum(i.width for i in o),520));x=0
         for i in o: im.paste(i,(x,0));x+=i.width
-        im.save(f'p_{n}.png');print(n,len(m.p),len(m.f),round(time.time()-t,1))
+        im.save(f'hum/p_{n}.png');print(n,len(m.p),len(m.f),round(time.time()-t,1))

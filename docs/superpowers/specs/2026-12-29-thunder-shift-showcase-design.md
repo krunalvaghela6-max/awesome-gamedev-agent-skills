@@ -582,3 +582,30 @@ Not measured on a real phone.
 - **Garage.** Uncle Bash and Pip in the doors are the people of the story now, also in free driving, until the garage burns (`home_()` in the story module; scenes m01 garage and m06 silver_coupe name them).
 - **Scenes.** The speaker's name no longer lies across the edge of the picture (`shelf()`), the phone with Neon's film is held by a hand, Zero holds out a small car camera that can be seen.
 - Tests: `tests/web/thunder-shift-fixes.test.mjs`; map, rain and divider tests fail on 1.0.26.
+
+## Version 1.0.28: the story is acted, and the city has people
+
+Asked for: what could still be better, above all in the story. Seven things, all without a new line of text and without a change of plot.
+
+**They speak.** `tale.mouth()` measures how loud the line is now (fifty values a second; without sound a beat from the clock) and gives `{who,open}`. The jaw turns up to
+10.5 degrees and behind the lips are a dark hollow and two rows of teeth. `manner()` adds breath, blinking, a hand that moves while speaking and a look from everybody
+toward the speaker. `live()` bends one body per picture, at most the four nearest within 24 m, and nothing with calm motion.
+
+**Scenes.** Mission 4's key scene shows Veer and Biscuit. Lines that were heard over an empty road after missions 6, 9, 15 and 20 are now scenes with the same words
+(`thursday_map`, `quarter_past`, `one_call`, `roster`). Missions 2, 3, 5, 10 and 14 open with a picture of under nine seconds without words (`before`); a second try
+skips it, and so does the Skip button.
+
+**Drivers.** `aboard()` seats a real upper body in every driving car within 38 m, hands at the wheel: Veer in the story, the chosen driver in free driving, rivals in their own
+cars. Nobody sits there when the scene has him outside, and nobody can be made out in the grey car, because that would give the story away. Vans, lorries and trucks have no visible driver.
+
+**The street.** Six new people stand where the simple figures stood, the nearest 8 within 95 m, on Low 4 within 60 m (not 5 within 70 as first tried). The simple
+figures remain outside the open city and without WebGL.
+
+**Iron Harbor.** `dressWall()` in `city3.js` puts side doors under lamps, drainpipes, power boxes, vents, notices, a painted foot and two pipes on the plain walls of sheds,
+posts and barbed wire on the yard walls. They are details: only near tiles have them.
+
+**Cost.** One street person is about 12 500 triangles near and 5 200 to 7 600 far. Who sits in a car is left out of the wet reflection and the shadow, people beyond 12, 30
+and 45 m (Low, High, Ultra) too. Against 1.0.27 on the same machine: triangles per picture on Low +7 % on the loop, +18 % in the market streets, time per picture
+160 to 174 ms against 147 to 169 (a software renderer; within its scatter), script time the same. The page grows from 21.9 to 23.6 MB. Not measured on a real phone.
+
+Tests: three new ones in `tests/web/thunder-shift-people.test.mjs`. Four mission tests wait longer after the finish, because the last lines are now in a scene.

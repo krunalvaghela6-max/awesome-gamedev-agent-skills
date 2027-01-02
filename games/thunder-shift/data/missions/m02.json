@@ -11,6 +11,18 @@
   "distance": 4200,
   "laps": 2,
   "rivals": ["racer_5", "racer_3", "racer_1", "racer_2", "racer_4"],
+  "scenes": {
+    "grid": {
+      "car": {"place": {"road": "loop", "at": 40}, "forward": -20, "side": 1.55, "lights": true},
+      "cars": [{"driver": "racer_5", "place": {"road": "loop", "at": 40}, "at": [-1.55, 0], "turn": 0, "lights": 1}, {"driver": "racer_3", "place": {"road": "loop", "at": 40}, "at": [1.55, -4.5], "turn": 0, "lights": 1}, {"driver": "racer_1", "place": {"road": "loop", "at": 40}, "at": [-1.55, -9.5], "turn": 0, "lights": 1}, {"driver": "racer_2", "place": {"road": "loop", "at": 40}, "at": [1.55, -13], "turn": 0, "lights": 1}, {"driver": "racer_4", "place": {"road": "loop", "at": 40}, "at": [-1.55, -18], "turn": 0, "lights": 1}],
+      "people": [{"who": "veer", "place": {"road": "loop", "at": 40}, "at": [0.15, -19.2], "turn": 10, "shots": [1]}],
+      "shots": [
+        {"place": {"road": "loop", "at": 40}, "from": [-2.6, 0.75, 8.5], "to": [-3.0, 0.95, 4.4], "look": [0.1, 0.75, -4.0], "lens": 1.5, "seconds": 4.2, "lines": []},
+        {"place": {"road": "loop", "at": 40}, "from": [-0.6, 1.45, -25.5], "to": [-0.35, 1.4, -24.0], "look": [1.0, 1.0, -4], "lens": 1.5, "seconds": 3.4, "lines": []}
+      ]
+    }
+  },
+  "before": "grid",
   "ready": true,
   "course": {"road": "loop", "at": 0, "dir": 1, "length": 4200, "lap": 2100, "marks": {"corner:3": {"road": "loop", "at": 1050}}},
   "grid": {"player": 5, "cols": 2, "first": 7, "row": 9.5, "stagger": 4.5, "wide": 1.55},

@@ -15,6 +15,16 @@
     {"on": "time", "seconds": 5, "until": "steer", "keys": "A and D: move away from the red arrow", "touch": "Red arrow: steer away from it"},
     {"on": "time", "seconds": 14, "until": "boost", "keys": "Hold Shift to pull away", "touch": "Hold Boost to pull away"}
   ],
+  "scenes": {
+    "three_shadows": {
+      "car": {"place": {"road": "highway", "at": 150}, "forward": -8, "side": -1.8, "lights": true},
+      "cars": [{"driver": "ram_1", "place": {"road": "highway", "at": 150}, "at": [6.6, 0], "turn": 4, "lights": 1}, {"driver": "ram_2", "place": {"road": "highway", "at": 150}, "at": [9.3, -2], "turn": 0, "lights": 1}, {"driver": "ram_3", "place": {"road": "highway", "at": 150}, "at": [12, -0.5], "turn": -5, "lights": 1}],
+      "shots": [
+        {"place": {"road": "highway", "at": 150}, "from": [6.3, 0.75, 9.0], "to": [7.0, 0.85, 7.8], "look": [9.4, 0.72, 0], "lens": 1.5, "seconds": 4.6, "lines": []}
+      ]
+    }
+  },
+  "before": "three_shadows",
   "ready": true,
   "course": {"road": "highway", "at": 110, "dir": 1, "length": 6200, "back": 60, "via": [{"road": "highway", "at": 6000}]},
   "grid": {"player": 0, "cols": 1, "first": 0, "row": 17, "quiet": true},

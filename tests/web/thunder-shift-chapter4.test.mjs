@@ -55,7 +55,7 @@ test('mission 20: three police cars, all of them after the grey car', { timeout:
     o = await run(play(230, `(most=max(most,law.units.length),shut+=law.blocks.length,${OVER})`, BOOST)); assert.deepEqual(await read(run, '[most,shut]'), [3, 0]);
   } while (await run("tale.phase!=='won'") && ++k < 3);
   assert.equal(await run('tale.phase'), 'won'); inOrder(o.said, ['m20_02']); assert.ok(o.said.includes('m20_03'));
-  o = await run(play(40, '!tale.m||tale.scene')); inOrder(o.said, ['m20_04', 'm20_05']);
+  o = await run(play(60, '!tale.m')); inOrder(o.said, ['m20_04', 'm20_05']);
   // A patrol car that holds the player at a crawl gives way: for three seconds it moves, not he.
   await again(1); await run(play(60, `(${OPEN},law.units.length>0)`));
   const shove = ease => read(run, `(()=>{const c=law.units[0],X=me.X,Z=me.Z,q=[c.X,c.Z];law.ease=${ease};me.body.u=me.body.v=me.body.r=0;c.a=me.a;c.X=X+cos(me.a)*1.6;c.Z=Z-sin(me.a)*1.6;const w=[c.X,c.Z];c.body.u=0;c.body.v=-3;crew.contact(me,c);const o=[hypot(me.X-X,me.Z-Z)>.01,hypot(c.X-w[0],c.Z-w[1])>.01];me.X=X;me.Z=Z;me.body.u=me.body.v=me.body.r=0;[c.X,c.Z]=q;c.body.v=0;law.ease=0;return o})()`);

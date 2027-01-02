@@ -13,6 +13,16 @@
   "teach": [
     {"on": "time", "seconds": 7, "until": "boost", "keys": "Shift before every camera: over 200 km/h", "touch": "Boost before every camera: over 200 km/h"}
   ],
+  "scenes": {
+    "before_three": {
+      "car": {"place": {"road": "breakwater", "at": 60}, "forward": 0, "side": -1.9, "turn": 180, "lights": true},
+      "people": [{"who": "veer", "place": {"road": "breakwater", "at": 60}, "at": [-0.35, -1.6], "turn": 165}],
+      "shots": [
+        {"place": {"road": "breakwater", "at": 60}, "from": [2.2, 1.4, -5.8], "to": [1.9, 1.4, -5.0], "look": [-0.9, 1.1, -0.6], "lens": 1.6, "seconds": 4.6, "lines": []}
+      ]
+    }
+  },
+  "before": "before_three",
   "ready": true,
   "course": {"road": "breakwater", "at": 52, "dir": -1, "length": 9900, "back": 30, "via": [{"road": "highway", "at": 300}, {"road": "highway", "at": 5000}, {"road": "ring", "at": 900}, {"road": "neon", "at": 1500}, {"road": "sealink", "at": 300}, {"road": "sealink", "at": 1200}]},
   "grid": {"player": 0, "cols": 1, "first": 0},
