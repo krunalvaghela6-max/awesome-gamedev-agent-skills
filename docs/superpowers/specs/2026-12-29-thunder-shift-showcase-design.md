@@ -537,3 +537,14 @@ windows) broke into black dots, worst on the low steps that phones use. Now ever
 and laid over it, moved back by the camera and by the nearest four cars, and limited to the colours around each point so nothing trails.
 Rain, sparks and smoke are drawn afterwards. Two small passes: 4 to 9 % more drawing time with the software renderer. Still menus draw ten more
 pictures after a change so they settle too. The sharpening of the low step rose from .25 to .7, of the others from .6 to .75.
+
+## Version 1.0.26: forwards and backwards in every race
+
+Asked for: going forwards and backwards in a race as in the open city. On the circuits the car could only stand still, and with automatic
+gas there was nothing on the screen that said how to drive on.
+
+Hold the brake and drift button (or S, Space, the gamepad's trigger) when the car stands: after 0.18 s it drives backwards, 9 m/s² up to
+13 m/s (47 km/h), with steering. Let go and it rolls out; gas or NOS stops it and drives on. While the car stands or goes backwards
+the thumb finds `Forward` above `Reverse`, in races and in the city; as soon as it drives, `Forward` makes room again and the race is back to
+NOS, Thunder and Drift. The speed is shown with an `R`. A rival behind stops the car, and a lap is never counted twice. The cars still
+follow the track: on the circuits nobody turns round or leaves the road, that remains for Varuna Bay. In the drag race the button stays the gear.

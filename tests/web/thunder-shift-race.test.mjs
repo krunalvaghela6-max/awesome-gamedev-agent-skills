@@ -18,7 +18,7 @@ for (const [width, height] of [[844, 390], [390, 844], [1280, 720]]) test(`home 
 });
 
 test('a race has three buttons for the right thumb: NOS, Thunder and Drift', async t => {
-  const { run, errors } = await garage(t, { width: 844, height: 390 }); await run(`((${race})(0),usingKeys=false,drawHUD(),0)`);
+  const { run, errors } = await garage(t, { width: 844, height: 390 }); await run(`((${race})(0),usingKeys=false,me.speed=20,drawHUD(),0)`);
   const ids = await read(run, 'hits.map(h=>h.id)'); assert.deepEqual(ids.filter(i => !['pause', 'cam', 'full'].includes(i)).sort(), ['boost', 'drift', 'left', 'power', 'right']); assert.deepEqual(errors, []);
 });
 
@@ -35,7 +35,7 @@ test('in Varuna Bay the same button brakes, slides and then drives backwards', {
   const { page, run, errors } = await garage(t, { width: 844, height: 390 }); await story(page, run, upTo(26));
   const r = await read(run, `(()=>{${hold};tick=()=>{};Object.assign(cfg,{traffic:false,helper:0,auto:false,pedal:true});tale.next=null;tale.m=null;state='race';usingKeys=false;const go=T=>{for(let i=0;i<T*60;i++){if(tale.hold){tale.hold=null;tale.black=0}update(1/60);time+=1/60;roam.tick(1/60);camera(1/60)}},name=()=>{drawHUD();return hits.map(h=>h.id).filter(i=>['brake','drift','boost','gas'].includes(i)).sort()};
     roam.putOn(roam.net.roads.highway,2000,1,25);hold('drift');go(.5);const a=[me.brake,me.speed];go(4);const back=me.body.u,ids=name();roam.putOn(roam.net.roads.highway,2000,1,25);me.body.back=false;hold('drift','right');go(.3);return [a,back,ids,buttons().drift,buttons().brake]})()`);
-  assert.equal(r[0][0], true); assert.ok(r[0][1] < 22 && r[1] < -1.5, JSON.stringify(r)); assert.deepEqual(r[2], ['boost', 'drift']); assert.deepEqual(r.slice(3), [true, false]); assert.deepEqual(errors, []);
+  assert.equal(r[0][0], true); assert.ok(r[0][1] < 22 && r[1] < -1.5, JSON.stringify(r)); assert.deepEqual(r[2], ['boost', 'drift', 'gas'], 'the way forward is offered'); assert.deepEqual(r.slice(3), [true, false]); assert.deepEqual(errors, []);
 });
 
 test('every circuit is far longer, stays clear of itself, and keeps the quay of Iron Harbor', { timeout: 60000 }, async t => {

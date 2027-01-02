@@ -5880,7 +5880,7 @@ function pressed(id){for(let t of touches.values())if(t.id===id)return true;retu
 const foot={on:false,hand:false,still:0,race:false,waiting(){return foot.hand&&cfg.pedal&&!cfg.auto&&state==='race'&&time-foot.still>2.5},
  ease(o){
   if(!cfg.pedal||cfg.auto||state!=='race'){foot.on=false;foot.still=time;foot.race=false;return o}
-  const pad=padIn,live=pressed('left')||pressed('right')||pressed('boost')||pressed('drift')||!!pad&&!!(pad.axis||pad.boost||pad.drift||pad.gas),wait=market.on&&tale.holds(),run=market.on?race.on&&race.phase==='run':true;
+  const pad=padIn,live=pressed('gas')||pressed('left')||pressed('right')||pressed('boost')||pressed('drift')||!!pad&&!!(pad.axis||pad.boost||pad.drift||pad.gas),wait=market.on&&tale.holds(),run=market.on?race.on&&race.phase==='run':true;
   if(live)foot.hand=true;if(wait){foot.on=false;foot.race=false;foot.still=time}
   if(foot.hand&&!wait&&(live||me.speed>6||run&&!foot.race))foot.on=true;if(!wait)foot.race=run;
   if(o.brake&&(me.speed<1.5||me.body&&me.body.back))foot.on=false;
@@ -5890,6 +5890,7 @@ const foot={on:false,hand:false,still:0,race:false,waiting(){return foot.hand&&c
 // One button brakes, slides and drives backwards: held straight it brakes (and from standing goes back), held with the steering it
 // drifts. Space, S and the gamepad's trigger and bumper all do the same. In the drag race it is the gear lever.
 const slide={on:false,t:0};
+const goingBack=()=>market.on?!!me.body?.back:me.rv>.2,wantsGo=()=>state==='race'&&(pressed('gas')||goingBack()||me.speed<1.2&&!cfg.auto&&!foot.on);
 function oneBrake(o,pull){
  const held=o.brake||o.drift,v=me?.speed||0;o.brake=o.drift=false;if(!held){slide.on=false;return o}
  if(market.on&&night.mode==='drag'){o.drift=!pull;o.brake=pull;return o}
@@ -6123,6 +6124,11 @@ function update(dt,b=buttons()){
  if(cfg.assist&&!p.drift)p.dx-=dt*((p.x-(market.on?-1.62:0))*.231*straight*t);
  p.x+=dt*p.dx;
  p.yaw=approach(p.yaw,clamp(atan2(.89*p.dx,max(20,speed))+(p.drift?.413:.052)*p.steer,-.633,.633),dt*(p.drift?6.84:8.5));
+
+ // Backwards: hold the button when the car stands. Let go and it rolls out; gas or NOS stops it sooner.
+ if(b.brake&&!b.gas&&!b.boost&&speed<.3){p.wait=(p.wait||0)+dt;if(p.wait>.18)p.rv=min(13,(p.rv||0)+9*dt)}else{p.wait=0;p.rv=max(0,(p.rv||0)-(b.gas||b.boost||speed>.3?30:11)*dt)}
+ if(p.rv>0){p.speed=speed=0;p.s-=p.rv*dt;p.x+=p.steer*min(3.2,p.rv*.42)*dt;p.yaw=approach(p.yaw,-.2*p.steer*clamp(p.rv/4),dt*4);p.roll-=p.rv*dt/.397;
+  for(const o of rivals)if(!o.out&&o.s<p.s&&p.s-o.s<4.95&&abs(o.x-p.x)<2){p.s=o.s+4.95;p.rv=min(p.rv,1)}}
  p.s+=speed*dt*cos(p.yaw*.837)/max(.845,1-p.x*k);
  p.roll+=speed*dt/.397;
  // The car sweeps a wider section of road when sliding sideways.
@@ -6660,9 +6666,9 @@ function driving(){
  if(!usingKeys||W<800||H<428){
  control('left',left,b,u,'','west');control('right',left+2.24*u,b,u,'','east');
  // Three buttons for the right thumb: Drift (also the brake), NOS beside it, Thunder above.
- const hand=!cfg.auto&&!cfg.pedal,bx=right-2.3*u;control('drift',right,b,u*1.06,'Drift','drift',milk);if(hand)control('gas',right,b-u*2.24,u,'Gas','north',aqua);
+ const hand=!cfg.auto&&!cfg.pedal,bx=right-2.3*u;const go=!hand&&wantsGo(),back=goingBack()||go&&!pressed('gas');control('drift',right,b,u*1.06,back?'Reverse':'Drift',back?'south':'drift',milk);if(hand||go)control('gas',right,b-u*2.3,u,hand?'Gas':'Forward','north',aqua);
  control('boost',bx,b,u,'NOS','boost',aqua);
- thunderPad(hand?bx:right-.5*u,b-2.34*u,u);
+ if(!go)thunderPad(hand?bx:right-.5*u,b-2.34*u,u);
  dot(bx,b,u*1.071,aqua,3,-PI*.5,-PI*.5+T*me.nitro/100);
  }else{
   type('A / D  Steer     Space  Brake and drift     Shift  NOS     E  Thunder',m,H-37,14,milk,'left','Panel',false,W*.42);
@@ -6675,9 +6681,9 @@ function driving(){
   let rad=pc?min(W*.091,H*.139):tall?min(W*.138,H*.089):min(H*.114,W*.093);
   dashMeter(pc?W-m-rad:W*.5,pc?H-rad*1.236:tall?b-u*1.426-rad:H-rad*1.22,rad)
  }else{
- raceText(round(me.speed*3.6),sX+sz*.48,sY-sz*.196,sz*1.57,milk,'right');
+ raceText(round((me.speed||me.rv||0)*3.6),sX+sz*.48,sY-sz*.196,sz*1.57,milk,'right');
  type('km/h',sX+sz*.67,sY+sz*.05,clamp(sz*.37,12,19),milk);
- raceText('G'+gear(),sX+sz*.7,sY-sz*.535,sz*.576,gold);
+ raceText(me.rv>.2?'R':'G'+gear(),sX+sz*.7,sY-sz*.535,sz*.576,gold);
  let charge=me.nitro/100;
  for(let i=0;i<17;i++){
   let x=sX+(i-8.613)*sz*.227;
@@ -6835,9 +6841,9 @@ function dashMeter(x,y,r){
  dot(x,y,.805*r,'#3d4b5b',1.2,a,a+l);
  dot(x,y,r,'#566576',max(2,.043*r),.251*PI,.744*PI);
  dot(x,y,r,aqua,max(2,.057*r),.744*PI-.493*PI*charge,.744*PI);
- raceText(round(me.speed*3.6),x-r*.014,y-r*.028,r*.794,milk,'center',1.445*r);
+ raceText(round((me.speed||me.rv||0)*3.6),x-r*.014,y-r*.028,r*.794,milk,'center',1.445*r);
  type('km/h',x,y+r*.42,clamp(r*.211,12,17),milk,'center');
- raceText('G'+gear(),x,y-r*.575,clamp(r*.266,14,25),gold,'center');
+ raceText(me.rv>.2?'R':'G'+gear(),x,y-r*.575,clamp(r*.266,14,25),gold,'center');
  type('NOS',x,y+r*.779,clamp(r*.187,11,15),aqua,'center');
  g.restore()
 }
@@ -11310,9 +11316,9 @@ function marketDriving(){
  if(touch){
   const control=(id,x,y,rad,label,ic=id,tone=milk)=>{const down=pressed(id);dot(x,y,rad,down?'#fff3dcd9':'#0b0a08b0');dot(x,y,rad,down?gold:tone,down?3:1.4);icon(ic,x,y-(label?.184:0)*rad,rad*(label?.39:.635),down?navy:tone);if(label)type(label,x,y+.46*rad,clamp(.34*rad,11,16),down?navy:tone,'center','Panel',false,label.length>7?1.44*rad:1.7*rad);hit(id,x,y,2.1*rad,2.1*rad)};
   const back=me.body?.back||me.speed<1.2;
-  control('left',left,b,u,'','west');control('right',left+2.24*u,b,u,'','east');control('drift',right,b,u*1.06,night.mode==='drag'?'Gear':back&&!tempest.drifts()?'Reverse':'Drift',back&&night.mode!=='drag'?'south':'drift');
+  control('left',left,b,u,'','west');control('right',left+2.24*u,b,u,'','east');control('drift',right,b,u*1.06,night.mode==='drag'?'Gear':back&&!tempest.drifts()?'Reverse':'Drift',back&&night.mode!=='drag'&&!tempest.drifts()?'south':'drift');
   // One button brakes, slides and drives backwards (oneBrake). Boost is beside it.
-  const hand=!cfg.auto&&!cfg.pedal,bx=right-2.3*u,by=b,ready=!me.boostLock&&me.nitro>.5;if(hand)control('gas',right,b-u*2.24,u,'Gas','north',aqua);
+  const hand=!cfg.auto&&!cfg.pedal,bx=right-2.3*u,by=b,ready=!me.boostLock&&me.nitro>.5;if(hand||wantsGo()&&night.mode!=='drag')control('gas',right,b-u*2.3,u,hand?'Gas':'Forward','north',aqua);
   control('boost',bx,by,u,ready?'Boost':'Filling','boost',ready?aqua:faint);dot(bx,by,u*1.07,ready?aqua:flame,3,-PI*.5,-PI*.5+T*clamp(me.nitro/100));
   // Only while the police look for the car: the lamp switch, above the steering.
   if(law.chase){const x=left+u*1.12,Y=b-u*2.02,q=u*.80,on=market.lights,c=on?milk:aqua;control('lamps',x,Y,q,on?'Lights off':'Lights on','',c);const k=q*.30,y0=Y-q*.18;pathDraw([[x-k*.1,y0-k],[x-k*.9,y0-k*.6],[x-k*1.15,y0],[x-k*.9,y0+k*.6],[x-k*.1,y0+k],[x-k*.1,y0-k]],c,2);for(const d of [-.62,0,.62])pathDraw([[x+k*.35,y0+d*k],[x+k*1.3,y0+d*k*1.25]],on?c:c+'44',2)}
