@@ -38,10 +38,10 @@ for (const part of [0, 1, 2, 3]) test(`all twenty-eight: part ${part + 1} drives
   assert.equal(bodies.size, 7); assert.deepEqual(errors, []);
 });
 
-for (const [name, size] of [['upright', { width: 390, height: 844 }], ['sideways', { width: 740, height: 360 }]]) test(`controls fit: ${name}, forward above back, left beside right`, { timeout: 60000 }, async t => {
+for (const [name, size] of [['upright', { width: 390, height: 844 }], ['sideways', { width: 740, height: 360 }]]) test(`controls fit: ${name}, Boost above the brake, left beside right, no gas button`, { timeout: 60000 }, async t => {
   const { run, errors } = await out(t, 13, { size });
   await run('(usingKeys=false,go(.2),camera(1/60),drawHUD(),0)'); const H = Object.fromEntries((await read(run, 'hits.map(h=>[h.id,[h.x,h.y,h.w,h.h]])')));
-  const { left: l, right: r, gas: g, brake: b } = H; for (const q of [l, r, g, b]) { assert.ok(q, JSON.stringify(Object.keys(H))); assert.ok(Math.min(q[2], q[3]) >= 44 && q[0] - q[2] / 2 >= 0 && q[0] + q[2] / 2 <= size.width && q[1] + q[3] / 2 <= size.height, String(q)); }
+  assert.equal(H.gas, undefined); const { left: l, right: r, boost: g, brake: b } = H; for (const q of [l, r, g, b]) { assert.ok(q, JSON.stringify(Object.keys(H))); assert.ok(Math.min(q[2], q[3]) >= 44 && q[0] - q[2] / 2 >= 0 && q[0] + q[2] / 2 <= size.width && q[1] + q[3] / 2 <= size.height, String(q)); }
   assert.ok(l[0] < r[0] && r[0] < size.width / 2 && Math.abs(l[1] - r[1]) < 2); assert.ok(g[0] > size.width / 2 && Math.abs(g[0] - b[0]) < 2 && g[1] + g[3] / 2 <= b[1] - b[3] / 2 + 3); assert.deepEqual(errors, []);
 });
 

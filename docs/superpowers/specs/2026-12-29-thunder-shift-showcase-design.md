@@ -478,3 +478,13 @@ The player reported that the game was still not smooth. The earlier speed checks
 Corners in one picture, smallest picture size, before and after, on loop, neon and highway: Low 2.30, 1.26, 1.55 million became 0.95, 0.65, 0.89. Medium 2.76, 1.35, 1.64 became 1.56, 0.83, 1.10. High 3.08, 1.46, 1.68 became 2.23, 1.16, 1.42. `tests/web/thunder-shift-load.test.mjs` keeps a limit on it.
 
 Not measured on a real phone. The processor's share of the work changed little.
+
+## 1.0.23: gas by itself, and a boost that pushes
+
+The player asked for no gas button, gas that starts as soon as the controls are used, and reported that the car does not speed up with Boost.
+
+- Cause: Gas and Boost were both under the right thumb. Boost without gas gave no drive at all: a car at 72 km/h slowed to 53 in five seconds. With gas it gained only 6 to 18 km/h.
+- Automatic gas (`foot`, touch buttons and gamepad): the first touch sets the car off and it keeps going. The brake slows it, holding it backs up, and a car stopped with the brake waits for the next touch. Races start by themselves. In the mission behind the truck the car keeps the pace of the truck. The keyboard keeps W.
+- Setup, "Auto gas": With controls (new, default), Always, Off. The gas button is only shown with Off.
+- Boost stands above the brake, shows how full the bottle is, and says "Filling" when empty. It gives gas as well, works from 1.5 m/s (was 4) and pushes the car with 4.2 m/s² more, fading out 12 % above the top speed. Monsoon from standing, four seconds: 120 km/h with gas, 182 with Boost.
+- Exhaust pipes keep clear of the number plate (Vortex R and others), and the fin of Dhruva LM is carbon like its wing.

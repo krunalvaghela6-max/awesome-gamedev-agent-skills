@@ -132,6 +132,7 @@ if(!cfg.ironHarbor){
 // The player drives: older saves lose the driving help once. Setup can switch it on again.
 if(!cfg.handOn){cfg.handOn=1;cfg.helper=0;cfg.auto=false}
 if(!cfg.autoAll){cfg.autoAll=1;cfg.autoGfx=true;delete cfg.autoStep}
+if(cfg.pedal===undefined)cfg.pedal=true;
 function save(){
  const all=market.on?{...cfg,...market.keep}:cfg;try{localStorage.setItem(saveName,JSON.stringify(all));storageOK=true}catch{storageOK=false}
  // The spare copy follows after every finished mission, and otherwise once a minute. Ghost laps are left out: they are large.
@@ -1086,7 +1087,8 @@ function makeCar(id,opt,hi){
    spline(hi?8:3,u=>q_(.742-.230*u,.618+.011*u,.036),.010,ruby,12,7);
    if(hi)spline(8,u=>p(.222+u*.181,.748,-Z-.109+.025*u),.01,0x352128,3);
   }
-  const pipes=D?D.pipes:muscle?[[.50,.325],[.645,.325]]:[[.515,.330],[.655,.330]];
+  const clear=L=>{const y=D.plate??.453,m=min(9,...L.filter(q=>abs(q[1]-y)<.135).map(q=>q[0]));return m<.315?L.map(q=>[q[0]+.315-m,q[1]]):L};
+  const pipes=D?clear(D.pipes):muscle?[[.50,.325],[.645,.325]]:[[.515,.330],[.655,.330]];
   for(let [x,py] of pipes){
    if(D?.plain){if(side<0)tube(pt(x,py,-Z+.25),pt(x,py,-Z-.035),.027,0x4a4d50,3,14);continue}
    tube(pt(x,py,-Z+.053),pt(x,py,-Z-.109),.058,0x879199,3,hi?30:8);
@@ -1199,7 +1201,7 @@ function makeCar(id,opt,hi){
   }
   if(D.fin){
    // Stability fin down the spine.
-   for(const q of [-1,1])smoothGrid(hi?26:7,hi?6:2,(u,v)=>{const z=mix(-.55,-Z+.10,u),low=bonnet(z)+.02,high=mix(top+.02,top+.10,u**.6)-.10*max(0,u-.88)/.12;return [q*.013*(1-v*.6),mix(low,high,v),z]},cap,1);
+   for(const q of [-1,1])smoothGrid(hi?26:7,hi?6:2,(u,v)=>{const z=mix(-.55,-Z+.10,u),low=bonnet(z)+.02,high=mix(top+.02,top+.10,u**.6)-.10*max(0,u-.88)/.12;return [q*.013*(1-v*.6),mix(low,high,v),z]},0x0e1014,3.25);
    spline(hi?26:7,u=>[0,mix(top+.02,top+.10,u**.6)-.10*max(0,u-.88)/.12,mix(-.55,-Z+.10,u)],.007,0x15181d,3.25,6)
   }
  }
@@ -5711,9 +5713,21 @@ function newCar(i){
  return {s:solo?-5:i<0?-22:-3-i*4.2,x:solo?0:i<0?-2.55:i%2===0?2.65:-2.65,lane:i%2===0?2.85:-2.85,speed:0,dx:0,roll:0,yaw:0,steer:0,nitro:100,boost:false,brake:false,drift:false,collision:0,out:false,pad:0,lock:0,slip:0,boostTime:0,boostLock:false,lap:1,idx:i,thunder:0,over:0}
 }
 function pressed(id){for(let t of touches.values())if(t.id===id)return true;return false}
+// Automatic gas for touch buttons and gamepad. The first touch sets the car off, and it keeps going until the brake has
+// stopped it. In a race it goes by itself at the start. The keyboard keeps W.
+const foot={on:false,hand:false,still:0,race:false,waiting(){return foot.hand&&cfg.pedal&&!cfg.auto&&state==='race'&&time-foot.still>2.5},
+ ease(o){
+  if(!cfg.pedal||cfg.auto||state!=='race'){foot.on=false;foot.still=time;foot.race=false;return o}
+  const pad=padIn,live=pressed('left')||pressed('right')||pressed('boost')||pressed('drift')||!!pad&&!!(pad.axis||pad.boost||pad.drift||pad.gas),wait=market.on&&tale.holds(),run=market.on?race.on&&race.phase==='run':true;
+  if(live)foot.hand=true;if(wait){foot.on=false;foot.race=false;foot.still=time}
+  if(foot.hand&&!wait&&(live||me.speed>6||run&&!foot.race))foot.on=true;if(!wait)foot.race=run;
+  if(o.brake&&(me.speed<1.5||me.body&&me.body.back))foot.on=false;
+  if(me.speed>1||live||foot.on||o.brake)foot.still=time;
+  if(foot.on&&!o.gas&&!o.brake){o.gas=true;o.auto=true}return o
+ }};
 function buttons(){
  let k=code=>keys.has(code);
- return {axis:Number(k('KeyD')||k('ArrowRight')||pressed('right'))-Number(k('KeyA')||k('ArrowLeft')||pressed('left'))||padIn?.axis||0,gas:k('KeyW')||k('ArrowUp')||pressed('gas')||!!padIn?.gas,brake:k('KeyS')||k('ArrowDown')||pressed('brake')||!!padIn?.brake,drift:k('Space')||pressed('drift')||!!padIn?.drift,boost:k('ShiftLeft')||k('ShiftRight')||k('KeyN')||pressed('boost')||!!padIn?.boost}
+ return foot.ease({axis:Number(k('KeyD')||k('ArrowRight')||pressed('right'))-Number(k('KeyA')||k('ArrowLeft')||pressed('left'))||padIn?.axis||0,gas:k('KeyW')||k('ArrowUp')||pressed('gas')||!!padIn?.gas,brake:k('KeyS')||k('ArrowDown')||pressed('brake')||!!padIn?.brake,drift:k('Space')||pressed('drift')||!!padIn?.drift,boost:k('ShiftLeft')||k('ShiftRight')||k('KeyN')||pressed('boost')||!!padIn?.boost})
 }
 function clearInput(){touches.clear();keys.clear()}
 function resetGrid(){
@@ -5920,7 +5934,7 @@ function update(dt,b=buttons()){
   p.nitro=max(0,p.nitro-31*dt/stats.n2o);if(p.nitro<.21)p.boostLock=true
  }else p.nitro=min(100,p.nitro+dt*(2.91+(p.drift?14:0)+(p.slip?8:0)));
  let cap=stats.speed/3.6*(1-.137*chassis.drag-.084*chassis.radiator)+(p.over>0?26:p.boost?19.9:p.pad>0?11:0);
- let accel=((b.gas||cfg.auto||cfg.helper)&&!b.coast?stats.acc*(1-.258*chassis.radiator)*(1-.633*pow(p.speed/max(1,cap),2)): -5.84)-road(p.s).h*6;
+ let accel=((b.gas||b.boost||cfg.auto||cfg.helper)&&!b.coast?stats.acc*(1-.258*chassis.radiator)*(1-.633*pow(p.speed/max(1,cap),2)): -5.84)-road(p.s).h*6;
  if(p.over>0)accel+=24;else if(p.boost)accel+=17;if(p.pad>0)accel+=9;
  if(p.brake)accel=p.drift?-15:-32;
  if(p.drift)accel-=8.11;
@@ -6349,7 +6363,7 @@ function settings(){
    type(tip,x,H*.86,max(14,h*.298),milk,'center','Panel',false,W*.383);
   }else type(tip,cx,top+h*.684,14,aqua,'center','Panel',false,w)
  }else{
-  let items=[['helper','Auto driving',['Off','Easy','Full'][cfg.helper]],['auto','Auto gas',cfg.auto],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['soundPage','Sound',cfg.sound?'Levels  ›':'Off  ›'],['vib','Vibration',cfg.vib],['details','Graphics',(cfg.autoGfx?'Auto · ':'')+['Mobile','Balanced','Full HD'][cfg.quality]],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur]];
+  let items=[['helper','Auto driving',['Off','Easy','Full'][cfg.helper]],['auto','Auto gas',cfg.auto?'Always':cfg.pedal?'With controls':'Off'],['assist','Steering assist',cfg.assist],['cam','Camera',views[cfg.cam]],['soundPage','Sound',cfg.sound?'Levels  ›':'Off  ›'],['vib','Vibration',cfg.vib],['details','Graphics',(cfg.autoGfx?'Auto · ':'')+['Mobile','Balanced','Full HD'][cfg.quality]],['grade','Color grade',looks[cfg.grade]],['blur','Motion blur',cfg.blur]];
   items.push(['subs','Subtitles',cfg.subs===false?false:cfg.subsBig?'Large':true],['calm','Shakes, flashes',reduced?'Soft':'Full'],['traffic','Traffic',cfg.traffic!==false],['full','Fullscreen',isFullScreen()],['effectsPage','Visual effects','Tune  ›']);
   if(sndPage)items=LEVELS.map(([id,label])=>{const v=level(id);return [id,label,v?round(v*100)+' %':false]});
   if(fxPage)items=advancedFX.map(([id,label])=>[id,label,cfg[id]]);
@@ -6473,10 +6487,10 @@ function driving(){
  if(!usingKeys||W<800||H<428){
  control('left',left,b,u,'','west');control('right',left+2.24*u,b,u,'','east');
  control('drift',right-2.258*u,b,u,'Drift','drift',milk);
- control('gas',right,b-u*2.24,u,'Gas','north',aqua);control('brake',right,b,u,'Brake','south','#ffb28a');
- control('boost',right-2.258*u,b-u*2.24,u,'NOS','boost',aqua);
+ const hand=!cfg.auto&&!cfg.pedal,bx=hand?right-2.258*u:right;if(hand)control('gas',right,b-u*2.24,u,'Gas','north',aqua);control('brake',right,b,u,'Brake','south','#ffb28a');
+ control('boost',bx,b-u*2.24,u,'NOS','boost',aqua);
  thunderPad(right,b,u,tall);
- dot(right-2.258*u,b-u*2.24,u*1.071,aqua,3,-PI*.5,-PI*.5+T*me.nitro/100);
+ dot(bx,b-u*2.24,u*1.071,aqua,3,-PI*.5,-PI*.5+T*me.nitro/100);
  }else{
   type('A / D  Steer     Space  Drift     Shift  NOS     E  Thunder',m,H-37,14,milk,'left','Panel',false,W*.42);
   if(!outlaw())type('1–5   Camera      P   Pause',W-m,H-37,14,milk,'right','Panel',false,W*.34)
@@ -6503,7 +6517,7 @@ function driving(){
   let n=min(3,Math.ceil(countTime)),x=W/2,Y=outlaw()?H*.329:H*.304;
   dot(x,Y,u*1.327,'#071527bb');dot(x,Y,u*1.436,'#d9f3ff57',3);dot(x,Y,u*1.436,gold,4,-PI*.5,-PI*.5+T*clamp(countTime-(n-1)));
   raceText(n,x,Y,u*1.956,milk,'center');
-  g.save();g.shadowColor='#061528';g.shadowBlur=5;type(mission?mission.goal:endless()?'Hit checkpoints. Wreck patrols. Stay free.':outlaw()?'Reach the exit in '+pursuit.time+' seconds':cfg.mode===2?'Drift target  '+1200*cfg.laps:cfg.mode===1&&ghost.length?'Beat your ghost':cfg.mode===3?'Last place drops each lap':cfg.helper?'Auto driving on. Steer any time':cfg.auto?'Auto gas on':'Hold Gas to start',x,Y+u*2.16,max(14,u*.443),milk,'center','Panel',false,W*.72);g.restore()
+  g.save();g.shadowColor='#061528';g.shadowBlur=5;type(mission?mission.goal:endless()?'Hit checkpoints. Wreck patrols. Stay free.':outlaw()?'Reach the exit in '+pursuit.time+' seconds':cfg.mode===2?'Drift target  '+1200*cfg.laps:cfg.mode===1&&ghost.length?'Beat your ghost':cfg.mode===3?'Last place drops each lap':cfg.helper?'Auto driving on. Steer any time':cfg.auto||cfg.pedal&&!usingKeys?'Gas is automatic':'Hold Gas to start',x,Y+u*2.16,max(14,u*.443),milk,'center','Panel',false,W*.72);g.restore()
  }else if(elapsed<.869)raceText('GO!',W/2,H*.313,u*2,aqua,'center');
  else{
   if(abs(near)>.006&&elapsed>1&&!cfg.helper)line=near>0?'Right bend':'Left bend';
@@ -6968,7 +6982,8 @@ function menu(id){
  if(id==='grade')cfg.grade=(cfg.grade+1)%looks.length;
  if(id==='subs'){if(cfg.subs===false){cfg.subs=true;cfg.subsBig=false}else if(!cfg.subsBig)cfg.subsBig=true;else cfg.subs=cfg.subsBig=false;save();dirty=true;return}
  if(id==='helper'){cfg.helper=(cfg.helper+1)%3;autoBoost=false;save();dirty=true;return}
- if(['sound','auto','assist','vib','blur','music','voice','traffic'].includes(id)){
+ if(id==='auto'){if(cfg.auto){cfg.auto=false;cfg.pedal=false}else if(cfg.pedal)cfg.auto=true;else cfg.pedal=true}
+ if(['sound','assist','vib','blur','music','voice','traffic'].includes(id)){
   cfg[id]=!cfg[id];
   if(id==='sound'){unlock();engine();sfx('select')}
   if(id==='vib'&&cfg.vib){if(!navigator.vibrate){cfg.vib=false;notify('Vibration unavailable')}else try{navigator.vibrate(36)}catch{}}
@@ -6980,7 +6995,7 @@ function buttonAt(x,y){
  return hits.filter(h=>abs(h.x-x)<h.w/2&&abs(h.y-y)<h.h/2).sort((a,b)=>(x-a.x)**2+(y-a.y)**2-((x-b.x)**2+(y-b.y)**2))[0]?.id||''
 }
 function down(ev){
- if(ev.pointerType==='touch')usingKeys=false;
+ if(ev.pointerType==='touch'){usingKeys=false;foot.hand=true}
  ev.preventDefault();if(ev.pointerType==='mouse'&&ev.button>0)return;
  try{pad.setPointerCapture(ev.pointerId)}catch{}
  let x=ev.clientX,y=ev.clientY,id=buttonAt(x,y);
@@ -7032,7 +7047,7 @@ function keyDown(e){
   if(a==='ArrowLeft'||a==='ArrowRight'){orbit+=a==='ArrowLeft'?-.22:.22;dirty=true;return}
   if(a==='KeyS'){savePhoto();return}
  }
- if(['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','Space','ShiftRight','Enter'].includes(a))usingKeys=true;
+ if(['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','Space','ShiftRight','Enter'].includes(a)){usingKeys=true;if(e.preventDefault&&e.isTrusted){foot.hand=false;foot.on=false}}
  if(a==='KeyM'){menu('sound');return}
  if(state==='race'||state==='count'){
   if(a==='KeyP'||a==='Escape'){ttl=0;pause();return}
@@ -11121,8 +11136,9 @@ function marketDriving(){
   const back=me.body?.back||me.speed<1.2;
   control('left',left,b,u,'','west');control('right',left+2.24*u,b,u,'','east');control('drift',right-2.258*u,b,u,night.mode==='drag'?'Gear':tempest.drifts()?'Drift':'Handbrake','drift');
   // Forward above, back below. Back brakes first and then drives backwards.
-  control('gas',right,b-u*2.24,u,'Gas','north',aqua);control('brake',right,b,u,back?'Reverse':'Brake','south','#ffb28a');
-  control('boost',right-2.258*u,b-u*2.24,u,'Boost','boost',aqua);
+  // With automatic gas there is no gas button and Boost sits right above the brake.
+  const hand=!cfg.auto&&!cfg.pedal,bx=hand?right-2.258*u:right,ready=!me.boostLock&&me.nitro>.5;if(hand)control('gas',right,b-u*2.24,u,'Gas','north',aqua);control('brake',right,b,u,back?'Reverse':'Brake','south','#ffb28a');
+  control('boost',bx,b-u*2.24,u,ready?'Boost':'Filling','boost',ready?aqua:faint);dot(bx,b-u*2.24,u*1.07,ready?aqua:flame,3,-PI*.5,-PI*.5+T*clamp(me.nitro/100));
   // Only while the police look for the car: the lamp switch, above the steering.
   if(law.chase){const x=left+u*1.12,Y=b-u*2.02,q=u*.80,on=market.lights,c=on?milk:aqua;control('lamps',x,Y,q,on?'Lights off':'Lights on','',c);const k=q*.30,y0=Y-q*.18;pathDraw([[x-k*.1,y0-k],[x-k*.9,y0-k*.6],[x-k*1.15,y0],[x-k*.9,y0+k*.6],[x-k*.1,y0+k],[x-k*.1,y0-k]],c,2);for(const d of [-.62,0,.62])pathDraw([[x+k*.35,y0+d*k],[x+k*1.3,y0+d*k*1.25]],on?c:c+'44',2)}
  }
@@ -11133,8 +11149,8 @@ function marketDriving(){
  raceText(round((me.body?.back?max(0,-me.body.u):me.speed)*3.6),X,Y-rad*.05,rad*.80,milk,'center',rad*1.5);type('km/h',X,Y+rad*.44,clamp(rad*.20,11,16),faint,'center');type(me.body?.back?'R':String((me.body?.gear||0)+1),X,Y+rad*.80,clamp(rad*.27,13,21),gold,'center');
  const mr=touch?tall?W*.115:min(H*.13,W*.075):min(W*.075,H*.125);{const X=touch?W-m-mr:m+mr,Y=touch?y+r*1.7+mr:H-mr*1.18;if(roam.on){roam.map(X,Y,mr);hit('bigmap',X,Y,mr*2,mr*2)}else streetMap(X,Y,mr)}
  if(market.map){if(roam.on){atlas.draw();return}streetMap(W*.5,H*.47,min(W,H)*.36,true)}
- const line=ttl>0&&!toast.startsWith('Fullscreen unavailable')?toast:!touch&&time-market.shown<9&&!(tale.on&&(tale.m||tale.news||spree.on()))?'WASD drive    Space handbrake    Shift boost    C camera    L lights    M map    Esc pause':'';
- if(line){const s=clamp(r*.66,13,17),w=min(W*.92,line.length*s*.56+34),h=s*2.1,Y=touch&&H>W&&spree.on()?H*.255:H*.20;shape(W*.5-w*.5,Y-h*.5,w,h,'#0a0908c4');type(line,W*.5,Y,s,'#ffe2b0','center','Panel',false,w*.94)}
+ const line=ttl>0&&!toast.startsWith('Fullscreen unavailable')?toast:foot.waiting()&&!(tale.m&&tale.teach?.[0]?.shown)?'Touch an arrow or Boost to drive':!touch&&time-market.shown<9&&!(tale.on&&(tale.m||tale.news||spree.on()))?'WASD drive    Space handbrake    Shift boost    C camera    L lights    M map    Esc pause':'';
+ if(line){const s=clamp(r*.66,13,17),w=min(W*.92,line.length*s*.56+34),h=s*2.1,Y=touch&&H>W&&(spree.on()||foot.waiting())?H*.285:H*.20;shape(W*.5-w*.5,Y-h*.5,w,h,'#0a0908c4');type(line,W*.5,Y,s,'#ffe2b0','center','Panel',false,w*.94)}
  if(roam.on)atlas.guide(touch,m,y,r);tale.overlay(touch,m,y,r)
 }
 // ---- Pause and the choice of cars ------------------------------------------------------------------------------
@@ -11289,19 +11305,21 @@ function safeSpeed(P,s,v,off=0){
  return best
 }
 const wetGrip=1;
+const shove=4.2;
 function marketDrive(dt,b){
  if(tale.coast()>=0)b={axis:0};else b=tempest.ease(night.gears(b));if(bay.air)b={...b,axis:(b.axis||0)*.2,brake:false,drift:false};
  const p=me,P=storyCar(),c=p.body||(marketPut(p.s,p.x,p.speed),p.body),roll=tale.coast(),easy=cfg.helper>0&&!wild.off||roll>=0,v=max(0,c.u),fast=hypot(c.u,c.v);
  elapsed+=dt;flash=max(0,flash-dt*3);crashHold=max(0,crashHold-dt);
  // What the player asks for. Whatever they press wins over the help.
  const axis=clamp(b.axis,-1,1);if(roam.on)roam.wish(axis,v);p.steer=approach(p.steer,axis,dt*(axis?7.5:11));
- const here=road(p.s,0),face=delta(here.a,p.a),limit=min(roll>=0?roll:99,easy?safeSpeed(P,p.s,v,roam.on&&!roam.way.line?0:clamp(abs(market.line)/1.6-.15)*.8)*(p.boost?race.on?1.10:1.06:1):99,easy&&race.on&&!axis?crew.follow(p):99,easy&&!race.on&&tale.on?bay.follow(p,axis,dt):99,easy||cfg.auto?night.pace():99);
- let gas=0,brake=0;const asked=b.gas,wantsBack=b.brake&&c.u<1.2;
+ const here=road(p.s,0),face=delta(here.a,p.a),limit=min(roll>=0?roll:99,easy?safeSpeed(P,p.s,v,roam.on&&!roam.way.line?0:clamp(abs(market.line)/1.6-.15)*.8)*(p.boost?race.on?1.10:1.06:1):99,easy&&race.on&&!axis?crew.follow(p):99,easy&&!race.on&&tale.on?bay.follow(p,axis,dt):99,easy||cfg.auto||b.auto?night.pace():99);
+ let gas=0,brake=0;const asked=b.gas&&!b.auto,self=cfg.auto||b.auto,wantsBack=b.brake&&c.u<1.2;
  if(b.brake&&!wantsBack)brake=1;
  else if(asked)gas=1;
- else if(cfg.auto||easy)gas=1;
+ // Boost gives gas as well: on a phone one thumb cannot hold both.
+ else if(self||easy||b.boost)gas=1;
  // Easy driving slows for bends by itself. Holding the gas switches that off.
- if((easy||cfg.auto&&night.mode==='follow')&&!asked&&!b.brake){const over=v-limit;if(over>1.2)brake=clamp((over-1.0)*.28,0,.85),gas=0;else if(over>-1.5)gas=clamp(-over*.55+.12);if(limit<=0&&v<2){gas=0;brake=1}}
+ if((easy||self&&night.mode==='follow')&&!asked&&!b.brake){const over=v-limit;if(over>1.2)brake=clamp((over-1.0)*.28,0,.85),gas=0;else if(over>-1.5)gas=clamp(-over*.55+.12);if(limit<=0&&v<2){gas=0;brake=1}}
  if(roll===0&&v<1.5){gas=0;brake=1}
  if(b.drift&&gas>.8&&!asked)gas=.8;
  // Reverse: hold the brake when the car stands.
@@ -11310,7 +11328,7 @@ function marketDrive(dt,b){
  else if(b.brake)brake=1;
  // Boost: a small bottle that fills up again while driving.
  if(!b.boost||p.nitro>22)p.boostLock=false;
- p.boost=!!(b.boost&&!p.boostLock&&!brake&&p.nitro>.2&&v>4&&!c.back);
+ p.boost=!!(b.boost&&!p.boostLock&&!brake&&p.nitro>.2&&v>1.5&&!c.back);
  p.nitro=p.boost?max(0,p.nitro-24*bay.part('boost','burn')/(P.n2o||1)*dt):min(100,p.nitro+dt*bay.part('boost','fill')*(3.6*(race.on?2:1)+(p.drift?9:0)));if(p.boost&&p.nitro<.3)p.boostLock=true;
  // Steering. The help wants a certain bend from the car and looks at how fast the car really turns; the tyres decide.
  const reach=P.mu[0]*wetGrip*9.81,bendMax=min(tan(P.steer)/P.L*.92,reach*1.06/max(9,v*v)),slide=atan2(c.v,max(4,abs(c.u)));
@@ -11345,6 +11363,8 @@ function marketDrive(dt,b){
   p.a+=c.r*h;const s=sin(p.a),q=cos(p.a);p.X+=(s*c.u+q*c.v)*h;p.Z+=(q*c.u-s*c.v)*h;
   place2(p);const w=roam.on?roam.walls(p,c,P,h):kerbs(p,c,P,h);if(w&&(!hit||w.f>hit.f))hit=w
  }
+ // The bottle pushes the car itself, so it is felt in every gear and with spinning tyres. It fades above the top speed.
+ if(p.boost&&!loose&&!bay.air)c.u+=shove*dt*clamp((P.top*1.12/3.6-c.u)/8);
  p.shift=shifted;if(roam.on){place2(p);roam.follow(p,dt);roam.outdoors(p,c,P,dt)}
  p.speed=max(0,c.u);p.dx=c.u*sin(p.yaw)+c.v*cos(p.yaw);peakSpeed=max(peakSpeed,p.speed*3.6);
  p.roll+=(c.w[2]+c.w[3])/2*dt;p.spin=c.w[2]/max(1,c.w[0]);p.brake=brake>.05&&!c.back;p.foot=!!b.brake;p.hand=b.axis||0;p.drift=fast>5&&(abs(c.slipR)>.17||!!b.drift);
@@ -14708,7 +14728,7 @@ function overlay(touch,m,y,r){
 // The first drive says once how to steer, brake and boost. Each hint goes away as soon as it has been done.
 function hint(touch){
  if(!T.m||T.phase!=='drive'||!T.teach.length)return '';const h=T.teach[0];
- const on=h.shown||(h.on==='time'?T.run>=h.seconds:h.on==='event'?T.events.has(h.name)||T.spoken.has(h.name):h.on==='junction'&&roam.way.turns.some(t=>t.at-me.s>30&&t.at-me.s<h.metres&&abs(t.list[t.i].turn)>.5));if(!on)return '';h.shown=true;return touch?h.touch:h.keys
+ const on=h.shown||(h.on==='time'?T.run>=h.seconds:h.on==='event'?T.events.has(h.name)||T.spoken.has(h.name):h.on==='junction'&&roam.way.turns.some(t=>t.at-me.s>30&&t.at-me.s<h.metres&&abs(t.list[t.i].turn)>.5));if(!on)return '';h.shown=true;return touch?h.until==='gas'&&(cfg.pedal||cfg.auto)?'Touch an arrow to drive. Gas is automatic':h.touch:h.keys
 }
 function learn(dt){const h=T.on&&T.m&&T.teach?.[0];if(T.news&&(T.news.t-=dt)<=0){T.news=null;market.shown=time}if(!h?.shown)return;const b=buttons(),d=h.until==='steer'?b.axis:h.until==='boost'?b.boost:h.until==='lights'?!market.lights:h.until==='gear'?b.drift:h.until==='gas'?b.gas:b.brake;if(d)h.did=(h.did||0)+dt;if(ttl<=0||d)h.left-=dt;if((h.did||0)>.35||h.left<=0)T.teach.shift()}
 // The white light on both maps.
