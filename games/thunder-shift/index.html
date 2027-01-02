@@ -4016,23 +4016,34 @@ function paintSea(){
 const gfxSteps=[[0,.53],[0,.62],[0,.8],[0,1],[1,.8],[1,1],[2,.8],[2,1]];
 const handheld=navigator.maxTouchPoints>0&&!!window.matchMedia?.('(pointer: coarse)').matches;
 const memory=navigator.deviceMemory||8,gfxTop=memory<=2?3:handheld?memory<=4?5:6:7;
-const pace={step:min(gfxTop,handheld?4:5),top:gfxTop,limit:gfxTop,sum:0,n:0,good:0,wait:0,from:-1,was:0,locked:0,steady:.0167,turn:0,half:false,slow:0};
+const pace={step:min(gfxTop,handheld?4:5),top:gfxTop,limit:gfxTop,sum:0,n:0,good:0,wait:0,from:-1,was:0,locked:0,steady:.0167,turn:0,half:0,slow:0,T:1/60,skip:1,gaps:[],seen:0,late:0,missed:0,drops:0,climb:-1};
+// How often the screen shows a picture is read from the calls themselves: the quick ones tell, late ones do not count.
+// Faster screens get every picture at 90 Hz and every second one at 120: an even rhythm, and the phone stays cool.
+function beat(now){
+ const d=(now-pace.seen)/1000,g=pace.gaps;pace.seen=now;if(!(d>.003&&d<.1))return;g.push(d);if(g.length<90)return;
+ const q=g.sort((a,b)=>a-b)[27],hz=[72,75,90,100,120,144,165,240].find(h=>abs(q*h-1)<.045);pace.gaps=[];
+ const T=hz?1/hz:1/60;if(T!==pace.T){pace.T=T;pace.skip=max(1,floor(.0167/T+.05));pace.half=0;fresh(20)}
+}
+const fresh=w=>{pace.sum=pace.n=pace.late=pace.missed=0;pace.wait=w};
+// A picture stands for this many calls of the screen.
+const every=()=>pace.skip+(cfg.autoGfx?pace.half:0);
+const tooSoon=now=>last&&every()>1&&now-last<(every()-.5)*pace.T*1000;
 // The lowest step also rests bounce light, contact shade, glow and motion blur.
 const lean=()=>cfg.autoGfx&&!soft&&pace.step===0;
 function gfxStep(i){
  pace.step=clamp(i,0,pace.top);if(cfg.gfx)cfg.gfx.step=pace.step;
- pace.sum=pace.n=pace.good=0;pace.wait=14;
+ pace.good=0;fresh(14);
  [cfg.quality,scaleRes]=gfxSteps[pace.step];renderSizes()
 }
 function gfxStart(){
  if(!cfg.autoGfx||soft)return;
  // A step that failed earlier gets one more try per race.
- pace.limit=min(pace.top,(cfg.gfx?.ceil??pace.top)+1);pace.locked=0;pace.from=-1;pace.half=false;pace.slow=0;gfxStep(cfg.gfx?.step??pace.step)
+ pace.limit=min(pace.top,(cfg.gfx?.ceil??pace.top)+1);pace.locked=0;pace.from=-1;pace.half=pace.slow=pace.drops=0;pace.climb=-1;if(cfg.gfx?.bad===pace.limit&&cfg.gfx.fails>1)pace.limit--;gfxStep(cfg.gfx?.step??pace.step)
 }
 // Which device this is. Kept in the local save only.
 function gfxDevice(){
  const x=gl.getExtension('WEBGL_debug_renderer_info');
- return [gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER),max(screen.width,screen.height),memory,'slim'].join('|')
+ return [gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER),max(screen.width,screen.height),memory,'even'].join('|')
 }
 // Milliseconds for one finished frame. Reading a pixel back waits for the graphics chip.
 const onePixel=new Uint8Array(4);
@@ -4067,24 +4078,42 @@ function pacing(dt){
  const [q,s]=gfxSteps[pace.step];
  if(cfg.quality!==q||scaleRes!==s){gfxStep(pace.step);return}
  if(pace.wait>0){pace.wait--;return}
- pace.sum+=dt;if(++pace.n<45&&pace.sum<1.2)return;
- const mean=pace.sum/pace.n;pace.sum=pace.n=0;if(pace.half)return;
+ const goal=pace.T*every(),unit_=goal*60;
+ pace.sum+=dt;if(dt>goal*1.5)pace.late++;if(++pace.n<45&&pace.sum<1.2*max(1,unit_))return;
+ // Everything below counts as if the screen ran at 60.
+ const mean=pace.sum/pace.n/unit_,late=pace.late/pace.n;pace.sum=pace.n=pace.late=0;
+ if(pace.half){
+  // Still late at the calmer rhythm: one call more, down to thirty.
+  pace.missed=late>.2?pace.missed+1:0;if(pace.missed>2&&pace.T*(every()+1)<.0345){pace.half++;fresh(20)}return
+ }
+ // Now and then a late picture is seen as a jerk, though the mean looks fine.
+ pace.missed=late>=.07&&(mean<=.0192||!pace.step)?pace.missed+1:0;
+ if(pace.missed>2&&!pace.locked){
+  pace.missed=0;if(pace.step>0&&pace.drops<2){pace.drops++;failed();pace.limit=max(0,pace.step-1);if(cfg.gfx)cfg.gfx.ceil=pace.limit;gfxStep(pace.step-1);return}
+  if(!pace.step&&late>.2){pace.half=1;fresh(20);return}
+ }
  if(mean>.0192){
   pace.good=0;
   if(pace.locked&&mean<pace.locked*1.2)return;
   if(pace.from<0){pace.from=pace.step;pace.was=mean}
-  if(pace.step>0){pace.limit=max(0,pace.step-1);if(cfg.gfx)cfg.gfx.ceil=pace.limit;gfxStep(pace.step-(mean>.06?5:mean>.036?2:1))}
+  if(pace.step>0){failed();pace.limit=max(0,pace.step-1);if(cfg.gfx)cfg.gfx.ceil=pace.limit;gfxStep(pace.step-(mean>.06?5:mean>.036?2:1))}
   else if(!pace.locked&&mean>pace.was*.93&&mean<.036){
    // Less detail bought no speed: the screen itself runs at 30 Hz (battery saver). Give the detail back.
    pace.locked=mean;pace.limit=pace.from;if(cfg.gfx)cfg.gfx.ceil=pace.from;gfxStep(pace.from)
-  }else if(!pace.step&&!pace.locked&&mean>.024&&++pace.slow>2)pace.half=true
- }else if(mean<.0174){
+  }else if(!pace.step&&!pace.locked&&mean>.024&&++pace.slow>2)pace.half=1,fresh(20)
+ }else if(mean<.0174&&late<.05){
   pace.from=-1;
-  if(++pace.good>=6&&pace.step<pace.limit){gfxStep(pace.step+1);if(cfg.gfx)cfg.gfx.ceil=max(cfg.gfx.ceil,pace.step)}
+  if(++pace.good>=6&&pace.step<pace.limit){gfxStep(pace.step+1);pace.climb=pace.step;if(cfg.gfx)cfg.gfx.ceil=max(cfg.gfx.ceil,pace.step)}
  }else pace.good=0
 }
-// Even out small timer jitter so motion stays fluid.
+// A step that was tried and given up twice is not tried again on this device.
+function failed(){const g=cfg.gfx;if(!g||pace.step!==pace.climb)return;g.fails=g.bad===pace.step?(g.fails||0)+1:1;g.bad=pace.step;pace.climb=-1}
+// A picture is on the screen for whole calls of it, so time goes forward in whole calls too. What is left over is
+// carried along. Without a clear rhythm small jitter is evened out.
 function steadyTime(dt){
+ const k=max(1,round(dt/pace.T)),due=k*pace.T;
+ if(abs(dt-due)<pace.T*.3&&abs(pace.rest=(pace.rest||0)+dt-due)<pace.T*.6)return pace.steady=due;
+ pace.rest=0;
  pace.steady=abs(dt-pace.steady)<.009?pace.steady+(dt-pace.steady)*.2:dt;return pace.steady
 }
 // Bounding spheres let every pass skip what it cannot see.
@@ -4300,7 +4329,7 @@ function initRenderer(){
   particleBuf=buffer(new Float32Array(pts));resize()
  }catch(e){console.warn(e);view.hidden=true;gl=null;soft=true;resize()}
 }
-function dispose(arr){if(!soft&&gl)for(let obj of arr)if(obj?.buf&&gl.deleteBuffer){for(const q of [obj,obj.lite,obj.panes,obj.slim,obj.small,obj.lite?.small])if(q)for(const k of ['buf','ind','shade'])if(q[k])gl.deleteBuffer(q[k])}}
+function dispose(arr){if(!soft&&gl)for(let obj of arr)if(obj?.buf&&gl.deleteBuffer){for(const q of [obj,obj.lite,obj.panes,obj.slim,obj.small,obj.lite?.small])if(q)for(const k of ['buf','ind','shade','spare'])if(q[k])gl.deleteBuffer(q[k])}}
 function upload(b){return weld({buf:null,b})}
 function weld(o){
  const b=o.b,n=b.length/10;if(soft)return o;
@@ -4329,7 +4358,7 @@ function slimmer(o,s=.02){
  const x={b:v,w:v,from,buf:buffer(v)};listOf(x,new Uint32Array(list));return x
 }
 // A few hundred rows of pixels cannot show more than the slim copy has.
-const slimEnough=()=>state==='race'&&homeCar.slim&&renderH*.5*cam.f*.04<(cfg.quality?2.1:3.6)*hypot(cam.x-heroPose.x,cam.y-heroPose.y,cam.z-heroPose.z);
+const slimEnough=()=>state==='race'&&homeCar.slim&&(homeCar.late||slimSize()),slimSize=()=>renderH*.5*cam.f*.04<(cfg.quality?2.1:3.6)*hypot(cam.x-heroPose.x,cam.y-heroPose.y,cam.z-heroPose.z);
 let leafing=0;
 function leafCar(){
  clearTimeout(leafing);if(soft||market.on||!homeCar){chooseVehicle();return}
@@ -4505,10 +4534,62 @@ const rivalCars=[6,3,7,10,8],trafficCars=[1,4,2];
 function drawObject(obj,p,a=0,h=0,brake=0,spin=0,r=.399,driver=null){
  units.push({o:obj,driver,u:[p.x,p.y+.023,p.z,cos(a),sin(a),cos(h),sin(h),brake,cos(spin),sin(spin),r]})
 }
+// While driving, dents are worked out a little per frame in a second buffer, which takes the place of the first when it is
+// whole. The pushes of earlier knocks are kept, so every knock costs the same however many came before.
+const bendTime={end:0,left:0},cornerPush=new Float32Array(4),cornerOf=(x,z)=>(x>0?1:0)+(z>0?2:0);
+const darkCorners=hits=>[0,1,2,3].map(c=>{cornerPush.fill(0);bendPart(c&1?.62:-.62,.66,c&2?2:-2,hits,cornerPush,0,1);return abs(clamp(cornerPush[0],-.348,.348))+abs(clamp(cornerPush[2],-.525,.525))>.2});
+function bendPart(x,y,z,d,S,k,gone){
+ for(const hit of d){
+  const s=hit.side,h=hit.end;
+  if(hit.along){
+   const a=clamp((h*z-.929)/1.42);if(a<=0)continue;const off=x-s*.841,weight=gone*pow(a,1.35)*hit.crush*(.283+.81*exp(-off*off*1.38));
+   S[k]-=s*.124*weight;S[k+1]+=weight*(.162*sin(8.5*z+2.077*x)-.067+max(0,y-.645)*.335);S[k+2]-=h*.475*weight;S[k+3]+=weight
+  }else{
+   const a=clamp((s*x-.29)/.725);if(a<=0)continue;const off=z-h*2.12,weight=gone*a*hit.crush*exp(-off*off*.421-(y-.644)**2*2.61);
+   S[k]-=s*.253*weight;S[k+1]+=.081*weight*cos(z*11.36+y*7);S[k+2]-=.092*weight;S[k+3]+=weight
+  }
+ }
+}
+function bendStep(o,d){
+ if(!o)return true;
+ if(!o.bend){
+  if(!d?.revision||d===o.dents&&o.damageRevision===d.revision)return true;
+  if(!o.clean)o.clean=(o.w||o.b).slice();const had=o.counted||[],now_=d.hits.slice();if(!o.sums)o.sums=new Float32Array(o.clean.length/10*4);
+  if(!o.spare){o.spare=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o.spare);gl.bufferData(gl.ARRAY_BUFFER,o.clean.byteLength,gl.DYNAMIC_DRAW)}
+  o.dents=d;o.damageRevision=d.revision;o.bend={at:0,dark:darkCorners(now_),more:now_.filter(h=>!had.includes(h)),less:had.filter(h=>!now_.includes(h))};o.counted=now_
+ }
+ const J=o.bend,b=o.w||o.b,src=o.clean,S=o.sums,all=src.length,start=J.at;
+ while(J.at<all&&bendTime.left>0&&performance.now()<bendTime.end){
+  const to=min(all,J.at+5120);bendTime.left-=(to-J.at)/10;
+  for(let i=J.at;i<to;i+=10){
+   const x=src[i],y=src[i+1],z=src[i+2],m=src[i+9];if(m>=19)continue;const k=i/10*4;bendPart(x,y,z,J.more,S,k,1);if(J.less.length)bendPart(x,y,z,J.less,S,k,-1);const t=S[k+3];
+   if(t<.002){for(let j=0;j<10;j++)b[i+j]=src[i+j];if((m===12||m===13||m===5)&&J.dark[cornerOf(x,z)]){b[i+9]=4;b[i+6]=.079;b[i+7]=.088;b[i+8]=.093}continue}
+   const wrinkle=sin(x*22.08+y*12.23-z*7.35)*cos(z*16.4+5.87*y),w=min(t,1.15),X=clamp(S[k],-.348,.348)+.024*w*wrinkle,Z=clamp(S[k+2],-.525,.525)-.042*w*wrinkle;
+   b[i]=x+X;b[i+1]=y+clamp(S[k+1],-.221,.22)+.046*w*wrinkle;b[i+2]=z+Z;
+   const a=src[i+3]+.409*w*wrinkle,g_=src[i+4]-.606*w*sin(12.7*z-x*9.7),f=src[i+5]+.356*w*cos(23*y+11*x),norm=1/(hypot(a,g_,f)||1);b[i+3]=a*norm;b[i+4]=g_*norm;b[i+5]=f*norm;
+   let scratch=0,bare=0;if(m===1||m===3){scratch=clamp((w-.124)*1.3)*(.367+.628*abs(sin(126*y+8.94*x+11.6*z)));bare=wrinkle>.414?.612:.068}
+   for(let j=6;j<=8;j++)b[i+j]=mix(src[i+j],bare,scratch);b[i+9]=m;
+   if((m===12||m===13||m===5)&&J.dark[cornerOf(x,z)]){b[i+9]=4;b[i+6]=.079;b[i+7]=.088;b[i+8]=.093}
+  }
+  J.at=to
+ }
+ if(J.at>start){gl.bindBuffer(gl.ARRAY_BUFFER,o.spare);gl.bufferSubData(gl.ARRAY_BUFFER,start*4,b.subarray(start,J.at))}
+ if(J.at<all)return false;
+ const was=o.buf;o.buf=o.spare;o.spare=was;o.bend=null;return d===o.dents&&o.damageRevision===d.revision
+}
+function bendCar(d){
+ bendTime.end=performance.now()+1.6;bendTime.left=5000;const o=homeCar;
+ // What is seen comes first. The full body waits while the slim one stands in for it.
+ if(!d?.revision){for(const q of [o,o.panes,o.lite,o.slim])updatePanels(q,d);o.late=false;return}
+ const slim=o.slim&&slimSize();if(slim){if(!o.bend&&!(d===o.dents&&o.damageRevision===d.revision))o.late=true;bendStep(o.slim,d)&&bendStep(o.panes,d)&&bendStep(o.lite,d);return}
+ if(o.late&&o.slim&&!bendStep(o.slim,d))return;
+ if(bendStep(o,d)){o.late=false;bendStep(o.panes,d)&&bendStep(o.lite,d)&&bendStep(o.slim,d)}
+}
 // Apply panel crush to the render mesh only when the contact history changes.
 // Store each clean mesh once so replay, garage and next race are lossless.
 function updatePanels(o,d){
  if(!o)return;
+ if(o.bend){o.bend=null;o.damageRevision=-1}
  if(!d?.revision&&!o.clean)return;
  if(d===o.dents&&o.damageRevision===d?.revision)return;
  if(!o.clean)o.clean=(o.w||o.b).slice();
@@ -4549,19 +4630,15 @@ function updatePanels(o,d){
     for(let j=6;j<=8;j++)b[i+j]=mix(src[i+j],bare,scratch)
    }
   }
-  for(let i=0;i<b.length;i+=30){
-   const m=src[i+9];
-   if((m===12||m===13||m===5)&&abs(b[i+2]-src[i+2])+abs(b[i]-src[i])>.219){
-    for(let j=i;j<i+30;j+=10){b[j+9]=4;b[j+6]=.079;b[j+7]=.088;b[j+8]=.093}
-   }
-  }
- }else o.clean=null;
+  const dark=darkCorners(d.hits);
+  for(let i=0;i<b.length;i+=10){const m=src[i+9];if((m===12||m===13||m===5)&&dark[cornerOf(src[i],src[i+2])]){b[i+9]=4;b[i+6]=.079;b[i+7]=.088;b[i+8]=.093}}
+ }else o.clean=o.sums=o.counted=null;
  if(!soft&&o.buf){gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);gl.bufferData(gl.ARRAY_BUFFER,b,gl.DYNAMIC_DRAW)}
 }
 function prepare(){
  let showcase=menuScene(),s=showcase?parkedAt():me.s,d=showcase?0:me.x;
  const dents=showcase?null:me?.chassis;
- if(soft||!homeCar||!slimEnough())updatePanels(homeCar,dents);updatePanels(homeCar?.panes,dents);updatePanels(homeCar?.lite,dents);updatePanels(homeCar?.slim,dents);if(soft)updatePanels(liteCar,dents);
+ if(!soft&&homeCar&&state==='race')bendCar(dents);else{updatePanels(homeCar,dents);updatePanels(homeCar?.panes,dents);updatePanels(homeCar?.lite,dents);updatePanels(homeCar?.slim,dents);if(homeCar)homeCar.late=false}if(soft)updatePanels(liteCar,dents);
  seaLevel=route===3?-6.63:-7.887;
  coastal=!setID()&&route!==1&&route!==4&&(route!==3||mod(s,length)>83&&mod(s,length)<970);
  const c=road(s,d),a=c.a+(showcase?PI:me.yaw);
@@ -4969,7 +5046,7 @@ function paintWorld(){
   const keep=cam,p=road(me.s,me.x);
   inMirror=true;cam={x:p.x,y:p.y+1.524,z:p.z,a:p.a+PI+me.yaw*.125,b:.049+p.h,f:3.319,shift:0,dy:-.055};
   let oldAspect=A;A=4.226;
-  if(market.on?!(++rearTurn%(cfg.quality?2:3)):cfg.quality>1||++rearTurn&1){
+  if(market.on?(cfg.quality?pace.turn&1:pace.turn%4===1):cfg.quality>1||++rearTurn&1){
   gl.bindFramebuffer(gl.FRAMEBUFFER,rearRT.fbo);gl.viewport(0,0,448,106);gl.clear(gl.DEPTH_BUFFER_BIT);
   fullScreen(sky);gl.enable(gl.DEPTH_TEST);pass(prog,false);if(market.on)marketMist();
   }
@@ -7081,7 +7158,7 @@ function unfocus(){clearInput();if(state==='race'||state==='count')pause();engin
 function fail(e){error=true;console.error(e);$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Please reopen Thunder Shift in Chrome.\n'+e.message}
 function tick(now){
  if(error)return;
- if(market.busy){last=0;requestAnimationFrame(tick);return}
+ beat(now);if(market.busy){last=0;requestAnimationFrame(tick);return}
  if(shotURL){requestAnimationFrame(tick);return}
  pollPad();
   if(!dirty&&state==='photo'&&ttl<=0&&last&&(photoSet<2||reduced)){requestAnimationFrame(tick);return}
@@ -7090,7 +7167,7 @@ function tick(now){
   let live=state==='race'||state==='count';
   if(!dirty&&!live&&ttl<=0&&!toast&&state!=='scene'&&state!=='home'&&state!=='garage'&&state!=='photo'){requestAnimationFrame(tick);return}
   if(!dirty&&!live&&now-lastPaint<(state==='home'||state==='garage'||state==='story'||waterfront()?soft?92:(cfg.autoGfx?pace.step>2:cfg.quality>0)?24:42:86)){requestAnimationFrame(tick);return}
-  if(live&&pace.half&&!dirty&&cfg.autoGfx&&last&&now-last<27){requestAnimationFrame(tick);return}
+  if(live&&!soft&&!dirty&&tooSoon(now)){requestAnimationFrame(tick);return}
   let dt=last?clamp((now-last)*.001,0,.113):.001;last=lastPaint=now;dirty=false;
   if(soft&&live){
    cpuSlow=dt>.071?cpuSlow+1:max(0,cpuSlow-1);
@@ -7114,7 +7191,7 @@ function tick(now){
   fxTick(dt);
   if(live){const real=dt;const wait=market.on&&atlas.shown();if(state==='race'&&!wait)dt=gameStep(dt);let n=wait?0:max(1,Math.ceil(dt*80)),input=buttons();for(let i=0;i<n;i++)update(dt/n,input);dt=real;if(!wait)juiceCamera()}
   else{if(scene)sceneTick(dt);camera(dt)}
-  weatherTick(dt);engine();if(!(market.on&&(tale.covered()||atlas.shown())))paintWorld();if(!live||!cfg.autoGfx||pace.step>3||++pace.turn&1)drawHUD();if(ttl<=0)toast='';$('loading').hidden=true;requestAnimationFrame(tick)
+  weatherTick(dt);engine();if(!(market.on&&(tale.covered()||atlas.shown())))paintWorld();if(++pace.turn&1||!live||!cfg.autoGfx||pace.step>3)drawHUD();if(ttl<=0)toast='';$('loading').hidden=true;requestAnimationFrame(tick)
  }catch(e){fail(e)}
 }
 function boot(){
@@ -7302,8 +7379,9 @@ function wheelMarks(o,id,strength){
  }
 }
 function clearRubber(){skidHead=skidCount=0;skidKeys.clear();skidData.fill(0);skidDirty=true;parts.length=0}
+let triedRubber=null,triedDust=null;
 function paintSkids(){
- if(!skidCount||cfg.decals===false)return;
+ const first=triedRubber!==gl&&!skidCount;if(!skidCount&&!first||cfg.decals===false)return;triedRubber=gl;
  resetSlots();lens(skidProg);
  gl.bindBuffer(gl.ARRAY_BUFFER,skidBuf);
  if(skidDirty){gl.bufferSubData(gl.ARRAY_BUFFER,0,skidData);skidDirty=false}
@@ -7311,7 +7389,7 @@ function paintSkids(){
  const i=gl.getAttribLocation(skidProg,'info');
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,28,12);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.colorMask(true,true,true,false);
- gl.drawArrays(gl.TRIANGLES,0,skidCount*6);
+ gl.drawArrays(gl.TRIANGLES,0,max(1,skidCount)*6);
  gl.colorMask(true,true,true,true);gl.depthMask(true);gl.disable(gl.BLEND);gl.disableVertexAttribArray(i)
 }
 // --- particles ---
@@ -7408,7 +7486,8 @@ function emitUpgrade(dt){
  }
 }
 function paintParts(){
- if(!parts.length||!inst)return;
+ if(!inst)return;if(triedDust!==gl){triedDust=gl;parts.push({x:cam.x+3*sin(cam.a),y:cam.y,z:cam.z+3*cos(cam.a),size:.01,vx:0,vy:0,vz:0,rot:0,col:[0,0,0],alpha:0,k:0,seed:0,age:0,life:.01,grow:0,spin:0,drag:0,grav:0})}
+ if(!parts.length)return;
  for(const b of parts)b.d=(b.x-cam.x)*sin(cam.a)+(b.z-cam.z)*cos(cam.a);
  parts.sort((a,b)=>b.d-a.d);
  let n=0;
@@ -11689,15 +11768,17 @@ function pickExit(n,arm){
  const free=list.map(e=>!opens.shut(e.a.r)),some=free.includes(true);let i=max(0,free.indexOf(true));for(let j=1;j<list.length;j++)if((free[j]||!some)&&abs(list[j].turn)<abs(list[i].turn))i=j;return i
 }
 const bez=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
+// The swing round a corner costs the most of a line, and every car asks for the same few: each is kept once it is worked out.
+const bends=new Map();
 function curveTo(p,ha,q,hb,flat=.39){
  const D=hypot(q.x-p.x,q.z-p.z),h=D*flat,n=max(3,Math.ceil(D/.8)),x1=p.x+sin(ha)*h,z1=p.z+cos(ha)*h,x2=q.x-sin(hb)*h,z2=q.z-cos(hb)*h;
- const X=[],Z=[];for(let i=0;i<=n;i++){X.push(bez(p.x,x1,x2,q.x,i/n));Z.push(bez(p.z,z1,z2,q.z,i/n))}
+ const key=[p.x,p.z,ha,q.x,q.z,hb].map(v=>v.toFixed(2)).join()+flat,kept=bends.get(key),X=kept?kept[0]:[],Z=kept?kept[1]:[];if(!kept){if(bends.size>900)bends.clear();bends.set(key,[X,Z]);for(let i=0;i<=n;i++){X.push(bez(p.x,x1,x2,q.x,i/n));Z.push(bez(p.z,z1,z2,q.z,i/n))}
  // A sharp corner: swing out until the whole car stays clear of the kerb.
  for(let turn=0;turn<26;turn++){
   let worst=0;for(let i=2;i<n-1;i++){const d=outside(X[i],Z[i])+1.75;if(d<=0)continue;const gx=outside(X[i]+.3,Z[i])-outside(X[i]-.3,Z[i]),gz=outside(X[i],Z[i]+.3)-outside(X[i],Z[i]-.3),l=hypot(gx,gz)||1;X[i]-=gx/l*d*.8;Z[i]-=gz/l*d*.8;worst=max(worst,d)}
   if(worst<.12)break;
   for(let k=0;k<7;k++)for(let i=2;i<n-1;i++){X[i]+=((X[i-1]+X[i+1])*.5-X[i])*.8;Z[i]+=((Z[i-1]+Z[i+1])*.5-Z[i])*.8}
- }
+ }}
  for(let i=1;i<=n;i++){const t=i/n;feed({...(t<.5?p:q),x:X[i],z:Z[i],y:mix(p.y,q.y,t*t*(3-2*t)),l:1.3,q:1.3,mid:1})}
 }
 // Make the line longer until it reaches far enough ahead.
@@ -11844,11 +11925,20 @@ function arrived(m){
  load.queue.push(m)
 }
 // Vertices and corners to the card. Old phones without long indices get plain triangles.
-function handOver(p){
+const PART=262144;
+function handOver(p,slow){
  const big=gl.getExtension('OES_element_index_uint');
+ // While driving a large piece goes over in parts, one per frame. False: there is more to come.
+ if(big&&slow&&(p.up||p.I.length>PART*1.5)){
+  if(!p.up){p.up=0;p.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p.buf);gl.bufferData(gl.ARRAY_BUFFER,p.I.length,gl.STATIC_DRAW)}
+  else gl.bindBuffer(gl.ARRAY_BUFFER,p.buf);
+  if(p.up<p.I.length){gl.bufferSubData(gl.ARRAY_BUFFER,p.up,p.I.subarray(p.up,p.up+PART));p.up+=PART;return false}
+  p.ind=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ind);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.idx,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);p.bytes=p.I.length+p.idx.length*4;p.I=p.idx=null;return true
+ }
+ if(p.buf)gl.deleteBuffer(p.buf);
  if(big){p.buf=buffer(p.I);p.ind=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ind);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.idx,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null)}
  else{const w=new Uint8Array(p.idx.length*36);p.idx.forEach((k,j)=>w.set(p.I.subarray(k*36,k*36+36),j*36));p.buf=buffer(w)}
- p.bytes=p.I.length+p.idx.length*4;p.I=p.idx=null
+ p.bytes=p.I.length+p.idx.length*4;p.I=p.idx=null;return true
 }
 // How far a piece is from the camera, or from the place where the next scene will be.
 const gapOf=t=>{const d=hypot(t.x-cam.x,t.z-cam.z),n=load.next;return n?min(d,hypot(t.x-n.x,t.z-n.z)+130):d},reachOf=t=>max(0,gapOf(t)-24);
@@ -11863,7 +11953,7 @@ function stream(first){
  const R=cityRadius();if(first||load.tick%6===5)load.next=tale.ahead();
  // One finished piece per frame goes to the card.
  let room=first?99:1;while(load.queue.length&&room>0){
-  const m=load.queue[0],o=m.tile;if(!o.at)o.at=0;while(o.at<o.pieces.length&&room>0){handOver(o.pieces[o.at++]);room--}
+  const m=load.queue[0],o=m.tile;if(!o.at)o.at=0;while(o.at<o.pieces.length&&room>0){if(handOver(o.pieces[o.at],!first))o.at++;room--}
   if(o.at>=o.pieces.length){load.queue.shift();load.busy.delete(m.key);o.ready=true;o.users=0;load.store.set(m.key,o);load.made++}
  }
  if(!first&&++load.tick%6)return;
@@ -11964,7 +12054,7 @@ function roofNow(){
 function postsNear(){const all=[];for(const l of load.live.values())if(hypot(l.t.x-anchor[0],l.t.z-anchor[2])<110)for(const p of l.posts)all.push(p);return all}
 // ---- Starting, leaving, camera ------------------------------------------------------------------------------------------
 async function buildCity(){
- cityRoads();cam={...cam};const b=tale.on?tale.berth():{r:'highway',s:TOLL+68,d:-1},at=begin_(net.roads[b.r],b.s,b.d),p=lineAt(at);cam.x=p.x;cam.z=p.z;cam.y=p.y+2;cam.a=p.a;me.s=at;hire();markWay();weather(0);load.tick=0;
+ cityRoads();mapLines();cam={...cam};const b=tale.on?tale.berth():{r:'highway',s:TOLL+68,d:-1},at=begin_(net.roads[b.r],b.s,b.d),p=lineAt(at);cam.x=p.x;cam.z=p.z;cam.y=p.y+2;cam.a=p.a;me.s=at;hire();markWay();weather(0);load.tick=0;
  // The game starts when everything within sight stands: near pieces and the city behind them.
  const from=performance.now(),R=150;let warm=true;for(let i=0;;i++){if(warm)warm=bay.warm();
   stream(true);if(load.own)stream(true);const need=tiles.filter(t=>reachOf(t)<R),have=need.filter(t=>t.up).length;loadingNote('Varuna Bay  '+round(min(have/max(1,need.length),1)*(load.far?100:86))+'%');
@@ -11982,7 +12072,7 @@ async function open(i){
 // Onto the road at a story place, facing the way that leads into the city.
 function jump(i){const g=goalAt(PLACES[i]),r=net.roads[g.r];putOn(r,clamp(g.s,12,r.len-(TURNS[r.id]?24:12)),i===11?-1:g.s>r.len*.5?-1:1)}
 function putOn(r,s,d,speed=0){
- way=newWay();const b=begin_(r,clamp(s,r.closed?s:3,r.closed?s:r.len-3),d);marketPut(b,0,speed);market.line=0;outside(me.X,me.Z,under,true);cam.x=me.X;cam.z=me.Z;market.view=null
+ bends.clear();way=newWay();const b=begin_(r,clamp(s,r.closed?s:3,r.closed?s:r.len-3),d);marketPut(b,0,speed);market.line=0;outside(me.X,me.Z,under,true);cam.x=me.X;cam.z=me.Z;market.view=null
 }
 function startDrive(){
  if(tale.on){load.name='';load.shown=time;tale.start();return}
@@ -12008,11 +12098,11 @@ function haze(){const c=cloudHere();if(c<=0)return [sqrt(airShow[0])*1.02,sqrt(a
 // ---- Screen -------------------------------------------------------------------------------------------------------------
 const niceName=()=>{const r=under.r;if(!r)return '';if(wild.off&&wild.edge>12)return 'Open land';if(r.id==='highway'&&abs(under.s-TOLL)<60)return 'East toll plaza';return r.name};
 // The small round map: roads round the car, the line ahead, and the places of the story.
+function mapLines(){for(const o of Object.values(net.roads))if(!o.map){o.map=[];const n=Math.ceil(o.len/9);let b=[1e9,-1e9,1e9,-1e9];for(let i=0;i<=n;i++){const p=spot(o,min(o.len,o.len*i/n));o.map.push([p.x,p.z]);b=[min(b[0],p.x),max(b[1],p.x),min(b[2],p.z),max(b[3],p.z)]}o.mapBox=b}}
 function cityMap(x,y,r){
  const c=lineAt(me.s,me.x),turn=me.a??c.a,k=r/(210+me.speed*2.4),X=me.X,Z=me.Z,co=cos(turn),si=sin(turn),uv=(px,pz)=>{const dx=px-X,dz=pz-Z;return [x+(dx*co-dz*si)*k,y-(dx*si+dz*co)*k]},reach=r/k+80;
  g.save();dot(x,y,r,'#07090cb0');g.beginPath();g.arc(x,y,r,0,T);g.clip();
- for(const o of Object.values(net.roads)){
-  if(!o.map){o.map=[];const n=Math.ceil(o.len/9);let b=[1e9,-1e9,1e9,-1e9];for(let i=0;i<=n;i++){const p=spot(o,min(o.len,o.len*i/n));o.map.push([p.x,p.z]);b=[min(b[0],p.x),max(b[1],p.x),min(b[2],p.z),max(b[3],p.z)]}o.mapBox=b}
+ mapLines();for(const o of Object.values(net.roads)){
   const b=o.mapBox;if(X<b[0]-reach||X>b[1]+reach||Z<b[2]-reach||Z>b[3]+reach)continue;
   const w=max(2.6,o.half*2*k),col=o.L>1?'#a3967c':'#7d7566';let run=[];
   for(let i=0;i<o.map.length;i++){const p=o.map[i],in_=abs(p[0]-X)<reach&&abs(p[1]-Z)<reach;if(in_)run.push(uv(p[0],p[1]));if((!in_||i+1>=o.map.length)&&run.length>1){pathDraw(run,col,w);run=[]}else if(!in_)run=[]}
@@ -12568,7 +12658,8 @@ function meshOf(q){
  const key=keyOf(q);let o=store.get(key);if(o&&(o.buf||soft))return o;
  if(q.kind==='lorry'){begin();darkLorry();if(q.open)load_();o=upload(end())}
  else{let b=otherCar(q.body,{paint:paintOf(q.colour||'#d8d8d4'),stripe:q.stripe||0,rims:q.rims??1,wing:q.wing||0,story:1,cop:!!q.cop});if(q.bare)b=plain(b);if(q.box)b=joined(b,()=>foodBox(q.body));if(q.kit)b=joined(b,()=>kits[q.kit](bodies[q.body]));o=upload(b)}
- o.crew=true;store.set(key,o);return o
+ // The copy for far away is made now: at the first look from afar it would hold up the picture.
+ o.crew=true;if(!soft&&o.small===undefined)o.small=o.ind?slimmer(o,.09):null;store.set(key,o);return o
 }
 const joined=(b,f)=>{begin();f();const x=end(),o=new Float32Array(b.length+x.length);o.set(b);o.set(x,b.length);return o};
 // Matte paint: the lacquer of the body becomes dull, and the number plate goes.
@@ -13107,19 +13198,28 @@ const under={},whereIs=(x,z)=>{roam.outside(x,z,under,true);return under.r?{r:un
 const seenByCamera=(x,z,m=6)=>{const dx=x-cam.x,dz=z-cam.z,f=dx*sin(cam.a)+dz*cos(cam.a),r=abs(dx*cos(cam.a)-dz*sin(cam.a));return f>-m&&r<f*1.3+m};
 // ---- Cars come and go -------------------------------------------------------------------------------------------------------
 function unit(kind,r,s,d,o={}){
- const w=roam.newWay();w.reach=280;if(o.goal)w.goal=o.goal;let c;roam.withWay(w,()=>{const b=roam.begin(r,clamp(s,r.closed?s:4,r.closed?s:r.len-4),d,24);c=crew.add('cop'+(L.n=(L.n||0)+1),spec(kind),b,o.x??0,{way:w,speed:o.speed||0,turn:o.turn||0,siren:!!o.siren,kind,mode:o.mode||'patrol',look:0,parked:!!o.parked})});
- c.think=Math.random();if(!o.parked)L.units.push(c);return c
+ const w=roam.newWay();w.reach=60;if(o.goal)w.goal=o.goal;let c;roam.withWay(w,()=>{const b=roam.begin(r,clamp(s,r.closed?s:4,r.closed?s:r.len-4),d,24);c=crew.add('cop'+(L.n=(L.n||0)+1),spec(kind),b,o.x??0,{way:w,speed:o.speed||0,turn:o.turn||0,siren:!!o.siren,kind,mode:o.mode||'patrol',look:0,parked:!!o.parked})});
+ c.think=.06+Math.random()*.1;if(!o.parked)L.units.push(c);return c
 }
 function drop(c){c.gone=true;const i=crew.list.indexOf(c);if(i>=0)crew.list.splice(i,1);L.units=L.units.filter(u=>u!==c);L.blocks=L.blocks.filter(u=>u!==c)}
 // A place on some road at this distance that the player cannot see, best with a short way to them.
-function hidden(near,far,ahead){
- const T=[],g=me.goalCost;for(const r of Object.values(roam.net.roads)){if(r.id==='kitchen'||r.id==='board'||r.extra&&tale.m)continue;for(let s=20+Math.random()*20;s<r.len-14;s+=34){const p=roam.spot(r,s),d=hypot(p.x-me.X,p.z-me.Z);if(d<near||d>far)continue;const f=((p.x-me.X)*sin(me.a)+(p.z-me.Z)*cos(me.a))/d;if(seenByCamera(p.x,p.z)&&d<260&&roam.clearView(cam.x,cam.z,p.x,p.z))continue;T.push({r,s,d,f:ahead?-f:abs(f)*.3})}}
- if(!T.length)return null;T.sort(()=>Math.random()-.5);const to=placeHere();let best=null;for(const q of T.slice(0,9))for(const d of [1,-1]){const c=roam.cost(q.r,q.s,d,to)+q.f*60;if(!best||c<best.c)best={...q,dir:d,c}}return best&&best.c<900?best:null
+// It looks over several frames: every `yield` is a good moment to let the picture go on.
+function* seek(near,far,ahead){
+ const T=[];let n=0;for(const r of Object.values(roam.net.roads)){if(r.id==='kitchen'||r.id==='board'||r.extra&&tale.m)continue;for(let s=20+Math.random()*20;s<r.len-14;s+=34){if(++n%40===0)yield;const p=roam.spot(r,s),d=hypot(p.x-me.X,p.z-me.Z);if(d<near||d>far)continue;const f=((p.x-me.X)*sin(me.a)+(p.z-me.Z)*cos(me.a))/d;if(seenByCamera(p.x,p.z)&&d<260&&roam.clearView(cam.x,cam.z,p.x,p.z))continue;T.push({r,s,d,f:ahead?-f:abs(f)*.3})}}
+ if(!T.length)return null;T.sort(()=>Math.random()-.5);const to=placeHere();yield;let best=null;for(const q of T.slice(0,9))for(const d of [1,-1]){yield;const c=roam.cost(q.r,q.s,d,to)+q.f*60;if(!best||c<best.c)best={...q,dir:d,c}}return best&&best.c<900?best:null
 }
+function hidden(near,far,ahead){for(const q=seek(near,far,ahead);;){const k=q.next();if(k.done)return k.value||null}}
+// Two steps per frame; the car itself comes in a frame of its own.
+function searching(dt){
+ const J=L.job;if(!J)return;if(J.at!==undefined){L.job=null;if(J.at&&(!J.chase||L.chase))J.then(J.at);return}
+ for(let i=0;i<2;i++){const k=J.q.next();if(k.done){J.at=k.value||null;return}}
+}
+const look=(near,far,ahead,chase,then)=>{if(!L.job)L.job={q:seek(near,far,ahead),chase,then}};
 // The same, and beside the roads the closest one.
 const placeHere=()=>goalHere()||(()=>{const n=wild.nearest(me.X,me.Z);return {r:n.r.id,s:n.s,x:0}})();
 const goalHere=()=>{const q=whereIs(me.X,me.Z);return q&&{r:q.r.id,s:q.s,x:0}};
-function send(kind,near=95,far=260,ahead=false){const h=hidden(near,far,ahead);if(!h)return null;const p=L.keen?max(13,me.speed*.9):me.speed>12?13:7;return unit(kind,h.r,h.s,h.dir,{siren:true,mode:'chase',speed:p,goal:placeHere()})}
+function send(kind,near=95,far=260,ahead=false){look(near,far,ahead,true,h=>arriveAt(kind,h))}
+function arriveAt(kind,h){const p=L.keen?max(13,me.speed*.9):me.speed>12?13:7;return unit(kind,h.r,h.s,h.dir,{siren:true,mode:'chase',speed:p,goal:placeHere()})}
 // ---- Begin and end of a chase --------------------------------------------------------------------------------------------------
 function start(limit=5){
  Object.assign(L,{on:true,chase:true,heat:1,hide:0,watched:0,tired:0,stop:0,t:0,limit,lost:false,seen:true,contact:false,flat:0,blockAt:26,count:0,fleet:'',boss:false,keen:0,last:placeHere(),lastX:me.X,lastZ:me.Z});for(const c of L.units){c.siren=true;c.mode='chase'}
@@ -13134,7 +13234,7 @@ function sees(c){
 }
 // ---- Every picture ------------------------------------------------------------------------------------------------------------------
 function tick(dt){
- if(!L.on&&!L.units.length)return;const S=rules();L.t+=dt;L.flat=max(0,L.flat-dt);
+ if(!L.on&&!L.units.length){L.job=null;return}searching(dt);const S=rules();L.t+=dt;L.flat=max(0,L.flat-dt);
  let any=false;for(const c of L.units){if((c.look-=dt)<=0){c.look=.22;c.sees=sees(c)}any=any||c.sees}
  if(L.chase){
   if(any){if(L.hide>1.5)L.found=time;L.hide=0;L.lost=false;L.last=goalHere()||L.last;L.lastX=me.X;L.lastZ=me.Z;L.lastA=me.a;L.watched=(L.watched||0)+dt;if(!L.contact&&(L.watched>2.4||L.units.some(c=>c.sees&&hypot(c.X-me.X,c.Z-me.Z)<48))){L.contact=true;tale.events.add('first_contact')}}
@@ -13171,7 +13271,8 @@ function drive(c,dt){
     let g=L.last;if(L.lost&&L.hide>5){if(!c.guess||time-c.guessed>9){c.guessed=time;const h=whereIs(L.lastX+(Math.random()-.5)*240,L.lastZ+(Math.random()-.5)*240);c.guess=h?{r:h.r.id,s:h.s,x:0}:g}g=c.guess}else c.guess=null;
     const here=whereIs(c.X,c.Z);if(here&&g){const a=roam.spot(here.r,here.s).a,f=abs(delta(a,c.a))<PI/2?1:-1,one=roam.cost(here.r,here.s,f,g),two=roam.cost(here.r,here.s,-f,g);c.round=two+45<one&&d>9;const dir=c.round?-f:f;w.goal=g;w.reach=280;if(c.goalWas!==g.r+floor(g.s/40)+dir||c.s>w.from+w.P.length*2-150){c.goalWas=g.r+floor(g.s/40)+dir;const s0=roam.begin(here.r,here.r.closed?here.s:clamp(here.s,3,here.r.len-3),dir,20);c.s=s0;place2(c)}}
    }else{
-    c.round=false;if(w.from+w.P.length*2<c.s+190)roam.extend(c.s+320);if(c.s-w.from>300){w.P.splice(0,100);w.from+=200;w.turns=w.turns.filter(t=>t.at>w.from+10)}
+    c.round=false;// A little more road per frame, never the whole way at once.
+    {const end=w.from+w.P.length*2;if(end<c.s+220){roam.extend(end<c.s+60?c.s+120:end+12);c.think=.2}}if(c.s-w.from>300){w.P.splice(0,100);w.from+=200;w.turns=w.turns.filter(t=>t.at>w.from+10)}
    }
   }
   const e=roam.lineAt(c.s),lo=-max(0,e.l-c.size[1]-.35),hi=max(0,e.q-c.size[1]-.35),k=(c.id.charCodeAt(c.id.length-1)%3-1);let X,Z,limit,o={};
@@ -13228,7 +13329,7 @@ function roamTick(dt,onDuty){
  }
  L.on=true;L.duty=onDuty;if(!onDuty){for(const c of [...L.units])if(c.mode!=='leave'){c.mode='leave'}return}
  for(const c of L.units)if(c.mode==='leave'&&!L.chase)c.mode='patrol';
- if(L.units.length<rules().patrols&&(L.next=(L.next??4)-dt)<=0){L.next=7;const h=hidden(170,420,Math.random()<.7);if(h)unit('patrol',h.r,h.s,h.dir,{speed:9,mode:'patrol'})}
+ if(L.units.length<rules().patrols&&(L.next=(L.next??4)-dt)<=0){L.next=7;look(170,420,Math.random()<.7,false,h=>{if(!L.chase)unit('patrol',h.r,h.s,h.dir,{speed:9,mode:'patrol'})})}
  if(!(time-L.calm<25))for(const c of L.units)if(c.sees&&hypot(c.X-me.X,c.Z-me.Z)<rules().notice&&(me.speed*3.6>limitHere()&&(L.fast=(L.fast||0)+dt)>.7||c.met&&time-c.met<.3)){L.fast=0;start(5);L.contact=true;L.duty=true;notify('Police!',1.6);sfx('hit');return}
  if(me.speed*3.6<limitHere()-10)L.fast=0
 }
@@ -14217,7 +14318,7 @@ function found(n){const s=purse(),D=data();s.notes=D.notes.map(q=>q.id).filter(i
 const lite=new Map();
 function light(q){
  const key=q.body+q.colour;let o=lite.get(key);if(o&&o.gl===gl)return o;const was=quickModel;let b;try{quickModel=true;b=makeCar(q.body,{paint:crew.paintOf(q.colour),stripe:0,rims:1,wing:0,story:1},false)}finally{quickModel=was}
- o=upload(b);o.crew=true;o.gl=gl;lite.set(key,o);return o
+ o=upload(b);o.crew=true;if(!soft)o.small=o.ind?slimmer(o,.09):null;o.gl=gl;lite.set(key,o);return o
 }
 const seen=(x,z,m=6)=>{const dx=x-cam.x,dz=z-cam.z,f=dx*sin(cam.a)+dz*cos(cam.a),r=abs(dx*cos(cam.a)-dz*sin(cam.a));return f>-m&&r<f*1.3+m};
 const lanes=r=>r.L>2?[-1,0,1]:r.L>1?[0,1]:[0];
@@ -14227,7 +14328,7 @@ function send(first){
  for(let i=0;i<14&&near.length;i++){
   const {r,s,x,z}=near[floor(Math.random()*near.length)],d=hypot(x-me.X,z-me.Z);
   if(!first&&d<330&&seen(x,z)||B.cars.some(c=>hypot(c.X-x,c.Z-z)<26))continue;
-  const w=roam.newWay();w.reach=150;let c;roam.withWay(w,()=>{const b=roam.begin(r,s,Math.random()<.5?1:-1,10),q=D.cars[B.n%D.cars.length],L=lanes(r),k=L[floor(Math.random()*L.length)];c=crew.add('street'+B.n++,{base:'hatch',kind:'car',...q},b,k*r.w,{way:w,traffic:true,lane:k,pace:.82+.3*Math.random(),v:0,lights:1});c.v=(D.speed[r.id]||D.speed.other)*c.pace});
+  const w=roam.newWay();w.reach=50;let c;roam.withWay(w,()=>{const b=roam.begin(r,s,Math.random()<.5?1:-1,10),q=D.cars[B.n%D.cars.length],L=lanes(r),k=L[floor(Math.random()*L.length)];c=crew.add('street'+B.n++,{base:'hatch',kind:'car',...q},b,k*r.w,{way:w,traffic:true,lane:k,pace:.82+.3*Math.random(),v:0,lights:1});c.v=(D.speed[r.id]||D.speed.other)*c.pace});
   c.lite=light(c.q);c.mesh=c.lite;B.cars.push(c);return true
  }
  return false

@@ -488,3 +488,19 @@ The player asked for no gas button, gas that starts as soon as the controls are 
 - Setup, "Auto gas": With controls (new, default), Always, Off. The gas button is only shown with Off.
 - Boost stands above the brake, shows how full the bottle is, and says "Filling" when empty. It gives gas as well, works from 1.5 m/s (was 4) and pushes the car with 4.2 m/s² more, fading out 12 % above the top speed. Monsoon from standing, four seconds: 120 km/h with gas, 182 with Boost.
 - Exhaust pipes keep clear of the number plate (Vortex R and others), and the fin of Dhruva LM is carbon like its wing.
+
+## 1.0.24: an even rhythm
+
+Boost was fine; the game should run smoother still. A long drive with the processor slowed four times showed that the average picture was quick, but single pictures took very long.
+
+- A knock stopped the picture. Every touch of a wall or kerb bent the whole car at once, and every earlier knock was worked out again with it: 55 to 209 ms, longer the more knocks there were. Now the pushes of earlier knocks are kept, the work is spread over pictures (about 1.6 ms each) in a second buffer, and the finished body takes the place of the old one. The dents are the same as before. A lamp goes dark as a whole, by what happened to its corner.
+- Screens of 90, 120 and 144 Hz got pictures as fast as the phone could make them: uneven, and it heated the phone. The rhythm of the screen is measured. 90 Hz shows every picture, 120 and 144 every second one. Time in the game goes forward in whole calls of the screen.
+- Auto graphics looked at the mean only. One late picture in ten did not count, though it is seen as a jerk. Now 7 % late pictures in three windows running take one step down (twice per race at most). At the lowest step more than 20 % late gives a calmer even rhythm, never below 30. A step that failed twice is not tried again on that device. Every device is measured anew once.
+- Work that used to fall into one picture is spread out: the search for a place for a patrol car, the line of a new car (corners already worked out are kept), large city pieces (256 KB per picture), rear mirror and instruments (now in different pictures).
+- Made while loading instead of during the drive: coarse copies of the other cars, road lines of the round map, the programs for rubber marks and smoke.
+
+Same drive of 1,500 pictures on the loop road, processor slowed four times, before and after: slowest picture 209 and 36 ms, slowest one in a hundred 109 and 22 ms. The highway had few knocks and is unchanged (16 ms). The average picture costs the same as before.
+
+`tests/web/thunder-shift-smooth.test.mjs` checks the dents, the rhythm at 60, 90, 120 and 144 Hz with a made-up clock, and the steps down.
+
+Not measured on a real phone.

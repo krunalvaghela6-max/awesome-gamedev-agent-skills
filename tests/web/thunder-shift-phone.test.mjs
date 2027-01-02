@@ -59,6 +59,8 @@ test('shadows and reflections use the light copy, dents included', async t => {
   assert.ok(r[1] < r[0] * 0.15, r.join());
   await run(race(3, 0));
   await run('(me.chassis.hits.push({side:1,end:1,along:true,crush:1}),me.chassis.revision=1,camera(.03),paintWorld())');
+  // The dent is spread over the next pictures: about a hundred at most.
+  await run('(()=>{for(let i=0;i<100&&homeCar.lite.damageRevision!==1;i++)prepare()})()');
   assert.equal(await run('homeCar.lite.damageRevision'), 1);
 });
 
