@@ -1,0 +1,4 @@
+out/
+*.so
+*.png
+__pycache__/

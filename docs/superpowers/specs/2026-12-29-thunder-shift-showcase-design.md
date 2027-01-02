@@ -548,3 +548,28 @@ Hold the brake and drift button (or S, Space, the gamepad's trigger) when the ca
 the thumb finds `Forward` above `Reverse`, in races and in the city; as soon as it drives, `Forward` makes room again and the race is back to
 NOS, Thunder and Drift. The speed is shown with an `R`. A rival behind stops the car, and a lap is never counted twice. The cars still
 follow the track: on the circuits nobody turns round or leaves the road, that remains for Varuna Bay. In the drag race the button stays the gear.
+
+## Version 1.0.27: real people, and a driver to choose
+
+Asked for: characters in the game that look so real that people want to play.
+
+**Fifteen people.** Veer, Tara, Pip, Bash, D'Souza, Zero, Marsh and the eight rivals have bodies, faces, eyes, single locks of hair, clothes and
+hands with fingers. They come from the CC0 base body of MakeHuman, shaped and dressed in code (`scripts/people`). One person is 13 000 to
+16 500 corners plus 8 700 to 15 400 of hair, a light copy for far away and for Low is 5 000 to 7 700. About 330 kB each; the page grows from
+15.3 to 22 MB. They are unpacked one by one when needed and at most four are kept.
+
+**The module `people`.** `want(id)` unpacks, `corners(d,lite)` lists the corners and builds hair from locks, `skin(c,pose,w)` bends them over 52 bones.
+A pose is made of directions, so it fits everybody: `stand`, `cheer`, `fist`, `give`, `flask`, `stick` and eight steps. Positions are stored in
+1/2000 dm; finer steps overflowed for the tallest (a test now measures everybody). `crew.figure` uses these people in all story scenes and
+at the races; a scene stays black until they are ready. Without `DecompressionStream`, 32-bit indices or WebGL the old figures return.
+
+**Driver.** Home has a fifth button, `DRIVER`. The page shows the person in front of the car: turn by dragging, look at the face, choose.
+Veer, Pip, Bash, Biscuit, Neon and D'Souza are open from the start, the others after their mission (`people` in `data/world.json`). Tara is not
+listed before mission 21, because that would give the story away. The chosen driver stands by the car on home and garage and cheers after
+a win. Breathing, glances and blinking are worked out 22 times a second. In the story Veer stays the driver. Inside a driving car
+nobody is seen.
+
+**Light.** New materials in the car shader: skin (soft red edge of the shade, pores), lips, eyes, hair (two bands of light along the locks), cloth,
+leather.
+
+Not measured on a real phone.

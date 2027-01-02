@@ -14,6 +14,23 @@
   {"id": "toll_plaza", "name": "East toll plaza", "x": 2880, "z": -900, "road": "highway", "at": "TOLL", "side": 0}
  ],
  "unlocks": {"areas": [{"id": "sunset_bay", "name": "Sunset Bay", "after": "m02", "roads": ["sunset", "toSunset", "sunsetBay"]}, {"id": "neon_mile", "name": "Neon Mile", "after": "m03", "roads": ["neon", "ring"]}, {"id": "copper_pass", "name": "Copper Pass", "after": "m04", "roads": ["copper", "toCopper"]}, {"id": "cloud_pass", "name": "Cloud Pass", "after": "m08", "roads": ["pass"]}, {"id": "neon_port", "name": "Neon Port", "after": "m10", "roads": ["port", "toPort", "copperPort"]}, {"id": "iron_harbor", "name": "Iron Harbor", "after": "m13", "roads": ["iron", "toIron", "portIron", "ironRing"]}, {"id": "sea_link", "name": "Sea Link", "after": "m14", "roads": ["sealink"]}], "cars": {"Falcon R5": "m00", "Meru T6": "m01", "Bhairav GT": "m02", "Marut GT": "m03", "Surya F6": "m04", "Vortex R": "m05", "Arjun R6": "m06", "Garud S": "m07", "Trishul GT": "m08", "Kestrel GT": "m09", "Hamsa V8": "m10", "Toofan VX": "m11", "Baaz S": "m12", "Cheetah V10": "m13", "Samrat W16": "m14", "Dhruva LM": "m15", "Jwala H8": "m16", "Vajra V12": "m17", "Naag E": "m18", "Kaal V12": "m19", "Vela X": "m20", "Airavat W16": "m21", "Vidyut X4": "m22", "Vayu RS": "m25"}},
+ "people": [
+  {"id": "veer", "name": "Veer Rana", "line": "Quiet, stubborn, and faster than he knows"},
+  {"id": "pip", "name": "Pip Fernandes", "line": "Mechanic. Never wrong about an engine"},
+  {"id": "bash", "name": "Uncle Bash", "line": "Garage owner. He built Tara’s cars"},
+  {"id": "biscuit", "name": "Biscuit", "line": "Delivers food by day, eats before every race"},
+  {"id": "neon", "name": "Neon", "line": "Streams every race to three million followers"},
+  {"id": "dsouza", "name": "Inspector D’Souza", "line": "Starts work at 3:40 sharp. Hates street racing"},
+  {"id": "tick", "name": "Tick", "line": "One of two twins who share every sentence", "after": "m06"},
+  {"id": "tock", "name": "Tock", "line": "The other twin. He finishes her sentences", "after": "m06"},
+  {"id": "duchess", "name": "Duchess", "line": "Former rally champion, always in driving gloves", "after": "m09"},
+  {"id": "hammer", "name": "Hammer", "line": "Used to drive trucks. Says little", "after": "m11"},
+  {"id": "professor", "name": "The Professor", "line": "Engineer. He designed the city’s traffic cameras", "after": "m15"},
+  {"id": "badge", "name": "Badge", "line": "The police captain’s son, never once arrested", "after": "m20"},
+  {"id": "tara", "name": "Tara Rana", "line": "The old No. 1 of the Board", "after": "m21", "secret": true},
+  {"id": "zero", "name": "Zero", "line": "Calm, polite, tired of winning", "after": "m22"},
+  {"id": "marsh", "name": "Gideon Marsh", "line": "Smiles in every photo", "after": "m25"}
+ ],
  "districts": [{"id": "old_market", "name": "Old Market", "road": "loop", "at": 900}, {"id": "neon_mile", "name": "Neon Mile", "road": "neon", "at": 1250}, {"id": "sunset_bay", "name": "Sunset Bay", "road": "sunset", "at": 60}, {"id": "copper_pass", "name": "Copper Pass", "road": "copper", "at": 400}, {"id": "neon_port", "name": "Neon Port", "road": "port", "at": 900}, {"id": "iron_harbor", "name": "Iron Harbor", "road": "iron", "at": 600}],
  "chapters": [
   {"id": 0, "name": "The Bridge", "rain": 1.6, "fog": 1.5, "wind": 0.85, "sky": "Black sky, spray everywhere", "light": "White headlights, cold bridge lamps"},

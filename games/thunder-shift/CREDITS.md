@@ -143,6 +143,15 @@ No new files from others. The ten new cars were drawn in code with a PDF of spor
 
 Version 1.0.21 (rooms behind windows, steel rails, new lamps, wheels and body edges) was written for this game. It uses no outside code, models or pictures.
 
+## People (1.0.27)
+
+| What | Source | Licence |
+|---|---|---|
+| Base body, its shape targets, bones and weights | [MakeHuman](https://github.com/makehumancommunity/makehuman), the files in `makehuman/data` | CC0 1.0 |
+
+Faces, skin, eyes, hair, clothes, shoes, caps and poses were made in code for this game (`scripts/people`). No program code of MakeHuman is used,
+no photo, and no real person is copied.
+
 ## The rest of the game
 
 | What | Source | Licence |
