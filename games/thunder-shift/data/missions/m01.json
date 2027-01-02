@@ -18,7 +18,9 @@
   ],
   "scenes": {
     "garage": {
+      "bare": true,
       "car": {"place": "bash_garage", "forward": -9.2},
+      "people": [{"who": "bash", "place": "bash_garage", "at": [2.35, 18.45], "turn": 186}, {"who": "pip", "place": "bash_garage", "at": [-1.15, 18.25], "turn": 166}],
       "shots": [
         {"place": "bash_garage", "from": [4.1, 1.78, 21.9], "to": [3.7, 1.74, 21.3], "look": [-0.4, 1.05, 0], "lens": 2.15, "lines": [{"id": "m01_03", "at": 1.4}]},
         {"place": "bash_garage", "from": [0.9, 1.35, 9.5], "to": [0.6, 1.42, 10.6], "look": [-0.6, 1.75, 19], "lens": 1.75, "lines": [{"id": "m01_04", "at": 0.6}]}

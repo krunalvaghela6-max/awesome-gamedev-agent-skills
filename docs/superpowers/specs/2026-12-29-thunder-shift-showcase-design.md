@@ -573,3 +573,12 @@ nobody is seen.
 leather.
 
 Not measured on a real phone.
+
+### Map, rain and story faults (1.0.27)
+
+- **Map.** The automatic gas counted as a held "up" key and pushed the open map north. Only WASD, the arrows and a pad stick (dead zone 0.25) move it now; fingers and mouse drag it freely at every size, `hold()` lets every place come to the middle of the screen.
+- **Rain.** The old sound was 5200 sharp knocks (kurtosis 6.4). Now 4 s of even noise with a seamless loop and 16000 swelling drops (kurtosis under 3); the phone audio buffer went from 0.04 to 0.09 s.
+- **Dividers.** On the Freight Highway and the Sea Link the wall in the middle was solid but never drawn (3602 of 9462 m of divided road); only its amber plates floated over the asphalt. It is built with the tiles now. The first camera of mission 22 moved to the right side of it.
+- **Garage.** Uncle Bash and Pip in the doors are the people of the story now, also in free driving, until the garage burns (`home_()` in the story module; scenes m01 garage and m06 silver_coupe name them).
+- **Scenes.** The speaker's name no longer lies across the edge of the picture (`shelf()`), the phone with Neon's film is held by a hand, Zero holds out a small car camera that can be seen.
+- Tests: `tests/web/thunder-shift-fixes.test.mjs`; map, rain and divider tests fail on 1.0.26.

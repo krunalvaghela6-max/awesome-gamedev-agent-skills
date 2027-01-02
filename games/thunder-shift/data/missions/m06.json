@@ -13,7 +13,9 @@
   "scenes": {
     "silver_coupe": {
       "vehicle": "silver_coupe",
+      "bare": true,
       "eyes": 2.0,
+      "people": [{"who": "bash", "place": "bash_garage", "at": [2.35, 18.45], "turn": 186}, {"who": "pip", "place": "bash_garage", "at": [-1.15, 18.25], "turn": 166}],
       "car": {"place": "bash_garage", "forward": 16.2, "back": true, "turn": 14, "lights": false},
       "shots": [
         {"place": "bash_garage", "from": [2.9, 1.05, 9.3], "to": [1.9, 0.92, 9.9], "look": [0, 0.78, 16], "lens": 1.55, "lines": [{"id": "m06_08", "at": 0.8}]},
