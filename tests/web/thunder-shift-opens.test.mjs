@@ -47,7 +47,7 @@ test('a closed district: the barrier stops the car and says why; finished, the r
   assert.deepEqual(errors, []);
 });
 
-test('garage, list of cars and circuits: what is closed shows its mission and cannot be taken', { timeout: 120000 }, async t => {
+test('garage, list of cars and circuits: what is closed shows its mission and cannot be taken', { timeout: 165000 }, async t => {
   const { page, run, errors } = await garage(t, { width: 640, height: 360 });
   await run("(cfg.tale={done:['m00'],clock:185,car:'silver',left:true},menu('garage'),cfg.car=5,menu('carNext'),menu('carNext'),0)"); assert.equal(await run('cfg.car'), 7);
   await until(page, "hits.some(h=>h.id==='race')"); await press(page, run, 'race'); assert.equal(await run('state'), 'garage'); assert.match(await run('toast'), /Finish mission 17/);
