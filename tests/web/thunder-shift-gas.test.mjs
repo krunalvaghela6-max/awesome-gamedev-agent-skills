@@ -30,11 +30,11 @@ test('Boost alone drives off and pushes harder than gas in every car class', { t
   assert.deepEqual(errors, []);
 });
 
-test('no gas button, Boost above the brake, and Setup brings the button back', { timeout: 120000 }, async t => {
+test('no gas button, Boost beside Drift, and Setup brings the button back', { timeout: 120000 }, async t => {
   const { run, errors } = await out(t);
   const ids = () => read(run, '(go(.1),drawHUD(),Object.fromEntries(hits.map(h=>[h.id,[h.x,h.y,h.w,h.h]])))');
-  let H = await ids(); assert.equal(H.gas, undefined); assert.ok(H.boost[0] === H.brake[0] && H.boost[1] + H.boost[3] / 2 <= H.brake[1] - H.brake[3] / 2 + 3 && H.boost[2] >= 44);
-  await run("(menu('auto'),menu('auto'),0)"); assert.deepEqual(await read(run, '[cfg.auto,cfg.pedal]'), [false, false]); H = await ids(); assert.ok(H.gas && H.boost[0] < H.gas[0]);
+  let H = await ids(); assert.equal(H.gas, undefined); assert.equal(H.brake, undefined); assert.ok(H.boost[1] === H.drift[1] && H.boost[0] + H.boost[2] / 2 <= H.drift[0] - H.drift[2] / 2 + 3 && H.boost[2] >= 44);
+  await run("(menu('auto'),menu('auto'),0)"); assert.deepEqual(await read(run, '[cfg.auto,cfg.pedal]'), [false, false]); H = await ids(); assert.ok(H.gas && H.gas[1] + H.gas[3] / 2 <= H.drift[1] - H.drift[3] / 2 + 4);
   assert.ok(await run("(put(),hold('right'),go(2),me.speed)") < .5, 'then only the button gives gas');
   await run("menu('auto')"); assert.deepEqual(await read(run, '[cfg.auto,cfg.pedal]'), [false, true]); assert.deepEqual(errors, []);
 });

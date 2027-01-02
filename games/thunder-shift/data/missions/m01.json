@@ -14,7 +14,7 @@
     {"on": "time", "seconds": 0.8, "until": "gas", "hand": true, "keys": "Hold W for gas", "touch": "Hold Gas to drive"},
     {"on": "time", "seconds": 6, "until": "steer", "keys": "A and D steer", "touch": "Hold an arrow to steer"},
     {"on": "time", "seconds": 13, "until": "boost", "keys": "Hold Shift for boost", "touch": "Hold Boost"},
-    {"on": "junction", "metres": 170, "until": "brake", "keys": "S brakes before the bend", "touch": "Hold Brake before the bend"}
+    {"on": "junction", "metres": 170, "until": "brake", "keys": "S brakes before the bend", "touch": "Hold Drift to brake before the bend"}
   ],
   "scenes": {
     "garage": {

@@ -504,3 +504,36 @@ Same drive of 1,500 pictures on the loop road, processor slowed four times, befo
 `tests/web/thunder-shift-smooth.test.mjs` checks the dents, the rhythm at 60, 90, 120 and 144 Hz with a made-up clock, and the steps down.
 
 Not measured on a real phone.
+
+## Version 1.0.25: a home screen for racing, one brake button, circuits twice as long, steady edges
+
+Asked for: take Open World, Market laps and Start story off the home screen, bigger maps and longer racing tracks, more realistic cars
+and maps, handbrake and brake in one button, and only NOS, Thunder and Drift for the right thumb in a race.
+
+**Home.** `RACE` is the large button and starts the chosen circuit in the last kind of race that was not a police run (`cfg.plain`).
+`OPEN WORLD`, `MARKET LAPS` and `START STORY` (the chapter campaign) are gone, and so is `OPEN WORLD` in the garage. Their code, saves and
+tests stay, so they can come back. The story of Varuna Bay, Pursuit and Outrun keep their buttons.
+
+**One button (`oneBrake`).** Held straight it brakes, from standing it drives backwards, held with the steering above 6 m/s it slides, and
+a gap of less than 0.35 s in the steering does not end the slide. Space, S and the gamepad's trigger and bumper do the same. In the drag race the
+button is the gear lever. Drift and NOS lie side by side, Thunder above them. Two touch hints of missions 1 and 7 now name this button.
+
+**Circuits.** New centre lines, the first part of Iron Harbor (quay, bridge) and its viaduct where they were:
+
+| | before | now |
+|---|---|---|
+| Sunset Bay | 1.69 km | 3.30 km |
+| Copper Pass | 2.12 km | 4.11 km |
+| Neon Port | 2.02 km | 3.80 km |
+| Iron Harbor | 2.77 km | 4.50 km |
+
+No part comes closer than 110 m to another. Drift goals and the clocks of the old campaign grow with the length (`longer()`). Best times
+and ghosts of the short circuits are kept but not compared (`key()` begins with `b`). The small map is larger: 19 % of the width instead of
+14 %. The city of Varuna Bay has the size it had. Weld, a grid for free ground (`roomAt`) and packing pieces when they come into sight keep
+the cost down: Copper Pass 137 MB of corners become 60 MB, and it is built in 0.51 s against 0.36–0.45 s for the short one.
+
+**Steady edges (`calmEdge`).** There was no smoothing of edges, so lines thinner than a pixel (gaps between panels, railings, cables,
+windows) broke into black dots, worst on the low steps that phones use. Now every picture is taken a fraction of a pixel beside the last
+and laid over it, moved back by the camera and by the nearest four cars, and limited to the colours around each point so nothing trails.
+Rain, sparks and smoke are drawn afterwards. Two small passes: 4 to 9 % more drawing time with the software renderer. Still menus draw ten more
+pictures after a change so they settle too. The sharpening of the low step rose from .25 to .7, of the others from .6 to .75.

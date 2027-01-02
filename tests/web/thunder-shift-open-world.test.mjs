@@ -7,7 +7,7 @@ const read = async (run, code) => JSON.parse(await run(`JSON.stringify(${code})`
 const roam = async (t, size = { width: 320, height: 180 }, save = "{done:opens.data().missions.map(m=>m.id),clock:185,car:'silver',left:true}") => {
   const o = await garage(t, { ...size, help: false });
   await o.run(`(cfg.autoGfx=false,cfg.quality=0,cfg.tale=${save},menu('home'))`);
-  await until(o.page, "state==='home'&&hits.some(h=>h.id==='free')"); await press(o.page, o.run, 'free');
+  await o.run("(menu('free'),0)");
   await until(o.page, "roam.on&&tale.on&&!market.busy&&state==='race'&&!!wild.lots");
   await o.run(`(()=>{tick=()=>{};tale.hold=null;tale.black=0;tale.fade=null;tale.clock=185;
     // put: the car x metres beside a road, turned from its direction. go: time passes, W is held unless told otherwise.

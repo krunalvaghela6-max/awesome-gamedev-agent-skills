@@ -67,8 +67,7 @@ test('the car screen changes the car, and every car keeps its own best lap', asy
   const { page, run, errors } = await garage(t);
   const garageCar = await run('JSON.stringify([cfg.car,cfg.spec])');
   await run("menu('home')");
-  await until(page, "state==='home'&&hits.some(h=>h.id==='market')");
-  await press(page, run, 'market');
+  await run("(menu('market'),0)"); // no button on the home screen since 1.0.25
   await until(page, "market.on&&!market.busy&&market.page==='cars'&&hits.some(h=>h.id==='pick3')");
   for (const [i, body] of [[1, 13], [2, 12], [3, 14], [0, 6]]) {
     await press(page, run, 'pick' + i);
@@ -108,10 +107,10 @@ test('the keys of the plan work here and the old ones stay as they were', async 
   await run(`(()=>{${drive('', 30)}})()`);
   assert.ok(await run('me.boost&&me.nitro<100'));
   await page.keyboard.up('Shift');
-  await page.keyboard.down('Space');
+  await page.keyboard.down('Space'); await page.keyboard.down('KeyD');
   await run(`(()=>{${drive('', 12)}})()`);
   assert.equal(await run('me.drift'), true, 'handbrake');
-  await page.keyboard.up('Space');
+  await page.keyboard.up('Space'); await page.keyboard.up('KeyD');
   await key('Escape'); assert.equal(await run('state'), 'pause');
   await run("menu('home')");
   const before = await run('cfg.sound');

@@ -9,11 +9,11 @@ const HANDS = `tick=()=>{};tale.hold=null;tale.black=0;tale.fade=null;
   globalThis.go=(T,hands={},each)=>{for(let i=0;i<T*60&&state==='race';i++){update(1/60,Object.assign({axis:0,gas:false,brake:false,boost:false,drift:false},hands));time+=1/60;roam.tick(1/60);if(each&&each())return i/60}return T};0`;
 const SAVE = { done: ['m00', 'm01', 'm02'], clock: 190, car: 'silver', left: true, money: 340 };
 // Every car is owned here (which mission opens which car: thunder-shift-opens.test.mjs).
-// Out of the garage with the car at place `car`, by the button a player would touch.
+// Out of the garage with the car at place `car`, which 1.0.25 no longer offers as a button; the cars still fit the city.
 const out = async (t, car, { size = {}, parts = null, quality = 0 } = {}) => {
   const o = await garage(t, { width: 640, height: 360, ...size });
   await o.run(`(cfg.autoGfx=false,cfg.quality=${quality},cfg.traffic=false,cfg.helper=0,cfg.auto=false,cfg.tale=${JSON.stringify(SAVE)},cfg.own=cars.map((c,i)=>i),menu('garage'),cfg.car=${car ? car - 1 : 27},menu('carNext'),${parts ? `cfg.spec[cfg.car].parts=${JSON.stringify(parts)},` : ''}0)`);
-  await until(o.page, "state==='garage'&&hits.some(h=>h.id==='free')"); await press(o.page, o.run, 'free'); await until(o.page, LIVE); await o.run(`(()=>{${HANDS}})()`);
+  await until(o.page, "state==='garage'"); await o.run("(menu('free'),0)"); await until(o.page, LIVE); await o.run(`(()=>{${HANDS}})()`);
   return o;
 };
 
@@ -38,11 +38,11 @@ for (const part of [0, 1, 2, 3]) test(`all twenty-eight: part ${part + 1} drives
   assert.equal(bodies.size, 7); assert.deepEqual(errors, []);
 });
 
-for (const [name, size] of [['upright', { width: 390, height: 844 }], ['sideways', { width: 740, height: 360 }]]) test(`controls fit: ${name}, Boost above the brake, left beside right, no gas button`, { timeout: 60000 }, async t => {
+for (const [name, size] of [['upright', { width: 390, height: 844 }], ['sideways', { width: 740, height: 360 }]]) test(`controls fit: ${name}, Boost beside Drift, left beside right, no gas button`, { timeout: 60000 }, async t => {
   const { run, errors } = await out(t, 13, { size });
   await run('(usingKeys=false,go(.2),camera(1/60),drawHUD(),0)'); const H = Object.fromEntries((await read(run, 'hits.map(h=>[h.id,[h.x,h.y,h.w,h.h]])')));
-  assert.equal(H.gas, undefined); const { left: l, right: r, boost: g, brake: b } = H; for (const q of [l, r, g, b]) { assert.ok(q, JSON.stringify(Object.keys(H))); assert.ok(Math.min(q[2], q[3]) >= 44 && q[0] - q[2] / 2 >= 0 && q[0] + q[2] / 2 <= size.width && q[1] + q[3] / 2 <= size.height, String(q)); }
-  assert.ok(l[0] < r[0] && r[0] < size.width / 2 && Math.abs(l[1] - r[1]) < 2); assert.ok(g[0] > size.width / 2 && Math.abs(g[0] - b[0]) < 2 && g[1] + g[3] / 2 <= b[1] - b[3] / 2 + 3); assert.deepEqual(errors, []);
+  assert.equal(H.gas, undefined); const { left: l, right: r, boost: g, drift: b } = H; assert.equal(H.brake, undefined); for (const q of [l, r, g, b]) { assert.ok(q, JSON.stringify(Object.keys(H))); assert.ok(Math.min(q[2], q[3]) >= 44 && q[0] - q[2] / 2 >= 0 && q[0] + q[2] / 2 <= size.width && q[1] + q[3] / 2 <= size.height, String(q)); }
+  assert.ok(l[0] < r[0] && r[0] < size.width / 2 && Math.abs(l[1] - r[1]) < 2); assert.ok(g[0] > size.width / 2 && Math.abs(g[1] - b[1]) < 2 && g[0] + g[2] / 2 <= b[0] - b[2] / 2 + 3); assert.deepEqual(errors, []);
 });
 
 test('the blow on the bridge can be seen: cab, car and wall in one slow picture from outside', { timeout: 100000 }, async t => {

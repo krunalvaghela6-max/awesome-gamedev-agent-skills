@@ -5,8 +5,7 @@ import { garage, until, press } from './thunder-shift-page.mjs';
 
 const enter = async (page, run) => {
   await run("menu('home')");
-  await until(page, "state==='home'&&hits.some(h=>h.id==='market')");
-  await press(page, run, 'market');
+  await run("(menu('market'),0)"); // no button on the home screen since 1.0.25
   await until(page, "market.on&&!market.busy&&market.page==='cars'&&hits.some(h=>h.id==='launch')");
   await run('(tick=()=>{},0)');
   await press(page, run, 'launch');

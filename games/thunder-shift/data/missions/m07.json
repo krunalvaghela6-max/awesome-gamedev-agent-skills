@@ -10,7 +10,7 @@
   "objective": "Stay 25 to 80 m behind the truck",
   "distance": 1860,
   "teach": [
-    {"on": "event", "name": "truck_moves", "until": "brake", "keys": "S brakes: drop back a little", "touch": "Hold Brake to drop back"},
+    {"on": "event", "name": "truck_moves", "until": "brake", "keys": "S brakes: drop back a little", "touch": "Hold Drift to brake and drop back"},
     {"on": "time", "seconds": 22, "until": "boost", "keys": "Hold Shift to catch up", "touch": "Hold Boost to catch up"}
   ],
   "scenes": {
